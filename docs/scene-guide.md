@@ -157,6 +157,10 @@ SVG and the text is listed in an HTML panel under the stage, in real 12–15 px 
   so a long part name becomes "1" in the drawing and "1 Photosystem II" in the panel.
 - No `label`: the content just hides on phones (a minor label). `narrow` is an optional snippet
   drawn instead of the children on phones (a shorter label).
+- Keep bars, curves and other essential marks outside the readout that moves their captions.
+  At 320 px, verify the drawing itself as well as the numbers below it. The
+  [language comparison](../src/routes/tokenization/scenes/LanguagesScene.svelte) keeps all
+  eleven bars on the stage and offers full translations below it.
 - For inputs that would shrink inside the SVG, pass a `panel` snippet and a `label` to
   `Readout`. The snippet renders as an HTML group above the phone readouts. Keep the wide
   controls in the children and bind both to the same parameters. Check typing, focus and a

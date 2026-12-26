@@ -8,17 +8,17 @@ import { Bpe } from '../language-models/bpe';
 
 /** Sentences of the "other scripts" step: one request, the same in eleven languages. */
 export const LANGUAGES = [
-	{ lang: 'English', text: 'I would like a cup of coffee, please.' },
-	{ lang: 'Spanish', text: 'Quisiera una taza de café, por favor.' },
-	{ lang: 'German', text: 'Ich hätte gern eine Tasse Kaffee, bitte.' },
-	{ lang: 'French', text: "Je voudrais une tasse de café, s'il vous plaît." },
-	{ lang: 'Japanese', text: 'コーヒーを一杯ください。' },
-	{ lang: 'Chinese', text: '请给我一杯咖啡。' },
-	{ lang: 'Korean', text: '커피 한 잔 주세요.' },
-	{ lang: 'Arabic', text: 'أريد فنجان قهوة من فضلك.' },
-	{ lang: 'Russian', text: 'Я хотел бы чашку кофе, пожалуйста.' },
-	{ lang: 'Greek', text: 'Θα ήθελα ένα φλιτζάνι καφέ, παρακαλώ.' },
-	{ lang: 'Hindi', text: 'कृपया मुझे एक कप कॉफ़ी दीजिए।' }
+	{ lang: 'English', code: 'en', text: 'I would like a cup of coffee, please.' },
+	{ lang: 'Spanish', code: 'es', text: 'Quisiera una taza de café, por favor.' },
+	{ lang: 'German', code: 'de', text: 'Ich hätte gern eine Tasse Kaffee, bitte.' },
+	{ lang: 'French', code: 'fr', text: "Je voudrais une tasse de café, s'il vous plaît." },
+	{ lang: 'Japanese', code: 'ja', text: 'コーヒーを一杯ください。' },
+	{ lang: 'Chinese', code: 'zh', text: '请给我一杯咖啡。' },
+	{ lang: 'Korean', code: 'ko', text: '커피 한 잔 주세요.' },
+	{ lang: 'Arabic', code: 'ar', text: 'أريد فنجان قهوة من فضلك.' },
+	{ lang: 'Russian', code: 'ru', text: 'Я хотел бы чашку кофе, пожалуйста.' },
+	{ lang: 'Greek', code: 'el', text: 'Θα ήθελα ένα φλιτζάνι καφέ, παρακαλώ.' },
+	{ lang: 'Hindi', code: 'hi', text: 'कृपया मुझे एक कप कॉफ़ी दीजिए।' }
 ] as const;
 
 const key = (b: ArrayLike<number>) => String.fromCharCode(...Array.from(b));

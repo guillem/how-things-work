@@ -167,9 +167,9 @@ export const spec: ExplainerSpec = {
 			duration: 26,
 			body: `
 <p>GPT-2's merges were learned from web pages that were mostly in English, so English words got merges and other scripts mostly did not. The same request costs 10 tokens in English, 13 in Spanish, 21 in French, and 40 in Russian, 44 in Greek, 47 in Hindi. Japanese and Chinese write it in only 12 and 8 characters, yet need 13 and 17 tokens, more than one per character.</p>
-<p>Part of this is bytes: a Cyrillic or Greek letter takes two bytes in UTF-8, a Devanagari, Chinese or Japanese character three. But the bigger part is merges. With few merges for its script, a Russian or Hindi word stays in single letters, or even in single bytes that are only part of a letter (shown in hexadecimal on the stage).</p>
+<p>Part of the difference comes from bytes. In these translations the Cyrillic and Greek letters take two bytes each in UTF-8. The Devanagari letters and the Chinese and Japanese characters take three. But the bigger part is merges. With few merges for its script, a Russian or Hindi word can stay in single letters or even split into bytes that are only part of a letter. Paste a translation into the pre-split step to see those byte fragments in hexadecimal.</p>
 <p>A model's input and output are counted in tokens, so this is a real cost: the same text in Hindi fills nearly five times as much of the model's context, takes nearly five times as many steps to write, and costs more where use is billed per token.</p>`,
-			notes: `<p>Tokenizers trained on more languages, with larger vocabularies (about 100,000 tokens for GPT-4's, about 200,000 for GPT-4o's), narrow the gap but do not close it. The sentences on the stage are simple translations of one request; counts vary with wording.</p>`
+			notes: `<p>Tokenizers trained on more languages, with larger vocabularies (about 100,000 tokens for GPT-4's, about 200,000 for GPT-4o's), narrow the gap but do not close it. These sentences are simple translations of one request. Counts vary with wording.</p>`
 		},
 		{
 			id: 'letters',

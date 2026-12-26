@@ -106,3 +106,34 @@ test('numbers, languages and the letters inside a token', async ({ page }) => {
 	await expect(stage(page)).toContainText('41236');
 	await expect(stage(page)).toContainText('spelled out, letter by letter · 10 tokens');
 });
+
+test('a phone keeps the token bars visible and can show the translated requests', async ({
+	page
+}) => {
+	await page.setViewportSize({ width: 320, height: 740 });
+	await page.goto('./tokenization/#languages');
+	const chart = stage(page);
+	const english = chart.getByRole('img', { name: 'English, 10 tokens' });
+	const hindi = chart.getByRole('img', { name: 'Hindi, 47 tokens' });
+	await expect(english).toBeVisible();
+	await expect(hindi).toBeVisible();
+	await expect(chart.getByRole('img')).toHaveCount(11);
+	await expect(chart).toContainText('one block per token');
+	// The same request takes nearly five times as much space in Hindi.
+	const ratio = (await hindi.boundingBox())!.width / (await english.boundingBox())!.width;
+	expect(ratio).toBeGreaterThan(4.5);
+	expect(ratio).toBeLessThan(5);
+
+	const panel = page.getByRole('group', { name: 'Readouts' });
+	await expect(panel).toContainText('I would like a cup of coffee, please.');
+	await panel.getByText('Compare translations').click();
+	await expect(panel.getByText('请给我一杯咖啡。')).toBeVisible();
+	await expect(panel.getByText('कृपया मुझे एक कप कॉफ़ी दीजिए।')).toBeVisible();
+	await expect(panel).toContainText('47 tokens (×4.7)');
+	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+
+	await page.setViewportSize({ width: 900, height: 780 });
+	await expect(panel).toHaveCount(0);
+	await expect(chart).toContainText('Quisiera una taza de café, por favor.');
+	await expect(chart).toContainText('×4.7');
+});

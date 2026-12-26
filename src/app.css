@@ -205,7 +205,9 @@ kbd {
 	*,
 	*::before,
 	*::after {
-		transition-duration: 0.01ms !important;
+		/* Even a tiny duration starts transitions on otherwise static SVG attributes.
+		   A resized label must use its new font size on the first frame. */
+		transition: none !important;
 		animation-duration: 0.01ms !important;
 		animation-iteration-count: 1 !important;
 	}
