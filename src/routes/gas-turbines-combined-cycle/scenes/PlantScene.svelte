@@ -6,9 +6,13 @@
 	 */
 	import { Label } from '#lib/draw/index.ts';
 	import { Readout, type StageProps } from '#lib/explainer/index.ts';
-	import { hMix, plant, T0 } from '../model';
+	import { useReadouts } from '#lib/explainer/readouts.svelte.ts';
+	import { hMix, plant } from '../model';
 
 	let { step, params }: StageProps = $props();
+	const readouts = useReadouts();
+	const narrow = $derived(readouts?.out ?? false);
+	const labelSize = $derived(narrow ? 32 : 13);
 
 	const phase = $derived(String(step.hints?.phase ?? 'gt'));
 	const full = $derived(phase === 'plant');
@@ -26,13 +30,16 @@
 	const gt = $derived(p.gt);
 	const C = (T: number) => `${Math.round(T - 273.15)} °C`;
 	const pct = (x: number) => `${Math.round(x * 100)}%`;
+	const efficiency = (x: number) => `${(x * 100).toFixed(1)}%`;
 
-	// Shares of the fuel's heat.
-	const gtWork = $derived((gt.wt - gt.wc) / gt.q);
-	const exhaust = $derived((hMix(gt.exhaust, gt.t4) - hMix(gt.exhaust, T0)) / gt.q);
+	// Keep every share on the fuel's lower-heating-value basis. Cooling the exhaust all
+	// the way to the 15 °C air inlet would also count heat from the 25 °C fuel inlet.
+	const gtWork = $derived(gt.efficiency);
+	const exhaust = $derived(1 - gtWork);
+	const recovered = $derived((hMix(gt.exhaust, gt.t4) - hMix(gt.exhaust, p.stack)) / gt.q);
 	const stWork = $derived(p.wst / gt.q);
-	const stack = $derived((hMix(gt.exhaust, p.stack) - hMix(gt.exhaust, T0)) / gt.q);
-	const condenser = $derived(Math.max(0, 1 - gtWork - stWork - stack));
+	const stack = $derived(exhaust - recovered);
+	const condenser = $derived(recovered - stWork);
 	const bars = $derived(
 		full
 			? [
@@ -40,10 +47,10 @@
 					{ id: 'st', label: 'steam turbine work', share: stWork, color: 'var(--cc-st)' },
 					{ id: 'cond', label: 'condenser', share: condenser, color: 'var(--cc-loss)' },
 					{ id: 'stack', label: 'up the stack', share: stack, color: 'var(--cc-gas)' }
-				]
+				].filter((b) => b.share > 0)
 			: [
 					{ id: 'gt', label: 'gas turbine work', share: gtWork, color: 'var(--cc-gt)' },
-					{ id: 'exh', label: 'hot exhaust', share: 1 - gtWork, color: 'var(--cc-gas)' }
+					{ id: 'exh', label: 'hot exhaust', share: exhaust, color: 'var(--cc-gas)' }
 				]
 	);
 	const BX = 60;
@@ -73,9 +80,9 @@
 	/>
 	<path d="M190 {Y - 35} L235 {Y - 80}" fill="none" stroke="var(--cc-water)" stroke-width="3" />
 	<path d="M325 {Y - 80} L370 {Y - 35}" fill="none" stroke="var(--cc-gas)" stroke-width="3" />
-	<Label x={140} y={Y + 96} text="compressor" anchor="middle" size={13} />
-	<Label x={280} y={Y - 116} text="combustor" anchor="middle" size={13} />
-	<Label x={420} y={Y + 96} text="turbine" anchor="middle" size={13} />
+	<Label x={140} y={Y + (narrow ? 120 : 96)} text="compressor" size={labelSize} />
+	<Label x={280} y={Y - 116} text="combustor" size={labelSize} />
+	<Label x={420} y={Y + (narrow ? 120 : 96)} text="turbine" size={labelSize} />
 	<Readout
 		id="cc-t"
 		order={2}
@@ -130,8 +137,13 @@
 			stroke-width="2"
 		/>
 		<line x1="690" y1={Y - 80} x2="770" y2={Y - 20} stroke="var(--cc-water)" stroke-width="3" />
-		<Label x={645} y={Y + 100} text="heat-recovery boiler" anchor="middle" size={13} />
-		<Label x={810} y={Y + 80} text="steam turbine" anchor="middle" size={13} />
+		<Label
+			x={645}
+			y={Y + (narrow ? 120 : 100)}
+			text={narrow ? 'boiler' : 'heat-recovery boiler'}
+			size={labelSize}
+		/>
+		<Label x={810} y={Y + (narrow ? 165 : 80)} text="steam turbine" size={labelSize} />
 		<Readout id="cc-stack" order={3} label="Stack" value={C(p.stack)}>
 			<Label
 				x={645}
@@ -143,54 +155,58 @@
 				weight={600}
 			/>
 		</Readout>
+		{#if stWork === 0}
+			<Readout id="cc-idle" order={4} label="Steam turbine" value="No steam at these settings">
+				<Label x={480} y={350} text="No steam at these settings" size={18} />
+			</Readout>
+		{/if}
 	{/if}
 
 	<!-- the fuel's heat, split -->
-	<Label x={BX} y={BY - 22} text="the fuel’s heat, 100%" anchor="start" size={13} muted />
+	<Label x={BX} y={BY - 22} text="the fuel’s heat, 100%" anchor="start" size={labelSize} muted />
 	{#each bars as b, i (b.id)}
-		<Readout id="cc-bar-{b.id}" order={10 + i} label={b.label} value={pct(b.share)}>
-			<rect
-				x={BX + starts[i] * BW}
-				y={BY}
-				width={Math.max(0, b.share * BW - 2)}
-				height="44"
-				rx="4"
-				fill={b.color}
-				opacity="0.85"
-			/>
-			{#if b.share > 0.06}
+		{@const share = efficiency(b.share)}
+		{@const middle = BX + (starts[i] + b.share / 2) * BW}
+		<!-- Only the labels move to the readout panel on a phone. -->
+		<rect
+			role="img"
+			aria-label="{b.label}, {share} of the fuel’s heat"
+			x={BX + starts[i] * BW}
+			y={BY}
+			width={Math.max(0, b.share * BW - 2)}
+			height={narrow ? 70 : 44}
+			rx="4"
+			fill={b.color}
+		/>
+		<Readout id="cc-bar-{b.id}" order={10 + i} label={b.label} value={share} color={b.color}>
+			{#if b.share > 0.065}
 				<Label
-					x={BX + (starts[i] + b.share / 2) * BW}
+					x={middle}
 					y={BY + 27}
-					text={pct(b.share)}
-					anchor="middle"
+					text={share}
 					size={15}
 					weight={700}
-					color="#fff"
+					color={b.id === 'gt' ? 'var(--cc-gt-text)' : '#111'}
 					halo={false}
 				/>
+			{:else}
+				<Label x={middle} y={BY + 105 + (i % 2) * 20} text={share} size={15} weight={700} />
 			{/if}
-			<Label
-				x={BX + (starts[i] + b.share / 2) * BW}
-				y={BY + 66 + (i % 2) * 18}
-				text={b.label}
-				anchor="middle"
-				size={12}
-			/>
+			<Label x={middle} y={BY + 66 + (i % 2) * 18} text={b.label} anchor="middle" size={12} />
 		</Readout>
 	{/each}
 	<Readout
 		id="cc-eff"
 		order={1}
 		label="Efficiency"
-		value={full ? `plant ${pct(p.efficiency)}` : `gas turbine ${pct(gt.efficiency)}`}
+		value={full ? `plant ${efficiency(p.efficiency)}` : `gas turbine ${efficiency(gt.efficiency)}`}
 	>
 		<Label
 			x={900}
 			y={60}
 			text={full
-				? `plant: ${(p.efficiency * 100).toFixed(1)}%`
-				: `gas turbine: ${(gt.efficiency * 100).toFixed(1)}%`}
+				? `plant: ${efficiency(p.efficiency)}`
+				: `gas turbine: ${efficiency(gt.efficiency)}`}
 			anchor="end"
 			size={20}
 			weight={700}
@@ -200,7 +216,7 @@
 			<Label
 				x={900}
 				y={84}
-				text="gas turbine alone: {(gt.efficiency * 100).toFixed(1)}%"
+				text="gas turbine alone: {efficiency(gt.efficiency)}"
 				anchor="end"
 				size={13}
 				muted
@@ -217,21 +233,28 @@
 			/>
 		{/if}
 	</Readout>
-	{#if !full && phase === 'exhaust'}
-		<Readout
-			id="cc-exh"
-			order={4}
-			label="Exhaust heat"
-			value="{pct(exhaust)} of the fuel’s heat, above 15 °C"
-		>
+	{#if phase === 'exhaust'}
+		{#if narrow}
+			<!-- The heat share is already keyed to the orange bar below the stage. -->
+			<line
+				x1="470"
+				y1={Y - 40}
+				x2="600"
+				y2={Y - 40}
+				stroke="var(--cc-gas)"
+				stroke-width="4"
+				marker-end="url(#arrowhead)"
+			/>
+			<Label x={635} y={Y - 30} text="exhaust {C(gt.t4)}" anchor="start" size={labelSize} />
+		{:else}
 			<Label
 				x={900}
 				y={110}
-				text="exhaust carries {pct(exhaust)} of the fuel’s heat"
+				text="exhaust carries {efficiency(exhaust)} of the fuel’s heat"
 				anchor="end"
 				size={13}
 				color="var(--cc-gas)"
 			/>
-		</Readout>
+		{/if}
 	{/if}
 </g>

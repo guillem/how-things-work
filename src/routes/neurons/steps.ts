@@ -1,4 +1,5 @@
 import type { Control, ExplainerSpec } from '#lib/explainer/index.ts';
+import { fixedScale } from '#lib/explainer/scale.ts';
 
 /** Nernst step: which ion's channels are open. */
 const ion: Control = {
@@ -34,10 +35,7 @@ const pna: Control = {
 	type: 'range',
 	id: 'pna',
 	label: 'Sodium permeability (relative to potassium)',
-	min: -2,
-	max: 1.5,
-	step: 0.05,
-	default: Math.log10(0.04),
+	...fixedScale(-2, 1.5, Math.log10(0.04), 20),
 	format: (v) => {
 		const p = 10 ** v;
 		return p < 0.1 ? p.toFixed(3) : p < 10 ? p.toFixed(2) : p.toFixed(0);

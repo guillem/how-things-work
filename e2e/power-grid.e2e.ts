@@ -55,6 +55,13 @@ test('a huge loss: load shedding saves the grid, and without it comes a blackout
 }) => {
 	await open(page, './power-grid/#shedding');
 	await expect(stage(page)).toContainText('22,500 MW of customers cut off');
+	const lowest = await stage(page)
+		.getByText(/lowest 48\.99 Hz/)
+		.boundingBox();
+	const threshold = await stage(page)
+		.getByText(/load shedding starts/)
+		.boundingBox();
+	expect(lowest!.x + lowest!.width).toBeLessThan(threshold!.x);
 	await switchOff(page, 'ufls');
 	await expect(stage(page)).toContainText('blackout');
 });

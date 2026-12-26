@@ -138,7 +138,7 @@
 	/>
 	<rect x="45" y="326" width="870" height="18" rx="8" fill="var(--cold-table)" />
 	<path
-		d="M80 344 L70 400 M880 344 L890 400"
+		d="M55 344 L45 400 M905 344 L915 400"
 		stroke="var(--cold-table)"
 		stroke-width="10"
 		stroke-linecap="round"

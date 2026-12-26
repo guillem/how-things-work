@@ -1,4 +1,5 @@
 import type { Control, ExplainerSpec } from '#lib/explainer/index.ts';
+import { fixedScale } from '#lib/explainer/scale.ts';
 import { formatCelsius, formatPressureSlider } from './format';
 
 /**
@@ -32,10 +33,7 @@ const pressure = (id: string, def: number, min = -3, max = 3): RangeControl => (
 	type: 'range',
 	id,
 	label: 'Pressure',
-	min,
-	max,
-	step: 0.05,
-	default: def,
+	...fixedScale(min, max, def, 20),
 	format: formatPressureSlider,
 	help: 'The scale is logarithmic: each step to the right multiplies the pressure.'
 });

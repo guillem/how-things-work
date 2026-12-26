@@ -152,7 +152,7 @@
 		return m >= 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')} min` : `${m} min`;
 	};
 	const status = $derived.by(() => {
-		if (f < UNDER_TRIP) return 'blackout: below 47.5 Hz power stations disconnect';
+		if (f < UNDER_TRIP) return 'blackout: stations disconnect below 47.5 Hz';
 		if (f > OVER_TRIP) return 'over 51.5 Hz: power stations disconnect';
 		if (g.grid.shed > 0)
 			return `${Math.round(g.grid.shed).toLocaleString('en-GB')} MW of customers cut off`;
@@ -335,7 +335,7 @@
 		id="tally"
 		order={5}
 		label="So far today"
-		value="outside the band {mins(state.out)}; customers cut off {mins(state.shed)}"
+		value="out of band {mins(state.out)} · customers cut off {mins(state.shed)}"
 	>
 		<Label x={30} y={440} text="So far today" anchor="start" size={13} weight={600} />
 		<Label x={30} y={464} text="outside the band: {mins(state.out)}" anchor="start" />

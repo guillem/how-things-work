@@ -18,6 +18,7 @@
 	import { cubicInOut } from 'svelte/easing';
 	import { Axes, Label, clamp, cycle, linePath, scale, thin } from '#lib/draw/index.ts';
 	import { Readout, type StageProps } from '#lib/explainer/index.ts';
+	import { useReadouts } from '#lib/explainer/readouts.svelte.ts';
 	import {
 		DEFAULT_PLAN,
 		END,
@@ -87,14 +88,15 @@
 		const [a, b] = target;
 		const n = night;
 		const p = phase;
+		const instant = reduced ? { duration: 0 } : undefined;
 		untrack(() => {
-			dom0.set(a);
-			dom1.set(b);
-			fDay.set(n ? 0 : 1);
-			fNight.set(n ? 1 : 0);
-			fLine.set(p === 'tank' ? 0 : 1);
-			fWake.set(p === 'clock' || p === 'alarm' ? 1 : p === 'tank' || n ? 0 : 0.35);
-			bottom.set(n ? 250 : 372);
+			dom0.set(a, instant);
+			dom1.set(b, instant);
+			fDay.set(n ? 0 : 1, instant);
+			fNight.set(n ? 1 : 0, instant);
+			fLine.set(p === 'tank' ? 0 : 1, instant);
+			fWake.set(p === 'clock' || p === 'alarm' ? 1 : p === 'tank' || n ? 0 : 0.35, instant);
+			bottom.set(n ? 250 : 372, instant);
 		});
 	});
 
@@ -126,7 +128,9 @@
 	const day = $derived(Math.floor(now / 24) + 1);
 
 	// ---- chart geometry -----------------------------------------------------------------
-	const X0 = 330;
+	const readouts = useReadouts();
+	// Reserve a column between the tank and the graph for the four sleep stages.
+	const X0 = $derived(night && readouts?.out ? 374 : 330);
 	const X1 = 928;
 	const TOP = 70;
 	const sx = $derived(scale([dom0.current, dom1.current], [X0, X1]));
@@ -134,7 +138,10 @@
 	const xTicks = $derived.by(() => {
 		const a = Math.ceil(dom0.current - 1e-6);
 		const b = Math.floor(dom1.current + 1e-6);
-		const stepH = night ? 1 : 6;
+		// During the zoom the window can still span three days. Show hourly
+		// labels only once the chart is close enough to fit them.
+		const hours = dom1.current - dom0.current;
+		const stepH = !night || hours > 36 ? 6 : hours > 24 ? 3 : hours > 12 ? 2 : 1;
 		const out: number[] = [];
 		for (let h = Math.ceil(a / stepH) * stepH; h <= b; h += stepH) out.push(h);
 		return out;
@@ -675,48 +682,25 @@
 			</clipPath>
 			{#each Object.entries(ROW) as [k, y] (k)}
 				<line x1={X0} x2={X1} y1={y} y2={y} stroke="var(--stage-grid)" stroke-width="1" />
-				<Readout id="row-{k}">
-					{#snippet narrow()}
-						<Label
-							x={X0 + 6}
-							y={y - 7}
-							anchor="start"
-							size={24}
-							weight={600}
-							color={k === 'deep'
-								? 'var(--sl-deep-ink)'
-								: k === 'dream'
-									? 'var(--sl-dream-ink)'
-									: undefined}
-							text={k === 'awake'
-								? 'awake'
-								: k === 'dream'
-									? 'dreaming'
-									: k === 'light'
-										? 'light sleep'
-										: 'deep sleep'}
-						/>
-					{/snippet}
-					<Label
-						x={X0 - 10}
-						y={y + 4}
-						anchor="end"
-						size={13}
-						weight={600}
-						color={k === 'deep'
-							? 'var(--sl-deep-ink)'
-							: k === 'dream'
-								? 'var(--sl-dream-ink)'
-								: undefined}
-						text={k === 'awake'
-							? 'awake'
-							: k === 'dream'
-								? 'dreaming'
-								: k === 'light'
-									? 'light sleep'
-									: 'deep sleep'}
-					/>
-				</Readout>
+				<Label
+					x={X0 - 10}
+					y={y + (readouts?.out ? 8 : 4)}
+					anchor="end"
+					size={readouts?.out ? 24 : 13}
+					weight={600}
+					color={k === 'deep'
+						? 'var(--sl-deep-ink)'
+						: k === 'dream'
+							? 'var(--sl-dream-ink)'
+							: undefined}
+					text={k === 'awake'
+						? 'awake'
+						: k === 'dream'
+							? 'dreaming'
+							: k === 'light'
+								? 'light sleep'
+								: 'deep sleep'}
+				/>
 			{/each}
 			<g clip-path="url(#sl-night-clip)">
 				{#each hypno as s, i (i)}

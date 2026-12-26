@@ -90,6 +90,12 @@
 		back: toTrain(strike.back, beta),
 		front: toTrain(strike.front, beta)
 	});
+	// At rest the three arrivals coincide. A time or position cannot identify a marker.
+	const arrivals = $derived([
+		{ id: 'platform', event: strike.platformMeets, color: 'var(--rel-plat)' },
+		{ id: 'front', event: strike.passengerFront, color: 'var(--rel-train)' },
+		{ id: 'back', event: strike.passengerBack, color: 'var(--rel-train)' }
+	]);
 
 	// Train-axis ticks: where the calibration hyperbolas cross the c·t′ and x′ axes.
 	const trainTicks = $derived(
@@ -167,6 +173,15 @@
 		setParam('ect', snap(ev.ct + 10 * dy));
 	}
 	const sq = (v: number) => (v < -0.5 ? `(${num(v, 0)})²` : `${num(v, 0)}²`);
+	// Squaring rounded metre values can give a visibly different interval.
+	// Substitute numbers only when the transformed coordinates are whole metres.
+	const whole = (v: number) => Math.abs(v - Math.round(v)) < 1e-8;
+	const metres = (v: number) => (whole(v) ? `= ${m(v)}` : `≈ ${num(v, 1)} m`);
+	const coordinates = $derived(`c·t′ ${metres(evT.ct)}, x′ ${metres(evT.x)}`);
+	const difference = $derived(
+		whole(evT.ct) && whole(evT.x) ? `${sq(evT.ct)} − ${sq(evT.x)}` : '(c·t′)² − x′²'
+	);
+	const trainInterval = $derived(`s² = ${difference} = ${num(interval(evT), 0)} m²`);
 
 	// ---- phase all: ticks and lengths -----------------------------------------------
 	const clockTicks = $derived(
@@ -178,7 +193,8 @@
 
 	// ---- panel -----------------------------------------------------------------------
 	const PX = 600;
-	const angle = $derived((Math.atan(beta) * 180) / Math.PI);
+	// At 0.99 c a whole-degree label would put the train on the light line.
+	const angle = $derived(num((Math.atan(beta) * 180) / Math.PI, 1));
 </script>
 
 <g>
@@ -398,9 +414,6 @@
 			/>
 		</g>
 		{#if w.now > 0.01}
-			{@const M = P(0, strike.platformMeets.ct)}
-			{@const PF = P(strike.passengerFront.x, strike.passengerFront.ct)}
-			{@const PB = P(strike.passengerBack.x, strike.passengerBack.ct)}
 			<g opacity={w.now} clip-path="url(#st-clip)">
 				<line
 					x1={A.x}
@@ -419,15 +432,16 @@
 					stroke-width="2.5"
 				/>
 				<line {...sweepLine} stroke="var(--rel-train)" stroke-width="2" opacity="0.8" />
-				{#each [{ p: M, ct: strike.platformMeets.ct, c: 'var(--rel-plat)' }, { p: PF, ct: strike.passengerFront.ct, c: 'var(--rel-train)' }, { p: PB, ct: strike.passengerBack.ct, c: 'var(--rel-train)' }] as r (r.ct)}
+				{#each arrivals as arrival (arrival.id)}
+					{@const point = P(arrival.event.x, arrival.event.ct)}
 					<circle
-						cx={r.p.x}
-						cy={r.p.y}
+						cx={point.x}
+						cy={point.y}
 						r="5"
 						fill="var(--stage-bg)"
-						stroke={r.c}
+						stroke={arrival.color}
 						stroke-width="2"
-						opacity={rayLen >= r.ct ? 1 : 0}
+						opacity={rayLen >= arrival.event.ct ? 1 : 0}
 					/>
 				{/each}
 			</g>
@@ -626,7 +640,7 @@
 				id="axes-train"
 				order={3}
 				label="Train"
-				value="x′ and c·t′ tilted {num(angle, 0)}°"
+				value="x′ and c·t′ tilted {angle}°"
 				note="c·t′ is the passenger's worldline; the strip is the whole 200 m train"
 				color="var(--rel-train)"
 				opacity={w.axes}
@@ -635,7 +649,7 @@
 					anchor="start"
 					x={PX}
 					y={132}
-					text="train: x′ and c·t′ tilted by {num(angle, 0)}°"
+					text="train: x′ and c·t′ tilted by {angle}°"
 					size={13}
 					color="var(--rel-train)"
 					weight={650}
@@ -796,7 +810,7 @@
 					anchor="start"
 					x={PX}
 					y={236}
-					text="The solid pink line is the train's “now”,"
+					text="The solid pink line is the train's “now”."
 					size={12}
 					muted
 				/>
@@ -804,7 +818,9 @@
 					anchor="start"
 					x={PX}
 					y={252}
-					text="moving up: it reaches the front strike first."
+					text={beta < 0.005
+						? 'It reaches both strikes together.'
+						: 'It reaches the front strike first.'}
 					size={12}
 					muted
 				/>
@@ -812,7 +828,7 @@
 					anchor="start"
 					x={PX}
 					y={284}
-					text="The flashes (amber) meet on the observer's"
+					text="The flashes (amber) meet at the observer."
 					size={12}
 					muted
 				/>
@@ -820,7 +836,9 @@
 					anchor="start"
 					x={PX}
 					y={300}
-					text="worldline, and cross the passenger's (c·t′)"
+					text={beta < 0.005
+						? 'The passenger is at rest beside the observer.'
+						: 'The passenger moves towards the front flash'}
 					size={12}
 					muted
 				/>
@@ -828,7 +846,9 @@
 					anchor="start"
 					x={PX}
 					y={316}
-					text="front flash first: events every frame agrees on."
+					text={beta < 0.005
+						? 'Both see the flashes arrive together.'
+						: 'and sees it first. Both frames agree on this.'}
 					size={12}
 					muted
 				/>
@@ -875,8 +895,8 @@
 				id="ev-train"
 				order={3}
 				label="Train"
-				value="c·t′ = {m(evT.ct)}, x′ = {m(evT.x)}"
-				note="s² = {sq(evT.ct)} − {sq(evT.x)} = {num(interval(evT), 0)} m²"
+				value={coordinates}
+				note={trainInterval}
 				color="var(--rel-train)"
 				opacity={w.interval}
 			>
@@ -889,21 +909,8 @@
 					color="var(--rel-train)"
 					weight={650}
 				/>
-				<Label
-					anchor="start"
-					x={PX + 12}
-					y={180}
-					text="c·t′ = {m(evT.ct)}, x′ = {m(evT.x)}"
-					size={13}
-				/>
-				<Label
-					anchor="start"
-					x={PX + 12}
-					y={200}
-					text="s² = {sq(evT.ct)} − {sq(evT.x)} = {num(interval(evT), 0)} m²"
-					size={13}
-					weight={600}
-				/>
+				<Label anchor="start" x={PX + 12} y={180} text={coordinates} size={13} />
+				<Label anchor="start" x={PX + 12} y={200} text={trainInterval} size={13} weight={600} />
 			</Readout>
 			<Readout
 				id="ev-kind"
@@ -970,7 +977,9 @@
 					anchor="start"
 					x={PX}
 					y={328}
-					text="Its train coordinates change with the speed;"
+					text={atOrigin
+						? 'Both frames put the origin at (0, 0).'
+						: 'Change the train’s speed and watch its coordinates.'}
 					size={12}
 					muted
 				/>
@@ -978,7 +987,11 @@
 					anchor="start"
 					x={PX}
 					y={344}
-					text="it stays on its hyperbola, and s² stays the same."
+					text={atOrigin
+						? 'The interval from the origin to itself is zero.'
+						: kind === 'lightlike'
+							? 'The event stays on a light line, with s² = 0.'
+							: 'The event stays on its hyperbola with the same s².'}
 					size={12}
 					muted
 				/>

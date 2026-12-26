@@ -10,6 +10,7 @@
 	 */
 	import { Handle, Label, type Point, scale } from '#lib/draw/index.ts';
 	import { Readout, type StageProps } from '#lib/explainer/index.ts';
+	import { nearestStop } from '#lib/explainer/scale.ts';
 	import {
 		HZ_TEFF_RANGE,
 		archivePlanet,
@@ -21,7 +22,7 @@
 		type HzLimit
 	} from '../exoplanets';
 	import { STARS, type StarId } from '../exoplanets';
-	import { distValue, fmtAU, readerSystem } from '../systems';
+	import { distValue, fmtAU, orbitScale, readerSystem } from '../systems';
 	import Card from './Card.svelte';
 	import { duration, sig, starColor } from './ui';
 
@@ -76,15 +77,16 @@
 					: 'too far: too cold'
 	);
 
+	const stops = orbitScale.values();
 	function setFrom(p: Point) {
 		const a = Math.hypot(p.x - TX, p.y - TY) / pxPerAU;
-		const v = Math.round(distValue(Math.min(5.2, Math.max(0.01, a))) * 100) / 100;
-		setParam('dist', v);
+		setParam('dist', nearestStop(stops, distValue(a)));
 	}
 	function onkey(s: number | 'start' | 'end') {
-		const cur = distValue(pl.a);
-		const v = s === 'start' ? -2 : s === 'end' ? Math.log10(5.2) : cur + s * 0.01;
-		setParam('dist', Math.round(Math.min(Math.log10(5.2), Math.max(-2, v)) * 100) / 100);
+		const i = stops.indexOf(Number(params.dist ?? orbitScale.default));
+		const last = stops.length - 1;
+		const next = s === 'start' ? 0 : s === 'end' ? last : Math.max(0, Math.min(last, i + s));
+		setParam('dist', stops[next]);
 	}
 
 	// ---- right: the chart ------------------------------------------------------------
@@ -136,6 +138,9 @@
 	] as const;
 	const youXY = $derived({ x: sxS(S), y: syT(Math.min(T_HI, Math.max(T_LO, st.teff))) });
 	const offChart = $derived(S > S_HI ? 'left' : S < S_LO ? 'right' : '');
+	// Each star gives a fixed row. Keep the moving caption clear of the real planets.
+	const captionY = $derived(youXY.y + (starId === 'sun' ? -42 : starId === 'proxima' ? -32 : 24));
+	const captionRight = $derived(youXY.x < CX0 + 60);
 </script>
 
 <g>
@@ -209,14 +214,16 @@
 		{onkey}
 	/>
 	{#if beyond}
-		<Label
-			x={planetXY.x}
-			y={planetXY.y + 24}
-			text="further out: {fmtAU(pl.a)} AU"
-			size={11.5}
-			anchor="middle"
-			weight={600}
-		/>
+		<Readout id="beyond">
+			<Label
+				x={454}
+				y={384}
+				text="further out: {fmtAU(pl.a)} AU"
+				size={11.5}
+				anchor="end"
+				weight={600}
+			/>
+		</Readout>
 	{/if}
 	<Readout
 		id="zone-range"
@@ -276,6 +283,16 @@
 		<Label anchor="start" x={32} y={516} text={verdict} size={15} weight={700} color={zoneColor} />
 	</Readout>
 	<Readout id="year">
+		{#snippet narrow()}
+			<Label
+				x={TX}
+				y={499}
+				text="{beyond ? 'Further out: ' : 'Orbit: '}{fmtAU(pl.a)} AU"
+				size={30}
+				weight={650}
+			/>
+			<Label x={TX} y={547} text="Year: {duration(P)}" size={28} />
+		{/snippet}
 		<Label x={454} y={516} text="year: {duration(P)}" size={12.5} anchor="end" muted />
 	</Readout>
 	<Readout
@@ -352,12 +369,12 @@
 		stroke-width="2"
 	/>
 	<Label
-		x={offChart === 'left' ? CX0 + 8 : offChart === 'right' ? CX1 - 8 : youXY.x - 10}
-		y={youXY.y + (offChart ? 40 : 18)}
+		x={youXY.x + (captionRight ? 8 : -8)}
+		y={captionY}
 		text={offChart ? `yours: ${sig(S, 2)}× (off the chart)` : 'yours'}
 		size={11.5}
 		weight={700}
-		anchor={offChart === 'left' ? 'start' : 'end'}
+		anchor={captionRight ? 'start' : 'end'}
 		color="var(--ex-measure)"
 	/>
 	<Readout id="chart-note">

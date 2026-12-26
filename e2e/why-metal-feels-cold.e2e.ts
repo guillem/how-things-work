@@ -39,6 +39,10 @@ test('warming the room through hand temperature stops then reverses the heat', a
 
 test('touch readouts remain readable on a phone', async ({ page }) => {
 	await page.setViewportSize({ width: 390, height: 844 });
+	await open(page, 'finger');
+	await expect(page.getByText('20.6 °C', { exact: true })).toBeVisible();
+	await page.getByRole('slider', { name: 'Move the finger' }).press('ArrowRight');
+	await expect(page.getByText('28.2 °C', { exact: true })).toBeVisible();
 	await open(page, 'compare');
 	await expect(page.getByText('Skin at the contact', { exact: true })).toBeVisible();
 	await expect(page.getByRole('slider', { name: 'Move the finger' })).toBeVisible();

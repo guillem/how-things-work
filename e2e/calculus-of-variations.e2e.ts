@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { installPausedClock } from './play';
 
 // The calculus-of-variations explainer: what a visitor sees when they race the ramps, reshape their
 // own, run the optimiser, move the end point and nudge the chain. The model tests check the numbers.
@@ -42,6 +43,30 @@ test('gradient descent reaches the cycloid time with the residual near zero', as
 	// From the straight line it gets there too.
 	await page.locator('button[data-control=from][data-value=line]').click();
 	await expect(stage(page)).toContainText('1.140 s');
+});
+
+test('with reduced motion the ramp starts inside the drawing as soon as the scale changes', async ({
+	page
+}) => {
+	await installPausedClock(page);
+	await page.goto('./calculus-of-variations/#snell');
+	const trip = stage(page).getByText('4.0 m across, 2 m down', { exact: true });
+	await expect(trip).toBeVisible();
+	await page.getByRole('button', { name: 'Next step', exact: true }).click();
+	await expect(stage(page)).toContainText('the cycloid dips 7 cm below B');
+	// IntersectionObserver rounds the visible ratio for scaled SVG text.
+	// Check all four edges against both the drawing and the viewport.
+	const margin = await trip.evaluate((el) => {
+		const box = el.getBoundingClientRect();
+		const stage = el.closest('svg')!.getBoundingClientRect();
+		return Math.min(
+			box.left - Math.max(stage.left, 0),
+			box.top - Math.max(stage.top, 0),
+			Math.min(stage.right, innerWidth) - box.right,
+			Math.min(stage.bottom, innerHeight) - box.bottom
+		);
+	});
+	expect(margin).toBeGreaterThan(0);
 });
 
 test('the cycloid dips below B only when L/h is more than π/2', async ({ page }) => {

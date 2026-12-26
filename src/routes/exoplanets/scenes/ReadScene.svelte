@@ -10,6 +10,7 @@
 	 */
 	import { Axes, Handle, Label, type Point, scale } from '#lib/draw/index.ts';
 	import { Readout, type StageProps } from '#lib/explainer/index.ts';
+	import { useReadouts } from '#lib/explainer/readouts.svelte.ts';
 	import {
 		density,
 		flux,
@@ -37,16 +38,23 @@
 	const ORBIT_S = 8;
 
 	// ---- layout --------------------------------------------------------------------
-	const LX0 = 84;
-	const LX1 = 620;
+	// On phones the percentage ticks can read 99.998%, and the upper plot
+	// needs a row for its time unit before the velocity chart starts.
+	const readouts = useReadouts();
+	const LX0 = $derived(readouts?.out ? 172 : 84);
+	const LX1 = $derived(readouts?.out ? 918 : 620);
+	const plotWidth = $derived(readouts?.out ? 928 : 620);
 	const LY0 = 66;
-	const LY1 = 236;
+	const LY1 = $derived(readouts?.out ? 198 : 236);
 	const VY0 = 346;
-	const VY1 = 516;
+	const VY1 = $derived(readouts?.out ? 486 : 516);
 	const CX = 656;
 	const CW = 288;
 
 	const mysteryId = $derived(String(params.mystery ?? 'hd209458'));
+	const bounds = $derived(measureBounds(mysteryId));
+	const depthMax = $derived(bounds[0]);
+	const kMax = $derived(bounds[1]);
 	const sys = $derived(mysteryStep ? mysterySystem(mysteryId) : readerSystem(params));
 	const archive = $derived(mysteryStep ? mysteryPlanet(mysteryId) : null);
 	const st = $derived(sys.star);
@@ -69,7 +77,8 @@
 	const halfWin = $derived(halfWinH / 24 / P);
 	const lph = $derived((((tt % LOOP) / LOOP) * 2 - 1) * halfWin);
 	const scaleDepth = $derived(Math.max(transitDepth(st, pl), 1e-6));
-	const yLo = $derived(100 * (1 - 1.5 * scaleDepth));
+	// Leave room for the measuring handles even when the reader overshoots the signal.
+	const yLo = $derived(100 - Math.max(150 * scaleDepth, mysteryStep && hits ? depthMax * 1.12 : 0));
 	const yHi = $derived(100 * (1 + 0.2 * scaleDepth));
 	const lsx = $derived(scale([-halfWinH, halfWinH], [LX0, LX1]));
 	const lsy = $derived(scale([yLo, yHi], [LY1, LY0]));
@@ -96,7 +105,7 @@
 
 	// ---- velocity curve: two orbits -----------------------------------------------
 	const vph = $derived((tt % (2 * ORBIT_S)) / ORBIT_S);
-	const vMax = $derived(Math.max(K, 1e-9) * 1.4);
+	const vMax = $derived(Math.max(K * 1.4, 1e-9, mysteryStep ? kMax * 1.12 : 0));
 	const vsx = $derived(scale([0, 2 * P], [LX0, LX1]));
 	const vsy = $derived(scale([-vMax, vMax], [VY1, VY0]));
 	const vyt = $derived(ticksWithDecimals(-K, K, 4));
@@ -121,13 +130,12 @@
 
 	// ---- the readings: the true curves, or the reader's handles ---------------------
 	const num = (v: unknown) => (typeof v === 'number' && isFinite(v) ? v : 0);
-	const bounds = $derived(measureBounds(mysteryId));
-	const depthMax = $derived(bounds[0]);
-	const kMax = $derived(bounds[1]);
 	const measDepth = $derived(Math.min(depthMax, num(params.measDepth))); // %
 	const measK = $derived(Math.min(kMax, num(params.measK))); // m/s
 	const readDepth = $derived(mysteryStep ? measDepth / 100 : depthTrue);
 	const readK = $derived(mysteryStep ? measK : K);
+	const dipText = $derived(mysteryStep ? measDepth.toFixed(2) + '%' : dimming(readDepth));
+	const wobbleText = $derived(mysteryStep ? measK + ' m/s' : speed(readK));
 	const sinI = $derived(Math.sin((pl.incl * Math.PI) / 180));
 	// With a transit the orbit is edge-on to within a few degrees: use its sin i
 	// (≈ 1). Without one, only the minimum mass is known.
@@ -136,22 +144,17 @@
 	const dens = $derived(hits && sizeRead > 0 && massRead > 0 ? density(sizeRead, massRead) : NaN);
 	const aRead = $derived(orbitAU(P, st.mass));
 
-	function setDepthFrom(p: Point) {
-		const v = 100 - lsy.invert(p.y);
-		setParam('measDepth', Math.round(Math.min(depthMax, Math.max(0, v)) * 1000) / 1000);
+	function setDepth(v: number) {
+		setParam('measDepth', Math.round(Math.min(depthMax, Math.max(0, v)) * 100) / 100);
 	}
-	function setKFrom(p: Point) {
-		const v = vsy.invert(p.y);
-		setParam('measK', Math.round(Math.min(kMax, Math.max(0, v)) * 10) / 10);
+	function setK(v: number) {
+		setParam('measK', Math.round(Math.min(kMax, Math.max(0, v))));
 	}
 	function keyDepth(s: number | 'start' | 'end') {
-		const stepV = depthMax / 100;
-		const v = s === 'start' ? 0 : s === 'end' ? depthMax : measDepth + s * stepV;
-		setParam('measDepth', Math.round(Math.min(depthMax, Math.max(0, v)) * 1000) / 1000);
+		setDepth(s === 'start' ? 0 : s === 'end' ? depthMax : measDepth + s / 100);
 	}
 	function keyK(s: number | 'start' | 'end') {
-		const v = s === 'start' ? 0 : s === 'end' ? kMax : measK + s;
-		setParam('measK', Math.min(kMax, Math.max(0, v)));
+		setK(s === 'start' ? 0 : s === 'end' ? kMax : measK + s);
 	}
 
 	// Density references (NASA planetary fact sheets, mean density, g/cm³).
@@ -172,13 +175,29 @@
 	<rect
 		x={16}
 		y={16}
-		width={620}
+		width={plotWidth}
 		height={274}
 		rx="14"
 		fill="var(--surface)"
 		stroke="var(--border)"
 	/>
 	<Readout id="l-title">
+		{#snippet narrow()}
+			<Label anchor="start" x={38} y={48} text="Brightness" size={28} weight={700} />
+			<Label
+				x={LX1}
+				y={48}
+				text={!hits
+					? 'No transit'
+					: mysteryStep
+						? `Dip ${measDepth.toFixed(2)}%`
+						: `Every ${duration(P)}`}
+				anchor="end"
+				size={26}
+				weight={650}
+				color={hits && mysteryStep ? 'var(--ex-measure)' : 'var(--stage-ink)'}
+			/>
+		{/snippet}
 		<Label anchor="start" x={32} y={40} text="Brightness during a transit" size={14} weight={700} />
 		<Label
 			x={620}
@@ -196,7 +215,7 @@
 		yTicks={lyt.ticks}
 		xFormat={(v: number) => (Math.abs(v) < 1e-9 ? '0' : v.toFixed(lxt.decimals))}
 		yFormat={(v: number) => `${v.toFixed(lyt.decimals)}%`}
-		xLabel="hours from mid-transit"
+		xLabel={hits ? 'hours from mid-transit' : 'hours from closest alignment'}
 	/>
 	<path d={lfull} fill="none" stroke="var(--ex-light)" stroke-width="1.5" opacity="0.25" />
 	<path d={ldrawn} fill="none" stroke="var(--ex-light)" stroke-width="2.4" />
@@ -221,15 +240,17 @@
 			stroke-width="1.5"
 			stroke-dasharray="6 4"
 		/>
-		<Label
-			anchor="start"
-			x={LX0 + 8}
-			y={y - 7}
-			text="your reading: {measDepth.toFixed(2)}% dimmer"
-			size={12}
-			weight={650}
-			color="var(--ex-measure)"
-		/>
+		{#if !readouts?.out}
+			<Label
+				anchor="start"
+				x={LX0 + 8}
+				y={y - 7}
+				text="your reading: {measDepth.toFixed(2)}% dimmer"
+				size={12}
+				weight={650}
+				color="var(--ex-measure)"
+			/>
+		{/if}
 		<Handle
 			x={LX1 - 30}
 			{y}
@@ -239,7 +260,7 @@
 			max={depthMax}
 			valuetext="{measDepth.toFixed(2)} percent"
 			color="var(--ex-measure)"
-			onmove={setDepthFrom}
+			onmove={(p: Point) => setDepth(100 - lsy.invert(p.y))}
 			onkey={keyDepth}
 		/>
 	{/if}
@@ -248,13 +269,26 @@
 	<rect
 		x={16}
 		y={300}
-		width={620}
+		width={plotWidth}
 		height={284}
 		rx="14"
 		fill="var(--surface)"
 		stroke="var(--border)"
 	/>
 	<Readout id="v-title">
+		{#snippet narrow()}
+			<Label anchor="start" x={38} y={332} text="Star’s velocity (m/s)" size={28} weight={700} />
+			<Label
+				x={LX1}
+				y={332}
+				text={mysteryStep ? `±${measK} m/s` : '↑ away   ↓ towards'}
+				anchor="end"
+				size={26}
+				weight={650}
+				color={mysteryStep ? 'var(--ex-measure)' : 'var(--stage-ink)'}
+			/>
+		{/snippet}
+		<Label x={LX1} y={324} anchor="end" text="m/s   ↑ away   ↓ towards" size={12} muted />
 		<Label
 			anchor="start"
 			x={32}
@@ -274,10 +308,6 @@
 		xLabel="days"
 	/>
 	<line x1={LX0} x2={LX1} y1={vsy(0)} y2={vsy(0)} stroke="var(--stage-line)" />
-	<Readout id="m-axes">
-		<Label anchor="start" x={LX0 + 8} y={VY0 + 4} text="↑ away (m/s)" size={11} muted />
-		<Label anchor="start" x={LX0 + 8} y={VY1 - 6} text="↓ towards" size={11} muted />
-	</Readout>
 	<path d={vfull} fill="none" stroke="var(--ex-rv)" stroke-width="1.5" opacity="0.25" />
 	<path d={vdrawn} fill="none" stroke="var(--ex-rv)" stroke-width="2.4" />
 	{#if !reduced}
@@ -311,15 +341,17 @@
 			stroke-dasharray="2 4"
 			opacity="0.7"
 		/>
-		<Label
-			x={LX1 - 8}
-			y={y - 7}
-			text="your reading: ±{measK.toFixed(0)} m/s"
-			size={12}
-			weight={650}
-			color="var(--ex-measure)"
-			anchor="end"
-		/>
+		{#if !readouts?.out}
+			<Label
+				x={LX1 - 8}
+				y={y - 7}
+				text="your reading: ±{measK.toFixed(0)} m/s"
+				size={12}
+				weight={650}
+				color="var(--ex-measure)"
+				anchor="end"
+			/>
+		{/if}
 		<Handle
 			x={vsx(0.75 * P)}
 			{y}
@@ -329,29 +361,36 @@
 			max={kMax}
 			valuetext="{measK.toFixed(0)} metres per second"
 			color="var(--ex-measure)"
-			onmove={setKFrom}
+			onmove={(p: Point) => setK(vsy.invert(p.y))}
 			onkey={keyK}
 		/>
 	{/if}
 
 	<!-- ---- what the curves say ---- -->
-	<Card x={CX} y={16} w={CW} h={mysteryStep ? 300 : 404} />
-	<Label
-		anchor="start"
-		x={CX + 16}
-		y={42}
-		text={mysteryStep ? 'From your readings' : 'From the curves alone'}
-		size={14}
-		weight={700}
-	/>
-	<Label
-		anchor="start"
-		x={CX + 16}
-		y={62}
-		text="star: {sig(st.radius, 2)} Suns across, {sig(st.mass, 2)} Suns’ mass"
-		size={11.5}
-		muted
-	/>
+	<Readout
+		id="r-star"
+		order={0}
+		label="Star"
+		value="{sig(st.radius, 2)} Suns across, {sig(st.mass, 2)} Suns’ mass"
+	>
+		<Card x={CX} y={16} w={CW} h={mysteryStep ? 300 : 404} />
+		<Label
+			anchor="start"
+			x={CX + 16}
+			y={42}
+			text={mysteryStep ? 'From your readings' : 'From the curves alone'}
+			size={14}
+			weight={700}
+		/>
+		<Label
+			anchor="start"
+			x={CX + 16}
+			y={62}
+			text="star: {sig(st.radius, 2)} Suns across, {sig(st.mass, 2)} Suns’ mass"
+			size={11.5}
+			muted
+		/>
+	</Readout>
 	<Readout id="r-period" order={1} label="Period → orbit" value="{duration(P)} → {fmtAU(aRead)} AU">
 		<Label anchor="start" x={CX + 16} y={90} text="Period → orbit" size={12.5} muted />
 		<Label
@@ -368,8 +407,10 @@
 		order={2}
 		label="Dip → size"
 		value={sizeRead > 0
-			? `${dimming(readDepth)} → ${sig(sizeRead)} × Earth`
-			: 'no dip: size unknown'}
+			? `${dipText} → ${sig(sizeRead)} × Earth`
+			: hits
+				? 'Drag to measure'
+				: 'No dip, size unknown'}
 		color="var(--ex-light)"
 	>
 		<Label anchor="start" x={CX + 16} y={118} text="Dip → size" size={12.5} muted />
@@ -390,7 +431,7 @@
 			x={CX + CW - 16}
 			y={136}
 			text={sizeRead > 0
-				? `${dimming(readDepth)} of the light${grazing && !mysteryStep ? ' (grazing: too small)' : ''}`
+				? `${dipText} of the light${grazing && !mysteryStep ? ' (grazing: too small)' : ''}`
 				: ''}
 			size={11.5}
 			anchor="end"
@@ -401,7 +442,11 @@
 		id="r-mass"
 		order={3}
 		label={hits ? 'Wobble → mass' : 'Wobble → minimum mass'}
-		value={massRead > 0 ? `${speed(readK)} → ${hits ? '' : 'at least '}${fmtMass(massRead)}` : '–'}
+		value={massRead > 0
+			? `${wobbleText} → ${hits ? '' : 'at least '}${fmtMass(massRead)}`
+			: mysteryStep
+				? 'Drag to measure'
+				: '–'}
 		color="var(--ex-rv)"
 	>
 		<Label
@@ -424,7 +469,7 @@
 		<Label
 			x={CX + CW - 16}
 			y={182}
-			text={massRead > 0 ? `star moves ±${speed(readK)}${hits ? '' : '; tilt unknown'}` : ''}
+			text={massRead > 0 ? `star moves ±${wobbleText}${hits ? '' : '; tilt unknown'}` : ''}
 			size={11.5}
 			anchor="end"
 			muted
@@ -447,29 +492,31 @@
 		/>
 	</Readout>
 	<!-- density scale with the Solar System's planets -->
-	<line x1={DX0} x2={DX1} y1={252} y2={252} stroke="var(--stage-line)" stroke-width="1.5" />
-	{#each REFS as r (r.id)}
-		<line x1={dsx(r.d)} x2={dsx(r.d)} y1={247} y2={257} stroke="var(--stage-ink-muted)" />
-		<Label
-			x={dsx(r.d) + r.dx}
-			y={r.above ? 240 : 272}
-			text={r.label}
-			size={10.5}
-			anchor={r.anchor}
-			muted
-		/>
-	{/each}
-	{#if isFinite(dens)}
-		<circle
-			cx={dsx(Math.min(7, dens))}
-			cy={252}
-			r="6"
-			fill="var(--ex-measure)"
-			stroke="var(--surface)"
-			stroke-width="1.5"
-		/>
-	{/if}
-	<Label x={DX1} y={294} text="g/cm³ (water = 1)" size={10.5} anchor="end" muted />
+	<Readout id="r-scale">
+		<line x1={DX0} x2={DX1} y1={252} y2={252} stroke="var(--stage-line)" stroke-width="1.5" />
+		{#each REFS as r (r.id)}
+			<line x1={dsx(r.d)} x2={dsx(r.d)} y1={247} y2={257} stroke="var(--stage-ink-muted)" />
+			<Label
+				x={dsx(r.d) + r.dx}
+				y={r.above ? 240 : 272}
+				text={r.label}
+				size={10.5}
+				anchor={r.anchor}
+				muted
+			/>
+		{/each}
+		{#if isFinite(dens)}
+			<circle
+				cx={dsx(Math.min(7, dens))}
+				cy={252}
+				r="6"
+				fill="var(--ex-measure)"
+				stroke="var(--surface)"
+				stroke-width="1.5"
+			/>
+		{/if}
+		<Label x={DX1} y={294} text="g/cm³ (water = 1)" size={10.5} anchor="end" muted />
+	</Readout>
 
 	{#if !mysteryStep}
 		<Readout id="m-note">
@@ -499,24 +546,31 @@
 			/>
 		</Readout>
 	{:else if archive}
-		<Card x={CX} y={328} w={CW} h={256} opacity={revealed ? 1 : 0.6} />
+		{#if !readouts?.out}<Card x={CX} y={328} w={CW} h={256} opacity={revealed ? 1 : 0.6} />{/if}
 		{#if revealed}
-			<Readout id="name" order={5} label="It is" value="{archive.name} ({archive.year})">
+			<Readout
+				id="name"
+				order={5}
+				label="It is"
+				value="{archive.name} ({archive.year})"
+				note="NASA Exoplanet Archive"
+			>
 				<Label anchor="start" x={CX + 16} y={354} text={archive.name} size={15} weight={700} />
 				<Label x={CX + CW - 16} y={354} text="found {archive.year}" size={12} anchor="end" muted />
+				<Label
+					anchor="start"
+					x={CX + 16}
+					y={378}
+					text="Published values (NASA Exoplanet Archive):"
+					size={11.5}
+					muted
+				/>
 			</Readout>
-			<Label
-				anchor="start"
-				x={CX + 16}
-				y={378}
-				text="Published values (NASA Exoplanet Archive):"
-				size={11.5}
-				muted
-			/>
 			<Readout
 				id="pub-size"
 				order={6}
 				label="Published size"
+				note={archive.depthPercent ? `Dip ${archive.depthPercent}%` : undefined}
 				value={archive.depthPercent ? `${sig(archive.radius)} × Earth` : 'unknown: no transit'}
 			>
 				<Label anchor="start" x={CX + 16} y={402} text="Size" size={12.5} muted />
@@ -531,7 +585,13 @@
 					anchor="end"
 				/>
 			</Readout>
-			<Readout id="pub-mass" order={7} label="Published mass" value="{sig(archive.mass)} × Earth">
+			<Readout
+				id="pub-mass"
+				order={7}
+				label="Published mass"
+				value="{sig(archive.mass)} × Earth"
+				note={`Wobble ±${archive.rvAmp} m/s${hits ? '' : ' · tilt measured later'}`}
+			>
 				<Label anchor="start" x={CX + 16} y={426} text="Mass" size={12.5} muted />
 				<Label
 					x={CX + CW - 16}
@@ -541,57 +601,63 @@
 					weight={650}
 					anchor="end"
 				/>
+				<Label anchor="start" x={CX + 16} y={450} text="Dip" size={12.5} muted />
+				<Label
+					x={CX + CW - 16}
+					y={450}
+					text={archive.depthPercent ? `${archive.depthPercent}%` : 'none'}
+					size={13}
+					weight={650}
+					anchor="end"
+				/>
+				<Label anchor="start" x={CX + 16} y={474} text="Wobble" size={12.5} muted />
+				<Label
+					x={CX + CW - 16}
+					y={474}
+					text="±{archive.rvAmp} m/s"
+					size={13}
+					weight={650}
+					anchor="end"
+				/>
+				<Label
+					anchor="start"
+					x={CX + 16}
+					y={500}
+					text="Sources: {archive.refs.mass}"
+					size={11}
+					muted
+				/>
+				<Label
+					anchor="start"
+					x={CX + 16}
+					y={516}
+					text={archive.depthPercent ? '' : 'Its tilt was estimated later from its own'}
+					size={11}
+					muted
+				/>
+				<Label
+					anchor="start"
+					x={CX + 16}
+					y={532}
+					text={archive.depthPercent ? '' : 'light: the mass above rests on that tilt.'}
+					size={11}
+					muted
+				/>
 			</Readout>
-			<Label anchor="start" x={CX + 16} y={450} text="Dip" size={12.5} muted />
-			<Label
-				x={CX + CW - 16}
-				y={450}
-				text={archive.depthPercent ? `${archive.depthPercent}%` : 'none'}
-				size={13}
-				weight={650}
-				anchor="end"
-			/>
-			<Label anchor="start" x={CX + 16} y={474} text="Wobble" size={12.5} muted />
-			<Label
-				x={CX + CW - 16}
-				y={474}
-				text="±{archive.rvAmp} m/s"
-				size={13}
-				weight={650}
-				anchor="end"
-			/>
-			<Label
-				anchor="start"
-				x={CX + 16}
-				y={500}
-				text="Sources: {archive.refs.mass}"
-				size={11}
-				muted
-			/>
-			<Label
-				anchor="start"
-				x={CX + 16}
-				y={516}
-				text={archive.depthPercent ? '' : 'Its tilt was estimated later from its own'}
-				size={11}
-				muted
-			/>
-			<Label
-				anchor="start"
-				x={CX + 16}
-				y={532}
-				text={archive.depthPercent ? '' : 'light: the mass above rests on that tilt.'}
-				size={11}
-				muted
-			/>
-		{:else}
+		{:else if !readouts?.out}
 			<Label anchor="start" x={CX + 16} y={360} text="Which planet is it?" size={14} weight={700} />
-			<Label anchor="start" x={CX + 16} y={386} text="Drag the two pink handles onto" size={12} />
+			<Label
+				anchor="start"
+				x={CX + 16}
+				y={386}
+				text={hits ? 'Drag the two pink handles onto' : 'With no transit, measure just'}
+				size={12}
+			/>
 			<Label
 				anchor="start"
 				x={CX + 16}
 				y={404}
-				text="the curves, then reveal the planet"
+				text={hits ? 'the curves, then reveal the planet' : 'the wobble. Reveal the planet'}
 				size={12}
 			/>
 			<Label

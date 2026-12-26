@@ -36,7 +36,7 @@ export const spec: ExplainerSpec = {
 			title: 'Try a finger on each one',
 			scene: 'table',
 			duration: 22,
-			body: `<p>Drag the orange dot above the objects to move the finger, or focus it and use the arrow keys. The dial shows the temperature right where skin and object first meet in our ideal model: we pretend that the surfaces touch perfectly, with no tiny gaps.</p><p>In that model, the tiny skin patch drops to about 21 °C on the metal, stays near 28 °C on the wood and hardly changes on loose wool. Real surfaces resist the heat passing between them, so a real finger cools less, especially on metal; these numbers describe the ideal model. The objects began equally warm, but the skin does not stay equally warm.</p><p>Each move tries a fresh, warm finger on an untouched patch. This is the first touch, not what happens after holding the spoon for a long time.</p>`
+			body: `<p>Drag the orange dot above the objects to move the finger, or focus it and use the arrow keys. Watch the skin temperature change as you move from one object to the next. The number shows the temperature right where the two surfaces first meet. Our model assumes they fit together perfectly, with no tiny gaps.</p><p>In that model, the tiny skin patch drops to about 21 °C on the metal, stays near 28 °C on the wood and hardly changes on loose wool. Real surfaces resist the heat passing between them, so a real finger cools less, especially on metal; these numbers describe the ideal model. The objects began equally warm, but the skin does not stay equally warm.</p><p>Each move tries a fresh, warm finger on an untouched patch. This is the first touch, not what happens after holding the spoon for a long time.</p>`
 		},
 		{
 			id: 'flow',

@@ -43,6 +43,22 @@ test('a single population: its newborns sit on the Hardy–Weinberg shares', asy
 	await expect(stage(page).getByText(/^HW /)).toHaveCount(3);
 });
 
+test('fractional selection settings follow the slider in both directions', async ({ page }) => {
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	await page.goto('./population-genetics/#selection');
+	await expect(stage(page)).toBeAttached();
+	const selection = range(page, 's_s');
+	await expect(selection).toHaveValue('0.02');
+	await selection.press('End');
+	await expect(selection).toHaveValue('0.05');
+	await expect(selection).toHaveAttribute('aria-valuetext', '+5% offspring');
+	await selection.fill('0.009');
+	await expect(selection).toHaveValue('0.01');
+	await expect(selection).toHaveAttribute('aria-valuetext', '+1% offspring');
+	await selection.press('Home');
+	await expect(selection).toHaveValue('-0.02');
+});
+
 test('with no selection every small population ends fixed or lost', async ({ page }) => {
 	await page.emulateMedia({ reducedMotion: 'reduce' });
 	await page.goto('./population-genetics/#drift');
@@ -110,6 +126,7 @@ test('in a small population a harmful allele still fixes', async ({ page }) => {
 	await expect(stage(page)).toContainText('fixes with chance 4.1%');
 	await key(page, 'N_b', 'End');
 	await expect(stage(page)).toContainText('simulated: 0 of 4,000 fixed');
+	await expect(stage(page)).toContainText('less than a millionth of a neutral one’s');
 	// nearly neutral in a large population: some runs are still drifting when the simulation
 	// stops, and the page says so rather than counting them as lost
 	await range(page, 's_b').fill('0.001');

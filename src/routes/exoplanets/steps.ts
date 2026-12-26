@@ -1,6 +1,16 @@
 import type { Control, ExplainerSpec, Params } from '#lib/explainer/index.ts';
+import { fixedScale } from '#lib/explainer/scale.ts';
 import { JUPITER_MASSES, JUPITER_RADII } from './exoplanets';
-import { MYSTERIES, distOf, fmtAU, fmtTilt, massOf, measureBounds, tiltOf } from './systems';
+import {
+	MYSTERIES,
+	distOf,
+	fmtAU,
+	fmtTilt,
+	massOf,
+	measureBounds,
+	orbitScale,
+	tiltOf
+} from './systems';
 
 // ---- controls ------------------------------------------------------------------------
 // The planet's four settings share their ids across steps, so a planet set up on one
@@ -36,10 +46,7 @@ const mass: Control = {
 	type: 'range',
 	id: 'mass',
 	label: 'Planet mass',
-	min: -1,
-	max: 3.6,
-	step: 0.01,
-	default: Math.log10(JUPITER_MASSES),
+	...fixedScale(-1, 3.6, Math.log10(JUPITER_MASSES), 100),
 	format: (v) => {
 		const m = massOf(v);
 		return `${fmt(m)} × Earth (${(m / JUPITER_MASSES).toFixed(m < 30 ? 3 : 2)} × Jupiter)`;
@@ -51,10 +58,7 @@ const dist: Control = {
 	type: 'range',
 	id: 'dist',
 	label: 'Orbit size',
-	min: -2,
-	max: Math.log10(5.2),
-	step: 0.01,
-	default: Math.log10(0.05),
+	...orbitScale,
 	format: (v) => `${fmtAU(distOf(v))} AU from the star`,
 	help: '1 AU is the Earth’s distance from the Sun; Mercury is at 0.39 AU, Jupiter at 5.2.'
 };
@@ -92,8 +96,9 @@ const measDepth: Control = {
 	step: 0.01,
 	default: 0,
 	bounds: (p) => [0, boundsOf(p)[0]],
+	disabled: (p) => boundsOf(p)[0] === 0,
 	format: (v) => `${v.toFixed(2)}% dimmer`,
-	help: 'Or drag the handle on the light curve to the bottom of the dip.'
+	help: 'If the star dims, drag the handle to the bottom of the dip.'
 };
 const measK: Control = {
 	type: 'range',
@@ -275,7 +280,7 @@ export const spec: ExplainerSpec = {
 			duration: 26,
 			body: `
 <p>The chart shows every known exoplanet by the year it was found and how. Transits (three planets in four) and the wobble (about one in five) account for almost all of them. The tall bars of 2014 and 2016 are the Kepler telescope's harvest, published by the hundred.</p>
-<p>Fewer than 2 in 100 have been photographed. The rest were found the way you have just practised: <strong>without being seen, through the tiny dips and wobbles they make in the light of their stars</strong>.</p>`,
+<p>Fewer than 2 in 100 have been photographed. Most of the rest were found the way you have just practised, <strong>through the tiny dips and wobbles they make in the light of their stars</strong>.</p>`,
 			notes: `<p>Counts from the NASA Exoplanet Archive (fetched October 2026; the last year is incomplete). Other methods: <em>microlensing</em>, where a planet's gravity briefly brightens a more distant star behind it, and timing methods, which find a planet from the shifts it causes in a regular signal such as a pulsar's ticks or another planet's transits. The first confirmed exoplanets, found in 1992, orbit a pulsar, the dead core of an exploded star.</p>`
 		}
 	]

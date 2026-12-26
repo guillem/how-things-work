@@ -40,8 +40,13 @@ const count: Control = {
 	values: () => [4, 10, 20, 40, 100, 200, 400, 1000, 2000, 4000],
 	format: (v) => v.toLocaleString('en-GB')
 };
-const count2: Control = { ...count, id: 'count2', default: 556 };
-count2.values = () => [16, 40, 100, 200, 556, 1000, 2000, 4000];
+const count2: Control = {
+	...count,
+	id: 'count2',
+	min: 16,
+	default: 556,
+	values: () => [16, 40, 100, 200, 556, 1000, 2000, 4000]
+};
 
 const again: Control = { type: 'action', id: 'again', label: 'New batch', action: 'Breed again' };
 

@@ -3,6 +3,7 @@
  * real "mystery" planets of the read-back step (from the archive).
  */
 import type { Params } from '#lib/explainer/index.ts';
+import { fixedScale } from '#lib/explainer/scale.ts';
 import type { ArchivePlanet } from './archive';
 import {
 	archivePlanet,
@@ -31,6 +32,8 @@ const num = (v: unknown, fallback: number) => (typeof v === 'number' && isFinite
 export const distOf = (v: number) => 10 ** v;
 /** Slider value for an orbit radius in AU. */
 export const distValue = (au: number) => Math.log10(au);
+/** Shared by the orbit slider and the draggable planet. */
+export const orbitScale = fixedScale(distValue(0.01), distValue(5.2), distValue(0.05), 100);
 /** Planet mass, Earth masses, from the slider value. */
 export const massOf = (v: number) => 10 ** v;
 /** Tilt from edge-on, degrees, from the slider value 0–100. */
@@ -48,7 +51,7 @@ export function readerSystem(params: Params): System {
 		planet: {
 			radius: num(params.size, 11),
 			mass: massOf(num(params.mass, Math.log10(318))),
-			a: distOf(num(params.dist, Math.log10(0.05))),
+			a: distOf(num(params.dist, orbitScale.default)),
 			incl: 90 - tiltOf(num(params.tilt, 0))
 		}
 	};
@@ -83,5 +86,5 @@ function mysteryTruth(id: string) {
 /** Upper ends of the two measuring sliders for a mystery planet: [depth %, K m/s]. */
 export function measureBounds(id: string): [number, number] {
 	const tr = mysteryTruth(id);
-	return [Math.max(0.1, Math.ceil(tr.depthPercent * 16) / 10), Math.ceil((tr.K * 1.6) / 10) * 10];
+	return [Math.ceil(tr.depthPercent * 16) / 10, Math.ceil((tr.K * 1.6) / 10) * 10];
 }

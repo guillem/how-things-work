@@ -1,4 +1,5 @@
 import type { Control, ExplainerSpec } from '#lib/explainer/index.ts';
+import { fixedScale } from '#lib/explainer/scale.ts';
 import { AGE, GYR_S, T_START_S } from './cosmology';
 import { gyrText, timeText, zText } from './format';
 
@@ -24,10 +25,7 @@ const time: Control = {
 	type: 'range',
 	id: 'time',
 	label: 'Time since the Big Bang',
-	min: 3,
-	max: 30,
-	step: 0.05,
-	default: AGE,
+	...fixedScale(3, 30, AGE, 20),
 	format: (v) => (Math.abs(v - AGE) < 0.03 ? `${gyrText(v)} (today)` : gyrText(v)),
 	help: 'Today is 13.8 billion years. Beyond it, the model’s prediction for the future.'
 };
@@ -68,10 +66,7 @@ const zFar: Control = {
 	type: 'range',
 	id: 'zFar',
 	label: 'Redshift of the source',
-	min: -2,
-	max: Math.log10(1089.92),
-	step: 0.001,
-	default: Math.log10(14.18),
+	...fixedScale(-2, Math.log10(1089.92), Math.log10(14.18), 1000),
 	format: (v) => `z = ${zText(10 ** v)}`,
 	help: 'From a nearby cluster of galaxies (left) to the cosmic microwave background (right).'
 };
@@ -140,7 +135,7 @@ export const spec: ExplainerSpec = {
 <p>How do we know a galaxy is receding? From its light. Hydrogen atoms absorb and emit light at sharp wavelengths, like the blue-green line at 486 nm, so a galaxy's spectrum carries a fingerprint of lines. In distant galaxies the whole fingerprint is shifted to longer, redder wavelengths. The <dfn data-def="z: how much the wavelength of light has been stretched, as a fraction. Light seen at 1 + z times the wavelength it was sent at has redshift z.">redshift</dfn> z is how much: the light arrives at (1 + z) times its original wavelength.</p>
 <p>It looks like the <a href="../waves-interference/#doppler">Doppler shift</a> of a passing siren, and for nearby galaxies it gives the same answer. But the cause is different. While the light travels, the space it travels through stretches, and the waves stretch with it. Here a wave leaves a galaxy and crosses an expanding universe towards us: <strong>its wavelength grows exactly as much as the universe does</strong>, 1 + z = (size of the universe now) ÷ (size when the light set off).</p>
 <p>Move the galaxy farther away: its light has been travelling longer, through more stretching, and its lines move out of the visible spectrum into the infrared.</p>`,
-			notes: `<p>The wave is drawn hugely enlarged: real light waves are half a micrometre long. Spacing between the galaxy and us is drawn to scale for each setting: the galaxy's distance when the light left it, and when the light arrives. A galaxy at z = 1 sent the light we see 7.95 billion years ago, when distances in the universe were half what they are today.</p>`
+			notes: `<p>The <a href="https://physics.nist.gov/PhysRefData/Handbook/Tables/hydrogentable2.htm">hydrogen lines tabulated by NIST</a> give the starting wavelengths in air. The drawing magnifies the wave. A visible light wave is about half a micrometre long. Spacing between the galaxy and us is drawn to scale for each setting: the galaxy's distance when the light left it, and when the light arrives. A galaxy at z = 1 sent the light we see 7.95 billion years ago, when distances in the universe were half what they are today.</p>`
 		},
 		// ------------------------------------------------------------------ backward
 		{

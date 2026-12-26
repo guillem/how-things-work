@@ -50,6 +50,26 @@ test('strikes simultaneous on the platform are front-first on the train', async 
 	await expect(stage(page)).toContainText('strikes: both at t′ = 0 — the same moment');
 });
 
+test('even at the top speed, the train and light have distinct slopes', async ({ page }) => {
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	await page.goto('./special-relativity/#spacetime');
+	await slider(page, 'beta').press('End');
+	await expect(stage(page)).toContainText('tilted by 44.7°');
+	await expect(stage(page)).toContainText('always at 45°');
+});
+
+test('a stopped train shares the platform’s now and can move away again', async ({ page }) => {
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	await page.goto('./special-relativity/#tilted-now');
+	const speed = slider(page, 'beta');
+	await expect(stage(page)).toContainText('the front first, by 400 ns');
+	await speed.press('Home');
+	await expect(stage(page)).toContainText('simultaneous too');
+	await expect(stage(page)).toContainText('Both see the flashes arrive together.');
+	await speed.press('End');
+	await expect(stage(page)).toContainText('the front first, by 660 ns');
+});
+
 test('the interval of the dragged event is the same in both frames', async ({ page }) => {
 	await page.goto('./special-relativity/#interval');
 	await expect(stage(page)).toContainText('c·t′ = 175 m, x′ = −25 m');
@@ -64,5 +84,12 @@ test('the interval of the dragged event is the same in both frames', async ({ pa
 	await expect(slider(page, 'ect')).toHaveValue('210');
 	await expect(stage(page)).toContainText('s² = 210² − 100² = 34100 m²');
 	await expect(stage(page).getByText(/= 34100 m²/)).toHaveCount(2);
+	await expect(stage(page)).toContainText('c·t′ ≈ 216.7 m, x′ ≈ −113.3 m');
+	await expect(stage(page)).toContainText('s² = (c·t′)² − x′² = 34100 m²');
 	await expect(stage(page)).toContainText('timelike');
+	await slider(page, 'ex').fill('210');
+	await expect(stage(page)).toContainText('The event stays on a light line, with s² = 0.');
+	await slider(page, 'ect').fill('0');
+	await slider(page, 'ex').fill('0');
+	await expect(stage(page)).toContainText('Both frames put the origin at (0, 0).');
 });

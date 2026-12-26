@@ -118,7 +118,9 @@
 		dip: { line: 1, arc: 1, yours: 0, cycloid: 1 }
 	};
 	const shown = Tween.of(() => VISIBLE[phase] ?? VISIBLE.race, {
-		duration: 700,
+		get duration() {
+			return reduced ? 0 : 700;
+		},
 		easing: cubicInOut
 	});
 	const opacity = (id: string) => shown.current[id] ?? 0;
@@ -129,13 +131,25 @@
 	// ---- layout: one scale for both axes, so drawn slopes are true slopes ----------------
 	const BOX = { cx: 352, top: 104, width: 540, height: 290 };
 	// On the dip step the scale stays that of the widest trip, so that B can be dragged.
-	const kTarget = $derived.by(() => {
-		const l = phase === 'dip' ? 8 : L;
-		return Math.min(BOX.width / l, BOX.height / deepFor(l));
-	});
-	const kTween = Tween.of(() => kTarget, { duration: 800, easing: cubicInOut });
-	const k = $derived(kTween.current);
-	const ox = $derived(BOX.cx - (k * (phase === 'dip' ? 8 : L)) / 2);
+	const frame = Tween.of(
+		() => {
+			const l = phase === 'dip' ? 8 : L;
+			const k = Math.min(BOX.width / l, BOX.height / deepFor(l));
+			return { k, ox: BOX.cx - (k * l) / 2 };
+		},
+		{
+			get duration() {
+				return reduced ? 0 : 800;
+			},
+			easing: cubicInOut
+		}
+	);
+	// Move the origin with the zoom. Keep B in the frame even when returning
+	// to a previously selected long trip before the zoom has finished.
+	const ox = $derived(frame.current.ox);
+	const k = $derived(
+		Math.min(frame.current.k, (BOX.cx + BOX.width / 2 - ox) / L, BOX.height / deepest)
+	);
 	const sx = (x: number) => ox + k * x;
 	const sy = (y: number) => BOX.top + k * y;
 	const pathOf = (pts: readonly Pt[]) =>

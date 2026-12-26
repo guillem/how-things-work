@@ -255,7 +255,14 @@
 			filter="url(#glow)"
 		/>
 		<Readout id="clock-{name}-{top}">
-			<Label anchor="start" x={x + 28} y={top + G / 2 + 4} text={name} size={12} muted />
+			<Label
+				anchor={x > 830 ? 'end' : 'start'}
+				x={x > 830 ? x - 28 : x + 28}
+				y={top + G / 2 + 4}
+				text={name}
+				size={12}
+				muted
+			/>
 		</Readout>
 	</g>
 {/snippet}

@@ -19,7 +19,7 @@
 	import { G, RHO, energyOf, hangingChain, nudged, parabolaPoints } from '../chain';
 	import type { Pt } from '../brachistochrone';
 
-	let { step, params }: StageProps = $props();
+	let { step, params, reduced }: StageProps = $props();
 
 	const SPAN = 4; // m
 	const phase = $derived(String(step.hints?.phase ?? 'chain'));
@@ -34,7 +34,12 @@
 	const sag = $derived(-Math.min(...fine.pts.map((p) => p.y)));
 
 	const arch = $derived(phase === 'arch');
-	const archTween = Tween.of(() => (arch ? 1 : 0), { duration: 800, easing: cubicInOut });
+	const archTween = Tween.of(() => (arch ? 1 : 0), {
+		get duration() {
+			return reduced ? 0 : 800;
+		},
+		easing: cubicInOut
+	});
 	const u = $derived(archTween.current);
 
 	// ---- layout -------------------------------------------------------------------------

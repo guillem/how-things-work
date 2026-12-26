@@ -18,6 +18,15 @@ test('brayton: the gas turbine makes 41% and sends its exhaust out at 657 °C', 
 	await expect(stage(page)).toContainText('exhaust 565 °C');
 });
 
+test('exhaust: the caption and heat bar agree at a low firing temperature', async ({ page }) => {
+	await open(page, './gas-turbines-combined-cycle/#exhaust', 'exhaust 657 °C');
+	await page.getByRole('slider', { name: 'Turbine inlet temperature' }).press('Home');
+	await expect(stage(page)).toContainText('exhaust carries 62.5% of the fuel’s heat');
+	await page.setViewportSize({ width: 390, height: 844 });
+	await expect(stage(page).getByRole('img', { name: /hot exhaust, 62\.5%/ })).toBeVisible();
+	await expect(stage(page)).toContainText('exhaust 373 °C');
+});
+
 test('levels: each added level lowers the stack and raises the plant’s efficiency', async ({
 	page
 }) => {
@@ -41,6 +50,35 @@ test('plant: the gas turbine and the steam turbine share the work', async ({ pag
 	await expect(stage(page)).toContainText('gas turbine alone: 41.2%');
 	await page.locator('[data-control=levels][data-value="3"]').click();
 	await expect(stage(page)).toContainText('plant: 61.6%');
+});
+
+test('a cool exhaust cannot run the high-pressure steam turbine on its own', async ({ page }) => {
+	await open(page, './gas-turbines-combined-cycle/#plant', 'plant: 60.5%');
+	await page.getByRole('slider', { name: 'Turbine inlet temperature' }).press('Home');
+	await page.getByRole('slider', { name: 'Pressure ratio' }).press('End');
+	await expect(stage(page)).toContainText('No steam at these settings');
+	await expect(stage(page).getByRole('img', { name: /up the stack, 65.0%/ })).toBeVisible();
+	await page.getByRole('radio', { name: 'Three' }).click();
+	await expect(stage(page)).not.toContainText('No steam at these settings');
+	await expect(stage(page).getByRole('img', { name: /steam turbine work, 8.9%/ })).toBeVisible();
+});
+
+test('the cooler plant crosses 60% with two levels, including in the phone readout', async ({
+	page
+}) => {
+	await open(page, './gas-turbines-combined-cycle/#plant', 'plant: 60.5%');
+	await page.getByRole('slider', { name: 'Turbine inlet temperature' }).fill('1600');
+	await expect(stage(page)).toContainText('plant: 59.4%');
+	await page.setViewportSize({ width: 390, height: 844 });
+	const readouts = page.getByRole('group', { name: 'Readouts' });
+	// The labels move below the drawing, but all four shares stay on the bar.
+	await expect(stage(page).getByRole('img', { name: /of the fuel’s heat/ })).toHaveCount(4);
+	await expect(stage(page).getByRole('img', { name: /steam turbine work/ })).toBeVisible();
+	await expect(readouts).toContainText('plant 59.4%');
+	await page.getByRole('radio', { name: 'Two' }).click();
+	await expect(readouts).toContainText('plant 60.5%');
+	await page.getByRole('radio', { name: 'Three' }).click();
+	await expect(readouts).toContainText('plant 61.1%');
 });
 
 test('the reader’s gas turbine carries through to the boiler diagram', async ({ page }) => {

@@ -299,11 +299,13 @@
 			stroke-dasharray="5 4"
 		/>
 		<Readout id="ufls-line">
+			<!-- After a large trip the lowest point is often right on the
+			     threshold, just a few seconds into the plot. -->
 			<Label
-				x={CX0 + 8}
+				x={mode === 'ufls' ? CX1 - 6 : CX0 + 8}
 				y={sy(UFLS_STEPS[0]) + 16}
 				text="49.0 Hz: load shedding starts"
-				anchor="start"
+				anchor={mode === 'ufls' ? 'end' : 'start'}
 				color="var(--pg-alarm)"
 			/>
 		</Readout>
@@ -371,13 +373,14 @@
 	<path d={path} fill="none" stroke="var(--stage-ink)" stroke-width="2.5" stroke-linejoin="round" />
 	<circle cx={sx(xOf(cur.t))} cy={fy(cur.f)} r="5" fill="var(--stage-ink)" />
 	{#if showNadir}
+		{@const nearEnd = nadirX > CX1 - 105}
 		<circle cx={nadirX} cy={nadirY} r="4" fill="none" stroke="var(--pg-alarm)" stroke-width="2" />
 		<Readout id="nadir" order={2} label="Lowest point" value="{run.nadir.toFixed(2)} Hz">
 			<Label
-				x={nadirX + 10}
+				x={nadirX + (nearEnd ? -10 : 10)}
 				y={nadirY + 18}
 				text="lowest {run.nadir.toFixed(2)} Hz"
-				anchor="start"
+				anchor={nearEnd ? 'end' : 'start'}
 			/>
 		</Readout>
 	{/if}

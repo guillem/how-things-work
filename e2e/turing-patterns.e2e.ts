@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { installPausedClock, playUntil } from './play';
 
 // The Turing-pattern explainer: what a visitor sees when they move the diffusion ratio across its
 // critical value, change the activator's diffusion, saturate the activator, narrow the tail and
@@ -30,6 +31,23 @@ test(
 		await expect(stage(page)).toContainText('Dₕ/Dₐ = 15');
 	}
 );
+
+test('raising the diffusion ratio revives a flat dish without pressing New noise', async ({
+	page
+}) => {
+	await page.emulateMedia({ reducedMotion: 'no-preference' });
+	await installPausedClock(page);
+	await page.goto('./turing-patterns/#onset');
+	await expect(stage(page)).toContainText('ripples are growing');
+	await range(page, 'ratio').fill('1');
+	// Leave equal diffusion running well past the point when visible ripples vanish.
+	await page.clock.runFor(4000);
+	await expect(stage(page)).toContainText('t = 24 activator lifetimes');
+	await expect(stage(page).getByText('0.0 %', { exact: true })).toBeVisible();
+	await range(page, 'ratio').fill('80');
+	await expect(stage(page)).toContainText('t = 0 activator lifetimes');
+	await playUntil(page, stage(page), 'a pattern has formed', 5000);
+});
 
 test('with equal diffusion the noise fades', async ({ page }) => {
 	await page.goto('./turing-patterns/#loop');

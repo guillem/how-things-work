@@ -216,7 +216,13 @@ export const spec: ExplainerSpec = {
 					format: (v) => (v === 0 ? 'none' : `+${Math.round(v * 100)}% offspring`),
 					help: 'How many more offspring a copy of the allele leaves, on average, than a copy of the old one.'
 				},
-				{ ...lineSize, id: 'fateN', default: 200, values: () => [50, 100, 200, 500, 1000] },
+				{
+					...lineSize,
+					id: 'fateN',
+					min: 50,
+					default: 200,
+					values: () => [50, 100, 200, 500, 1000]
+				},
 				{ ...again, help: '2,000 new mutations.' }
 			],
 			body: `

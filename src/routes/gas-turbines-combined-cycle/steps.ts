@@ -148,9 +148,11 @@ export const spec: ExplainerSpec = {
 			duration: 22,
 			controls: [ratio, tit, levels],
 			body: `
-<p>Put the two together, with the boiler you set up. Of the fuel’s heat, the gas turbine turns about 41% into work. With three pressure levels the steam cycle turns another 20% into work from the exhaust, while only about 5% leaves the stack; the rest goes to the steam cycle’s condenser, as in any steam plant. In total about 62% (60.5% with one level). The uncooled turbine flatters these figures, the one-level case most of all: a real plant with a single pressure level and no reheat comes in well below a three-level one (see Go deeper).</p>
-<p>The steam turbine burns no fuel of its own. Every bit of its work comes from heat the gas turbine would otherwise have thrown away, which is why recovering the exhaust heat makes this plant so much more efficient than its gas turbine alone: the gas turbine takes heat in very hot, the steam cycle rejects it almost cold.</p>`,
-			notes: `<p>The model leaves out generator and gearbox losses, auxiliary power, the boiler’s back pressure on the gas turbine and turbine cooling, and it assumes ideal combustion. Together these take a few points off. The best plants in service, with turbine inlet temperatures above 1,600 °C and reheat, are rated at 63 to 64% or a little more on the lower heating value, and measured at just over 63%.</p>`
+<p>At the starting settings the gas turbine turns 41.2% of the fuel’s heat into work. The steam turbine burns no fuel of its own. It runs on heat the gas turbine would otherwise throw away, bringing the plant to 60.5% efficiency with one pressure level.</p>
+<p>Switch to three levels. The steam cycle now turns another 20.4% of the fuel’s heat into work, bringing the total to 61.6%. About 5% escapes up the stack and the rest goes to the condenser.</p>
+<p><strong>Can you still beat 60% with a cooler turbine?</strong> Set the inlet to 1,600 K and the pressure ratio to 18 to 1. Keep the boiler settings from the earlier steps at 12 MPa and a 10 K pinch. Start with one pressure level and add the others one at a time.</p>`,
+			notes: `<p>At 1,600 K, one level gives 59.4%. Two are enough to cross the line at 60.5%, and three reach 61.1%.</p>
+<p>The uncooled turbine flatters these figures, especially with just one pressure level. A real plant with a single pressure level and no reheat comes in well below a three-level one. The model also leaves out generator and gearbox losses, auxiliary power and the boiler’s back pressure on the gas turbine, and assumes ideal combustion. Together these simplifications add a few points of efficiency. The best plants in service, with turbine inlet temperatures above 1,600 °C and reheat, are rated at 63 to 64% or a little more on the lower heating value, and measured at just over 63%.</p>`
 		},
 		{
 			id: 'optimum',

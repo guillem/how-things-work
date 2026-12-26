@@ -114,6 +114,8 @@ test('distances: the z = 14.18 galaxy is now 33.7 billion light years away', asy
 	await expect(stage(page)).toContainText('Now: 33.7 billion light years');
 	await expect(stage(page)).toContainText('When the light left: 2.22 billion light years');
 	await range(page, 'zFar').press('End');
+	await expect(range(page, 'zFar')).toHaveJSProperty('validationMessage', '');
+	await expect(stage(page)).toContainText('z = 1,090');
 	await expect(stage(page)).toContainText('Now: 45.2 billion light years');
 	// 41.46 million: rounded once to 41 (it used to be rounded twice, to 42)
 	await expect(stage(page)).toContainText('When the light left: 41 million light years');

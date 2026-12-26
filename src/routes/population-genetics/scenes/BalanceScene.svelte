@@ -84,9 +84,9 @@
 			? `${Math.round(v)}×`
 			: v >= 0.1
 				? `${v.toLocaleString('en-US', { maximumFractionDigits: 2 })}×`
-				: v > 0
+				: v >= 1e-6
 					? `1/${Math.round(1 / v).toLocaleString('en-US')} of`
-					: '0 ×';
+					: 'less than a millionth of';
 </script>
 
 <g>
@@ -225,7 +225,7 @@
 		id="chance"
 		order={1}
 		label="Kimura: a new mutation fixes"
-		value="{percent(u)}, {times(r)} a neutral one"
+		value="{percent(u)}, {times(r)} a neutral mutation’s chance"
 	>
 		<Label
 			x={PX0 - 70}

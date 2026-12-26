@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { installPausedClock } from './play';
 
 const stage = (page: Page) => page.locator('.stage svg > g:not([data-leaving])');
 
@@ -63,6 +64,15 @@ test('nap: a 90-minute nap puts tonight’s sleep over two hours later', async (
 	await nap.fill('90');
 	await expect(stage(page)).toContainText('After the nap: asleep at 1:10 that night');
 	await expect(stage(page)).toContainText('2 h 20 later than without it');
+});
+
+test('with reduced motion the night chart immediately shows just one night', async ({ page }) => {
+	await installPausedClock(page);
+	await open(page, './why-you-get-sleepy/#nap', 'No nap: asleep at 22:50');
+	await page.getByRole('button', { name: 'Next step', exact: true }).click();
+	await expect(stage(page)).toContainText('5 rounds in 8 h 10 of sleep');
+	await expect(stage(page).getByText('midnight', { exact: true })).toHaveCount(1);
+	await expect(stage(page).getByText('noon', { exact: true })).toHaveCount(0);
 });
 
 test('night: five rounds, the deep sleep in the first ones', async ({ page }) => {

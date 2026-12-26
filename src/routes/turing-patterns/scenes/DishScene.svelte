@@ -565,6 +565,7 @@
 				weight={600}
 			/>
 			<Label x={PX1} y={350} text={pct(now)} size={14} anchor="end" tabular weight={600} />
+			<Label anchor="start" x={PX0} y={574} text={verdict} size={12} muted />
 		</Readout>
 		<Axes
 			sx={sxT}
@@ -574,7 +575,6 @@
 			yFormat={(v: number) => (v === 0 ? '100 %' : v === -1 ? '10 %' : v === -2 ? '1 %' : '0.1 %')}
 		/>
 		<path d={tracePath} fill="none" stroke="var(--tp-high-line)" stroke-width="2" />
-		<Label anchor="start" x={PX0} y={574} text={verdict} size={12} muted />
 	{/if}
 
 	<!-- ---------------------------------------------------------------- panel: saturation -->

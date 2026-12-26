@@ -7,14 +7,16 @@
 	 */
 	import { Axes, Label, scale, smoothstep } from '#lib/draw/index.ts';
 	import { Readout, type StageProps } from '#lib/explainer/index.ts';
+	import { useReadouts } from '#lib/explainer/readouts.svelte.ts';
 	import { BY_YEAR, FETCHED, TOTAL } from '../archive';
 	import Card from './Card.svelte';
 
 	let { t, reduced }: StageProps = $props();
 
 	const SWEEP = 7;
-	const X0 = 84;
-	const X1 = 640;
+	const readouts = useReadouts();
+	const X0 = $derived(readouts?.out ? 116 : 84);
+	const X1 = $derived(readouts?.out ? 920 : 640);
 	const Y0 = 70;
 	const Y1 = 520;
 	const CX = 662;
@@ -34,9 +36,9 @@
 		const r = BY_YEAR.find((q) => q[0] === year);
 		return r ? r[1] + r[2] + r[3] + r[4] + r[5] : 0;
 	};
-	const sx = scale([first - 0.5, last + 0.5], [X0, X1]);
+	const sx = $derived(scale([first - 0.5, last + 0.5], [X0, X1]));
 	const sy = scale([0, 1600], [Y1, Y0]);
-	const bw = ((X1 - X0) / (last - first + 1)) * 0.78;
+	const bw = $derived(((X1 - X0) / (last - first + 1)) * 0.78);
 
 	const tt = $derived(reduced ? SWEEP + 1 : t);
 	/** How far the sweep has got, in years (fractional). */
@@ -54,9 +56,7 @@
 			return { year: r[0], x: sx(r[0]) - bw / 2, segs };
 		})
 	);
-	const shown = $derived(
-		Math.round(BY_YEAR.reduce((s, r) => s + grow(r[0]) * (r[1] + r[2] + r[3] + r[4] + r[5]), 0))
-	);
+	// The legend describes the whole archive, even while the yearly bars are still appearing.
 	const pct = (n: number) => `${((100 * n) / TOTAL).toFixed(n / TOTAL < 0.1 ? 1 : 0)}%`;
 	const fmt = (n: number) => n.toLocaleString('en-US');
 </script>
@@ -65,7 +65,7 @@
 	<rect
 		x={16}
 		y={16}
-		width={632}
+		width={readouts?.out ? 928 : 632}
 		height={568}
 		rx="14"
 		fill="var(--surface)"
@@ -130,20 +130,26 @@
 		stroke="var(--stage-ink-muted)"
 		opacity={grow(1995)}
 	/>
-	<Label
-		x={X1}
-		y={Y1 + 36}
-		text="{last}: so far (fetched {FETCHED})"
-		size={10.5}
-		anchor="end"
-		muted
-	/>
-
 	<!-- ---- totals ---- -->
-	<Card x={CX} y={16} w={CW} h={568} />
-	<Readout id="total" order={0} label="Known exoplanets" value={fmt(shown)}>
+	<Readout
+		id="total"
+		order={0}
+		label="Known exoplanets"
+		value={fmt(TOTAL)}
+		note="NASA Exoplanet Archive through {FETCHED}"
+	>
+		<Label
+			x={X1}
+			y={Y1 + 36}
+			text="{last}: so far (fetched {FETCHED})"
+			size={10.5}
+			anchor="end"
+			muted
+		/>
+		<Card x={CX} y={16} w={CW} h={568} />
+		<line x1={CX + 16} x2={CX + CW - 16} y1={336} y2={336} stroke="var(--border)" />
 		<Label anchor="start" x={CX + 16} y={46} text="Known exoplanets" size={13} muted />
-		<Label x={CX + CW - 16} y={46} text={fmt(shown)} size={18} weight={750} anchor="end" />
+		<Label x={CX + CW - 16} y={46} text={fmt(TOTAL)} size={18} weight={750} anchor="end" />
 	</Readout>
 	{#each METHODS as m, i (m.id)}
 		<Readout
@@ -166,12 +172,11 @@
 			/>
 		</Readout>
 	{/each}
-	<line x1={CX + 16} x2={CX + CW - 16} y1={336} y2={336} stroke="var(--border)" />
 	<Readout
 		id="m-seen"
 		order={9}
 		label="Photographed"
-		value="fewer than 2 in 100: the rest were found from their star’s light"
+		value="fewer than 2 in 100. Most others were found from changes in starlight."
 	>
 		<Label
 			anchor="start"
