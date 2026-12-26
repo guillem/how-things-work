@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createPlan } from './validation-plan.mjs';
+import { projectTemp } from './project-temp.mjs';
 
 function fixture(t) {
 	const root = fs.mkdtempSync(path.join(os.tmpdir(), 'validation-plan-'));
@@ -31,6 +32,15 @@ function fixture(t) {
 	}
 	return root;
 }
+
+test('scratch files stay on the checkout volume when the shell temp directory is missing', (t) => {
+	const root = fixture(t);
+	assert.equal(projectTemp(root, os.tmpdir()), os.tmpdir());
+	const temp = projectTemp(root, path.join(root, 'missing'));
+	assert.equal(fs.statSync(temp).dev, fs.statSync(root).dev);
+	assert.ok(temp.startsWith(root + path.sep));
+	fs.writeFileSync(path.join(temp, 'probe'), 'ok');
+});
 
 test('renamed model tests, transitive consumers and mixed-topic browser tests are selected', (t) => {
 	const plan = createPlan(fixture(t), ['src/routes/electric-circuits/circuit.ts']);
@@ -305,7 +315,12 @@ test('targeted browser runs share one build and narrow many-topic files, except 
 
 test('hooks check commits that are not pushed yet, and nothing once they are', async (t) => {
 	const fixture = await cacheFixture(t);
-	for (const file of ['check-if-changed.sh', 'validate.mjs', 'validation-plan.mjs'])
+	for (const file of [
+		'check-if-changed.sh',
+		'project-temp.mjs',
+		'validate.mjs',
+		'validation-plan.mjs'
+	])
 		fs.copyFileSync(new URL(file, import.meta.url), path.join(fixture.root, 'scripts', file));
 	const origin = fs.mkdtempSync(path.join(os.tmpdir(), 'validation-origin-'));
 	t.after(() => fs.rmSync(origin, { recursive: true, force: true }));

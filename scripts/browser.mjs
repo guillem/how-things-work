@@ -1,8 +1,9 @@
-// Security baseline checked against Chrome's 2026-10-29 desktop release.
+// Security baseline checked on 2026-12-25 against the December desktop release.
 // Review this floor when Google publishes new security fixes; it is not an auto-update check.
+import './project-temp.mjs';
 import { chromium } from 'playwright';
 
-export const minimumChromeVersion = '156.0.8078.79';
+export const minimumChromeVersion = '159.0.8154.112';
 
 /** @param {string} version */
 export function assertBrowserVersion(version) {

@@ -5,12 +5,14 @@
 //        CLIP=stage     screenshot only the animation stage card
 //        SET=id:value,… set explainer controls first, e.g. SET=wavelength:430,light:0
 //                        (for an action button such as "Run again", the value is the number of presses)
+//        FILL=JSON      fill text fields by accessible name, e.g. FILL='{"Word to search":"cat"}'
 //        GOTO=stepId     after SET, jump to another step (controls keep their values across steps,
 //                        so a control that only exists on one step can be tested on the others)
 //        REDUCED=1       emulate prefers-reduced-motion (the stage renders its frozen t = 2.5 s frame)
 //        TOUCH=1         emulate a touch screen (pointer: coarse)
-// Example: WAIT=3000 CLIP=stage node scripts/shot.mjs shots "http://localhost:5173/photosynthesis/#atp" dark 1280 800 0 atp
-//          SET=carbons:false GOTO=reduction CLIP=stage node scripts/shot.mjs shots "http://localhost:5173/photosynthesis/#rubisco" light 1280 800 0 reduction-compact
+// Example: shots=$(mktemp -d ../htw-shots.XXXXXXXX)
+//          WAIT=3000 CLIP=stage node scripts/shot.mjs "$shots" "http://localhost:5173/photosynthesis/#atp" dark 1280 800 0 atp
+//          SET=carbons:false GOTO=reduction CLIP=stage node scripts/shot.mjs "$shots" "http://localhost:5173/photosynthesis/#rubisco" light 1280 800 0 reduction-compact
 import { launchBrowser } from './browser.mjs';
 import path from 'node:path';
 import fs from 'node:fs';
@@ -49,7 +51,11 @@ await page.goto(url, { waitUntil: 'networkidle' });
 if (process.env.SET) {
 	await page.waitForTimeout(300);
 	for (const pair of process.env.SET.split(',')) {
-		const [id, value] = pair.split(':');
+		// Some steps scope their control ids, for example n:maximum:5.
+		const separator = pair.lastIndexOf(':');
+		if (separator < 1) throw new Error(`SET: expected id:value, received ${pair}`);
+		const id = pair.slice(0, separator);
+		const value = pair.slice(separator + 1);
 		await page.evaluate(
 			([id, value]) => {
 				const range = document.querySelector(`input[type=range][data-control="${id}"]`);
@@ -71,6 +77,13 @@ if (process.env.SET) {
 			},
 			[id, value]
 		);
+	}
+}
+if (process.env.FILL) {
+	for (const [label, value] of Object.entries(JSON.parse(process.env.FILL))) {
+		const input = page.getByRole('textbox', { name: label, exact: true });
+		await input.fill(value);
+		await input.blur();
 	}
 }
 if (process.env.GOTO) {

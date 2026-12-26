@@ -3,8 +3,9 @@
  * Builds `src/routes/nuclear-fission/ame2020.ts`: binding energies per nucleon and mass
  * excesses from the 2020 Atomic Mass Evaluation.
  *
- *   curl -o /tmp/ame/mass_1.mas20.txt https://www-nds.iaea.org/amdc/ame2020/mass_1.mas20.txt
- *   node scripts/data/nuclear-fission/build-ame.mjs /tmp/ame/mass_1.mas20.txt
+ *   mkdir -p .cache/data
+ *   curl -o .cache/data/mass_1.mas20.txt https://www-nds.iaea.org/amdc/ame2020/mass_1.mas20.txt
+ *   node scripts/data/nuclear-fission/build-ame.mjs .cache/data/mass_1.mas20.txt
  *
  * Source: Atomic Mass Data Center (IAEA), AME2020, file `mass_1.mas20.txt` (unrounded
  * values), https://www-nds.iaea.org/amdc/. Citation: W.J. Huang, M. Wang, F.G. Kondev,

@@ -4,7 +4,8 @@ import path from 'node:path';
 const code = /\.(?:[cm]?[jt]s|svelte)$/;
 const model = (file) => file.endsWith('-model.e2e.ts');
 // The validation tooling has its own regression tests (the workflow stage).
-const validation = /^scripts\/(?:validate\.mjs|validation-[^/]+|check-if-changed\.sh)$/;
+const validation =
+	/^scripts\/(?:validate\.mjs|validation-[^/]+|project-temp\.mjs|check-if-changed\.sh)$/;
 
 /** Conservative topic selection: imports cover historical test names; URLs cover browser tests. */
 export function createPlan(root, changed, requestedTopics = []) {

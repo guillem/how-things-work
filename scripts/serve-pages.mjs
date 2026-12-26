@@ -38,8 +38,9 @@ const isDir = (p) => fs.statSync(p, { throwIfNoEntry: false })?.isDirectory() ??
 
 http
 	.createServer((req, res) => {
-		const url = new URL(req.url ?? '/', 'http://localhost');
 		const notFound = () => send(res, 404, path.join(root, '404.html'));
+		const url = URL.parse(req.url ?? '/', 'http://localhost');
+		if (!url) return notFound();
 		let rel;
 		if (url.pathname === base) {
 			res.writeHead(301, { location: `${base}/${url.search}` });
@@ -51,8 +52,10 @@ http
 		} catch {
 			return notFound();
 		}
+		// Serve only ordinary paths inside this build, even after URL decoding.
+		if (rel.includes('\0') || rel.includes('\\') || rel.split('/').includes('..'))
+			return notFound();
 		const file = path.join(root, rel);
-		if (!file.startsWith(root)) return notFound();
 		if (isFile(file)) return send(res, 200, file);
 		if (isDir(file)) {
 			if (!rel.endsWith('/')) {
@@ -65,4 +68,6 @@ http
 		if (isFile(`${file}.html`)) return send(res, 200, `${file}.html`);
 		notFound();
 	})
-	.listen(Number(port), () => console.log(`Serving ${dir} at http://localhost:${port}${base}/`));
+	.listen(Number(port), 'localhost', () =>
+		console.log(`Serving ${dir} at http://localhost:${port}${base}/`)
+	);

@@ -3,8 +3,9 @@
  * Builds `src/routes/atoms-periodic-table/isotopes.ts`: for every element (Z = 1–118), the mass
  * numbers of the isotopes that have ever been observed, as ranges.
  *
- *   curl -o /tmp/nubase/nubase_4.mas20.txt https://www-nds.iaea.org/amdc/ame2020/nubase_4.mas20.txt
- *   node scripts/data/atoms-periodic-table/build-nubase.mjs /tmp/nubase/nubase_4.mas20.txt
+ *   mkdir -p .cache/data
+ *   curl -o .cache/data/nubase_4.mas20.txt https://www-nds.iaea.org/amdc/ame2020/nubase_4.mas20.txt
+ *   node scripts/data/atoms-periodic-table/build-nubase.mjs .cache/data/nubase_4.mas20.txt
  *
  * Source: Atomic Mass Data Center (IAEA), NUBASE2020, file `nubase_4.mas20.txt`,
  * https://www-nds.iaea.org/amdc/ (retrieved 2026-10-17). Citation: F.G. Kondev, M. Wang,

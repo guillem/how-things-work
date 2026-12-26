@@ -4,8 +4,9 @@
  * 17 Standard Model particles and of the hadrons the explainer can build, plus the decay
  * modes its decay checker knows, from the Particle Data Group's database file.
  *
- *   curl -L -o /tmp/pdg/pdg-2026.0.sqlite https://pdg.lbl.gov/2026/api/pdg-2026.0.sqlite
- *   node scripts/data/standard-model/build.mjs /tmp/pdg/pdg-2026.0.sqlite
+ *   mkdir -p .cache/data
+ *   curl -L -o .cache/data/pdg-2026.0.sqlite https://pdg.lbl.gov/2026/api/pdg-2026.0.sqlite
+ *   node scripts/data/standard-model/build.mjs .cache/data/pdg-2026.0.sqlite
  *
  * Source: Particle Data Group, Review of Particle Physics, 2026 edition, through the PDG
  * API database file (https://pdg.lbl.gov/2026/api/, data release 2026-05-30). Citation:

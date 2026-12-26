@@ -3,6 +3,7 @@
 // files itself, read-only, with web search. Writes docs/reviews/<slug>.md; apply it by checking
 // each fix against its source, then delete it (CLAUDE.md).
 // Usage: node scripts/local-review.mjs <slug> [codex|claude|grok|pi:<provider/model>] (default codex)
+import './project-temp.mjs';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';

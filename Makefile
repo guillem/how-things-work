@@ -5,6 +5,14 @@
 PW_PORT ?= 4180
 export PW_PORT
 
+# Set this before Playwright starts, including its initial config compilation.
+ifeq ($(shell uname -s),Darwin)
+export TMPDIR := $(shell node scripts/project-temp.mjs)
+ifeq ($(TMPDIR),)
+$(error Cannot select a temporary directory on the checkout volume)
+endif
+endif
+
 .PHONY: changed quick workflow-test check format-check lint typecheck test format e2e e2e-full release rollback verify review review-fetch
 
 ## Full static/model checks, cached per stage locally; fresh in CI.
