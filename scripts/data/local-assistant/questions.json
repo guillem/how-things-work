@@ -1,0 +1,190 @@
+{
+	"repo": "HuggingFaceTB/SmolLM2-135M-Instruct",
+	"revision": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+	"seed": 2718,
+	"system": "You route questions about local language models to a lesson. Use Memory for RAM, VRAM and the KV cache, Files for downloading and loading, Chat for message formatting, Bits for weight quantization, or Other when none fits. Reply with the label first, then a vertical bar and one short tip.",
+	"demo": "I downloaded the model, so why does it still run out of memory?",
+	"labels": {
+		"Memory": {
+			"lesson": "local-model-memory",
+			"tip": "Allow space for weights and the KV cache.",
+			"train": [
+				[
+					"Why does my GPU fill when a long conversation grows?",
+					"My graphics card runs out of space as the chat gets longer."
+				],
+				[
+					"How do I split layers between the CPU and GPU?",
+					"Which layers can I offload to the graphics card?"
+				],
+				["How much RAM do the weights need?", "What size RAM should I reserve for weights?"],
+				[
+					"Can I add up the CPU and GPU budgets on a Mac?",
+					"My Mac uses unified memory. Do I count it twice?"
+				],
+				["How many bytes does a cached token need?", "What does each extra KV entry cost?"],
+				[
+					"Does the model still need working space after loading the weights?",
+					"How much scratch space should I leave in RAM?"
+				],
+				[
+					"How many prompt slots will fit in 4 GB of VRAM?",
+					"What size context fits in my GPU budget?"
+				],
+				[
+					"Can I store the keys and values at lower precision?",
+					"Would FP16 rather than FP32 shrink my attention cache?"
+				]
+			],
+			"dev": [
+				"The graphics card is full but system RAM is free. Why?",
+				"Do two chats at the same time need two sets of keys and values?"
+			],
+			"test": [
+				"Does reserving empty context slots cost RAM even before I type?",
+				"With 2 GB of VRAM I get a failure at startup. What should I budget for?",
+				"How do fewer key and value heads change the space needed for a conversation?"
+			]
+		},
+		"Files": {
+			"lesson": "model-downloads",
+			"tip": "Check the repository, revision and local files.",
+			"train": [
+				[
+					"Which file do I download from the Hub?",
+					"There are twenty downloads in the repo. Which should I choose?"
+				],
+				["How can I pin a model revision?", "How do I make hf fetch the same commit later?"],
+				[
+					"Where does Hugging Face store downloaded files?",
+					"Can I find my local copy in the Hub cache?"
+				],
+				["Will a second download use the network again?", "Does hf transfer the same file twice?"],
+				["Can llama.cpp load a GGUF file?", "Which format should I download for llama.cpp?"],
+				[
+					"What does a faster connection do to download time?",
+					"How long will a model take to transfer at 20 Mbps?"
+				],
+				[
+					"Where can I see the license before I download?",
+					"How can I check the model card and terms?"
+				],
+				[
+					"Can I preview how many bytes will download?",
+					"Does hf offer a dry run for this download?"
+				]
+			],
+			"dev": [
+				"Can I put the Hub downloads on an external drive?",
+				"Why did I download the base checkpoint instead of the instruct version?"
+			],
+			"test": [
+				"How do I start a cached model on a plane without Wi-Fi?",
+				"I copied only model.safetensors and my loader cannot find the tokenizer. What else do I get?",
+				"What is the difference between downloading one file and cloning the whole repository?"
+			]
+		},
+		"Chat": {
+			"lesson": "chat-templates",
+			"tip": "Inspect the message roles and token sequence.",
+			"train": [
+				["How does the app mark a system message?", "Which part of my chat says system?"],
+				[
+					"Why do special tokens surround the user message?",
+					"Where do the chat boundary markers come from?"
+				],
+				[
+					"Why did the model keep writing as the user?",
+					"How can I cue the assistant to start speaking?"
+				],
+				[
+					"Can the tokenizer show me the IDs for a conversation?",
+					"How are the messages encoded into numbers?"
+				],
+				[
+					"How is a question wrapped in the chat template?",
+					"What does a formatted chat prompt look like?"
+				],
+				[
+					"How much room does the chat history use?",
+					"Do old messages count toward the token budget?"
+				],
+				[
+					"What does the app put between turns?",
+					"How can the model tell one chat turn from the next?"
+				],
+				[
+					"Can I replace the default system prompt?",
+					"What happens to the input when I use a shorter system message?"
+				]
+			],
+			"dev": [
+				"How can I tell if a role tag was inserted twice?",
+				"Do I need a different template for each model?"
+			],
+			"test": [
+				"My follow-up just says And France. How does it know we meant capitals?",
+				"Why does a seven-token question become 37 input tokens?",
+				"I sent plain text instead of messages and got an empty reply. What changed?"
+			]
+		},
+		"Bits": {
+			"lesson": "weight-quantization",
+			"tip": "Compare the packed codes, scales and rounding.",
+			"train": [
+				[
+					"What does four-bit quantization do to weights?",
+					"How can weights be stored in four bits?"
+				],
+				[
+					"Can rounding a weight change the answer?",
+					"How does rounding affect a model calculation?"
+				],
+				[
+					"Does one outlier spoil quantization?",
+					"Can an extreme weight make the other weights less precise?"
+				],
+				["Which two weights share this byte?", "How are two codes packed into the same byte?"],
+				["Does unpacking recover the original weight?", "Is weight quantization reversible?"],
+				["What is the scale in a block of weights?", "Why do nearby weights share a scale factor?"],
+				["What does Q4_0 mean in a file name?", "Is a Q4_0 block stored with four-bit codes?"],
+				[
+					"How do I compare Q4 and Q8 quantization?",
+					"How much precision is lost switching the weights from 8 to 4 bits?"
+				]
+			],
+			"dev": [
+				"Can a small weight round all the way to zero?",
+				"Why store one scale with every 32 codes?"
+			],
+			"test": [
+				"Why does the four-bit download average more than four bits per weight?",
+				"Can errors in different rounded weights cancel each other out?",
+				"What does the upper half of the byte 0x80 represent?"
+			]
+		},
+		"Other": {
+			"lesson": null,
+			"tip": "None of these four lessons covers that question.",
+			"train": [
+				["What makes the sky blue?", "Why do I see a blue sky?"],
+				["How do I train an image generator?", "Can I teach a model to paint?"],
+				["What time is it in London?", "Tell me the current time in England."],
+				["Translate my subtitle file into Italian.", "Can you turn these captions into Italian?"],
+				["How does a battery work?", "Where does a battery store energy?"],
+				[
+					"Can I clone my voice for a podcast?",
+					"How can I make a synthetic recording of my voice?"
+				],
+				["Can I run a weather forecast?", "Will it rain tomorrow?"],
+				["How do I edit a photo?", "Can I change the background of an image?"]
+			],
+			"dev": ["Help me choose a bicycle.", "Can you write a song about computers?"],
+			"test": [
+				"Which train should I take to the coast?",
+				"How does a piano produce sound?",
+				"Can you find a recipe for lentil soup?"
+			]
+		}
+	}
+}
