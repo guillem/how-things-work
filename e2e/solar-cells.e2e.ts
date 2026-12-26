@@ -49,7 +49,15 @@ test('the ideal silicon cell: 43.8 mA/cm² at short circuit, 0.877 V open', asyn
 	await expect(stage(page)).toContainText('short circuit: all the current, no voltage');
 	await page.keyboard.press('End');
 	await expect(stage(page)).toContainText('open circuit: no current flows');
-	await expect(range(page, 'v')).toHaveValue('0.875');
+	await expect(stage(page)).toContainText('current 0.00 mA per cm²');
+	await expect(range(page, 'v')).toHaveValue('0.877');
+	// A nearby position still delivers measurable current.
+	await range(page, 'v').fill('0.875');
+	await expect(stage(page)).toContainText('voltage 0.875 V');
+	await expect(stage(page)).toContainText('current 2.62 mA per cm²');
+	await expect(stage(page)).not.toContainText('open circuit: no current flows');
+	await range(page, 'v').fill('0.01');
+	await expect(stage(page)).not.toContainText('short circuit: all the current, no voltage');
 });
 
 test('more light: ten times the current, only 60 mV more voltage', async ({ page }) => {
@@ -59,6 +67,11 @@ test('more light: ten times the current, only 60 mV more voltage', async ({ page
 	await expect(stage(page)).toContainText('Voc 0.936 V');
 	await range(page, 'suns').fill('3');
 	await expect(stage(page)).toContainText('Voc 1.055 V');
+	await range(page, 'v').press('End');
+	await range(page, 'suns').press('Home');
+	await expect(range(page, 'v')).toHaveValue('0.758');
+	await expect(stage(page)).toContainText('voltage 0.758 V');
+	await expect(stage(page)).toContainText('current 0.00 mA per cm²');
 });
 
 test('the maximum power point: 33.4 mW/cm² at 0.785 V, fill factor 87%', async ({ page }) => {
@@ -83,7 +96,7 @@ test(
 	async ({ page }) => {
 		await open(page, './solar-cells/#gap');
 		await expect(stage(page)).toContainText('kept: 49.0%');
-		const handle = page.getByRole('slider', { name: 'Band gap' });
+		const handle = stage(page).getByRole('slider', { name: 'Band gap' });
 		await handle.focus();
 		await page.keyboard.press('End');
 		await expect(range(page, 'gap')).toHaveValue('3');

@@ -25,9 +25,10 @@
 	} from '#lib/draw/index.ts';
 	import { Readout, type StageProps } from '#lib/explainer/index.ts';
 	import { GAPS, K_B, cell, cellCurrent, kelvin } from '../model';
+	import { voltageSetting } from '../steps';
 	import Card from './Card.svelte';
 
-	let { step, params, setParam }: StageProps = $props();
+	let { step, params, setParam, reduced }: StageProps = $props();
 	const phase = $derived(String(step.hints?.phase ?? 'iv'));
 	const GAP = GAPS.Si.gap;
 
@@ -37,18 +38,25 @@
 	const opts = $derived({ suns, T: tempK });
 	const c = $derived(cell(GAP, opts));
 	const ref = cell(GAP, { T: kelvin(25) });
-	const v = $derived(clamp(Number(params.v ?? 0.5), 0, c.voc));
-	const j = $derived(cellCurrent(v, GAP, opts));
+	const setting = $derived(Number(params.v ?? 0.5));
+	const openCircuit = $derived(setting >= voltageSetting(c.voc));
+	const v = $derived(openCircuit ? c.voc : Math.max(0, setting));
+	const j = $derived(openCircuit ? 0 : cellCurrent(v, GAP, opts));
 	const mA = (aPerM2: number) => aPerM2 / 10;
 
 	// ---- plot ---------------------------------------------------------------------------------
-	const X0 = 96;
+	const X0 = 132;
 	const X1 = 600;
 	const Y0 = 70;
 	const Y1 = 500;
 	const sv = scale([0, 1.15], [X0, X1]);
 	const yMaxTarget = $derived(niceMax(mA(c.jsc) * 1.12));
-	const yMax = Tween.of(() => yMaxTarget, { duration: 500, easing: cubicInOut });
+	const yMax = Tween.of(() => yMaxTarget, {
+		get duration() {
+			return reduced ? 0 : 500;
+		},
+		easing: cubicInOut
+	});
 	const sj = $derived(scale([0, yMax.current], [Y1, Y0]));
 	const curveOf = (o: { suns: number; T?: number }, voc: number) => {
 		let d = '';
@@ -81,8 +89,7 @@
 	const givenBack = $derived(clamp((c.j0 * Math.exp(v / kT)) / c.jsc));
 
 	// ---- handle ---------------------------------------------------------------------------------
-	const setV = (V: number) =>
-		setParam('v', Math.round(clamp(V, 0, Math.floor(c.voc * 1000) / 1000) * 1000) / 1000);
+	const setV = (V: number) => setParam('v', voltageSetting(clamp(V, 0, c.voc)));
 	const onmove = (p: Point) => setV(sv.invert(p.x));
 	const onkey = (k: number | 'start' | 'end') =>
 		k === 'start' ? setV(0) : k === 'end' ? setV(c.voc) : setV(v + k * 0.005);
@@ -179,11 +186,20 @@
 			stroke-width="1.6"
 			opacity="0.6"
 		/>
-		<Readout id="ref">
-			<Label anchor="start" x={sv(ref.voc) + 6} y={Y1 - 30} text="25 °C" size={11} muted />
-		</Readout>
 	{/if}
 	<path d={path} fill="none" stroke="var(--sc-curve)" stroke-width="2.6" />
+	{#if phase === 'temp'}
+		<Readout id="ref">
+			<Label
+				anchor="start"
+				x={sv(Math.max(c.voc, ref.voc)) + 12}
+				y={Y1 - 34}
+				text="25 °C"
+				size={11}
+				muted
+			/>
+		</Readout>
+	{/if}
 
 	<!-- Jsc and Voc on the axes -->
 	<circle cx={sv(0)} cy={sj(mA(c.jsc))} r="4" fill="var(--sc-curve)" />
@@ -210,8 +226,8 @@
 		value="{c.voc.toFixed(3)} V"
 	>
 		<Label
-			x={sv(c.voc) - 6}
-			y={Y1 - 10}
+			x={sv(phase === 'temp' ? Math.min(c.voc, ref.voc) : c.voc) - 12}
+			y={Y1 - 14}
 			text="Voc {c.voc.toFixed(3)} V"
 			size={12}
 			weight={600}
@@ -291,9 +307,9 @@
 				anchor="start"
 				x={RX + 16}
 				y={160}
-				text={v < 0.02
+				text={v === 0
 					? 'short circuit: all the current, no voltage'
-					: v > c.voc - 0.005
+					: openCircuit
 						? 'open circuit: no current flows'
 						: 'drag the dot along the curve'}
 				size={12}

@@ -36,6 +36,9 @@ const power: Control = {
 	help: 'Full sunlight is about 1000 W/m², spread over all colours.'
 };
 
+/** The last millivolt tick represents the true open-circuit point on the curve. */
+export const voltageSetting = (v: number) => Number(v.toFixed(3));
+
 /** Voltage across the cell, up to its open-circuit voltage for the light and temperature of the step. */
 const volts = (max: (p: Record<string, unknown>) => number): Control => ({
 	type: 'range',
@@ -43,8 +46,8 @@ const volts = (max: (p: Record<string, unknown>) => number): Control => ({
 	label: 'Voltage across the cell (set by the load)',
 	min: 0,
 	max: 1.06,
-	bounds: (p) => [0, Math.floor(max(p) * 1000) / 1000],
-	step: 0.005,
+	bounds: (p) => [0, voltageSetting(max(p))],
+	step: 0.001,
 	default: 0.5,
 	format: (v) => `${v.toFixed(3)} V`
 });
