@@ -19,12 +19,12 @@ SYSTEM = ("Use cache_size for KV cache questions. If slots are missing, ask how 
           "Once you have a result, answer briefly in MiB. Never guess a number.")
 
 
-def turn(model, tok, chat):
-    text = tok.apply_chat_template(chat, tokenize=False, tools=[TOOL], add_generation_prompt=True)
+def turn(model, tok, chat, *, tools=(TOOL,), limit=96):
+    text = tok.apply_chat_template(chat, tokenize=False, tools=list(tools) or None, add_generation_prompt=True)
     prompt = tok.encode(text, add_special_tokens=False)
     ids = []
     end = False
-    for i, _ in generate_step(mx.array(prompt), model, max_tokens=96):
+    for i, _ in generate_step(mx.array(prompt), model, max_tokens=limit):
         if i in tok.eos_token_ids:
             end = True
             break

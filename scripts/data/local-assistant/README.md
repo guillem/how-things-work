@@ -217,3 +217,50 @@ the five pass. Feed each successful result back as a tool message. For
 the first one, also try a separate turn with a deliberate error message.
 The saved record contains all nine model responses. The interface labels
 the simulated repeats, altered requests and app messages separately.
+
+## Compare agent harnesses
+
+Continue with the same `Q` snapshot, offline environment, Node 26 and
+external `WORK` folder from the tool experiment.
+
+```sh
+python3 "$HERE/harness.py" "$Q" "$WORK/results/harness.json"
+python3 "$HERE/harness.py" "$Q" "$WORK/results/second.json"
+cmp "$WORK/results/harness.json" "$WORK/results/second.json"
+```
+
+Compare the parsed JSON with the [lesson recording](../../../src/routes/agent-harnesses/recordings.json).
+Prettier changes whitespace. These two examples of partial repairs and one
+successful repair are teaching cases selected after trying prompts. They
+are unsuitable for scoring agents or estimating typical success rates.
+
+Each run starts with the same two-part job for 1,024, 4,096 or 8,192 slots.
+The shared instruction gives both conversion factors. All three harnesses
+use Qwen’s own template, greedy decoding and at most 96 new tokens per call.
+Input counts include template markers. Output counts include the end marker.
+
+- Chat gets just the instruction and question.
+- The calculator offers the same checked tool as the preceding lesson. It
+  feeds back the real result and gives Qwen another turn.
+- The coding harness reads a deliberately faulty copy of `cache.js`, runs
+  three tests and adds the source and one failure to the system message.
+  It offers a different tool to set the two constants. One branch denies
+  the write. The other applies it and sends back the test result. In both
+  branches we ask Qwen what to say next. On failure we also try one
+  app-written follow-up in the user role. Both retries duplicate the edit.
+  We stop before a second write.
+
+[Node](check-cache.mjs) creates a private directory under the output folder
+for each file check. The model supplies two numbers in a JSON call.
+The [editor](../../../src/routes/agent-harnesses/workshop.ts) validates them
+and inserts them into a fixed template. Only the fixture runs. The model
+cannot supply a filename, function body or command. The recorder compares
+results from the actual JS file to those calculated by the page, then
+removes its own temporary directory. The downloaded recording retains the
+source, tool definitions and results.
+
+Finally, a fresh call to the same model reviews the approved run. We send
+the previous answer, the answer with the test message or the test message
+alone. These are three deliberately assembled handoffs. The reviewer has
+no tools, shared conversation or authority over whether the tests pass.
+The file checks remain authoritative.
