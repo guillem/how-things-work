@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { playUntil } from './play';
+import { installPausedClock, playUntil } from './play';
 
 const stage = (page: Page) => page.locator('.stage svg > g:not([data-leaving])');
 const readouts = (page: Page) => page.getByRole('group', { name: 'Readouts' });
@@ -86,13 +86,19 @@ test('catching all moths ends this population rather than silently rescuing a pa
 });
 
 test('the twelve-second hunt expires on the pausable stage clock', async ({ page }) => {
-	await page.clock.install();
+	await installPausedClock(page);
 	await page.goto('./be-the-bird-camouflage/#hunt');
 	await expect(stage(page)).toContainText('24 of 24 still alive');
 	await hunt(page).click();
 	await expect(stage(page)).toContainText('Hunting · 12 seconds left');
-	await playUntil(page, stage(page), 'Hunting · 1 second left', 12_000);
-	await playUntil(page, stage(page), 'Hunt over · the survivors can breed', 2_000);
+	// Sample inside the last second, away from the boundary between animation frames.
+	await page.clock.runFor(11_500);
+	await expect(stage(page)).toContainText('Hunting · 1 second left');
+	await page.getByRole('button', { name: 'Pause animation' }).click();
+	await page.clock.runFor(2_000);
+	await expect(stage(page)).toContainText('Hunting · 1 second left');
+	await page.getByRole('button', { name: 'Play animation' }).click();
+	await playUntil(page, stage(page), 'Hunt over · the survivors can breed', 1_000, 250);
 	await expect(
 		stage(page).getByRole('button', { name: 'Catch moth 1', exact: true })
 	).toHaveAttribute('aria-disabled', 'true');
