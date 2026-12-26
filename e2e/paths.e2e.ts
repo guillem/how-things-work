@@ -203,7 +203,9 @@ test('jump straight to the practical chapters by keyboard on a narrow phone', as
 	await expect(nav).toContainText('Stop 22 of 22');
 });
 
-test('download terms find practical lessons from the catalogue', async ({ page }) => {
+test('download, cache and generation terms find their lessons in the catalogue', async ({
+	page
+}) => {
 	await page.goto('./');
 	const search = page.getByRole('searchbox', { name: 'Search the explainers' });
 	for (const [term, title] of [
@@ -211,11 +213,53 @@ test('download terms find practical lessons from the catalogue', async ({ page }
 		['GGUF', 'Inside a model file'],
 		['Safetensors', 'Inside a model file'],
 		['Q4_0', 'Weight quantization'],
+		['quantization', 'Weight quantization'],
 		['VRAM', 'Will the model fit?'],
+		['context window', 'Will the model fit?'],
+		['k-v caches', 'Serving a language model: the KV cache'],
+		['KV caches', 'Serving a language model: the KV cache'],
+		['key-value cache', 'Serving a language model: the KV cache'],
+		['looping', 'How language models write'],
+		['repetition', 'How language models write'],
+		['prefill', 'Running a language model locally'],
+		['generation loop', 'Running a language model locally'],
+		['decode loop', 'Running a language model locally'],
 		['chat template', 'From chat messages to tokens'],
 		['local AI', 'Running a language model locally']
 	]) {
 		await search.fill(term);
 		await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
 	}
+});
+
+test('a reader can follow a four-bit weight to cache memory and compare the results', async ({
+	page
+}) => {
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	await page.goto('./weight-quantization/#cost');
+	await page.getByRole('link', { name: 'keys and values', exact: true }).click();
+	await expect(page).toHaveURL(/\/local-model-memory\/#pair$/);
+	await expect(page.locator('.stage')).toContainText('22.5 KiB');
+	await page.getByRole('link', { name: /Compare the same reply/ }).click();
+	await expect(page).toHaveURL(/\/kv-cache-inference\/#same$/);
+	await expect(page.locator('.stage')).toContainText('the same 58 characters');
+});
+
+test('a phone reader can distinguish the decode loop from repeating a phrase', async ({ page }) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	await page.goto('./local-inference/#decode');
+	const slider = page.getByRole('slider');
+	const readouts = page.getByRole('group', { name: 'Readouts' });
+	await slider.press('Home');
+	await expect(readouts).toContainText(/Cached positions\s*37\b/);
+	await slider.press('ArrowRight');
+	await expect(readouts).toContainText(/Cached positions\s*38\b/);
+	await expect(readouts).toContainText('The capital');
+	await page.getByRole('link', { name: /stuck repeating itself/ }).click();
+	await expect(page).toHaveURL(/\/language-models\/#greedy$/);
+	await expect(readouts).toContainText(/a place of chaos.*a place of chaos/s);
+	await page.getByRole('link', { name: 'compare several runs' }).click();
+	await expect(page).toHaveURL(/\/language-models\/#compare$/);
+	await expect(readouts).toContainText('elf');
 });

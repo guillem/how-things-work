@@ -95,9 +95,9 @@ export const spec: ExplainerSpec = {
 			id: 'pair',
 			chapter: 'bytes',
 			scene: 'weights',
-			title: 'The memory of one token',
-			body: `<p>When attention looks back at a token, it uses two lists of numbers from each layer. A <strong>key</strong> helps decide how relevant the token is. A <strong>value</strong> carries information forward. Keeping these lists saves computing them again.</p>
-<p>For SmolLM2, three groups each save 64 numbers for the key and 64 for the value, in each of 30 layers. At two bytes per number the <strong>KV cache</strong> grows by 22.5 KiB per token. Try four bytes, or switch models.</p>`,
+			title: 'What does the KV cache store?',
+			body: `<p>For each token, each attention layer makes a <strong>key</strong> that helps later tokens decide where to look and a <strong>value</strong> that carries information forward. Earlier tokens can’t see later ones, so their keys and values stay valid as the reply grows. The <strong>KV cache</strong> keeps these numbers in memory. <a href="../kv-cache-inference/#same">Compare the same reply with and without it.</a></p>
+<p>SmolLM2 saves three groups of 64 key numbers and 64 value numbers in each of 30 layers. At two bytes per number the cache grows by 22.5 KiB per token. Switch to four bytes. What stays the same about the downloaded file?</p>`,
 			notes: `<p>Both models use grouped-query attention. Several query heads share one key and value head. Count those shared KV heads once. Qwen has four KV heads of width 128 across 28 layers. This gives 56 KiB per token at two bytes. A four-bit weight file says nothing about the format used for these intermediate numbers.</p>`,
 			controls: [small, precision]
 		},

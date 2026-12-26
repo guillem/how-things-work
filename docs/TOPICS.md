@@ -1949,7 +1949,7 @@ A topic is done when:
 - **Level:** 2
 - **Kind:** step
 - **Interaction:** Type any text to see it split into tokens; for a set of example prompts, view a real small model's probability for each candidate next token as a bar chart (precomputed). Pick tokens one at a time while adjusting temperature and top-p, and compare several sampled continuations of the same prompt.
-- **Takeaway:** A language model does one thing, predict the next token, and fluent text, answers and code emerge from doing that repeatedly with a very large network trained on a very large amount of text.
+- **Takeaway:** A language model writes text and code by predicting one token at a time. Always choosing the most likely token can reinforce repetition until the text gets stuck looping through the same phrase.
 - **Prerequisites:** embeddings, neural-networks
 - **Related:** transformers, ngram-text-models, scaling-laws, next-word-guessing-game
 - **Needs:** A small language model that runs in the browser, or precomputed next-token probabilities.
@@ -2052,7 +2052,7 @@ A topic is done when:
 - **Level:** 3
 - **Kind:** simulate
 - **Interaction:** Generate text with a small transformer running in the page, first recomputing every earlier token at each step and then with a cache that keeps each layer's keys and values; counters show the arithmetic and the bytes read per new token: without the cache the arithmetic grows with the context, with it only attention's small share does, while the bytes read are about the weights either way, plus the cache, which grows. Then scale up to a published model configuration on a published GPU: drag the batch size and the context length and watch the gpu page's roofline place prefill (the whole prompt at once) on the compute ceiling and each decode step far below it, on the memory-bandwidth slope, until a large batch lifts it, while a bar shows the cache overtaking the weights in memory at long contexts.
-- **Takeaway:** After the prompt, generating each token reads every weight and the whole cache from memory for very little arithmetic, so serving speed is set by memory bandwidth, and batching many requests together is what makes it cheap.
+- **Takeaway:** Key-value caches save work by reusing earlier attention keys and values. Reading the weights and the growing KV cache can limit decoding speed. Batching lets several requests share the cost of reading weights.
 - **Prerequisites:** transformers, gpu
 - **Related:** local-model-memory
 - **Needs:** A small transformer run in the page (the project's own or GPT-2 small); published model configurations (layers, widths, heads) and GPU datasheet figures for memory bandwidth and peak throughput.
@@ -2162,7 +2162,7 @@ A topic is done when:
 - **Level:** 2
 - **Kind:** simulate
 - **Interaction:** Pick a model, context length, free memory and number of layers on the GPU. Compare separate RAM and VRAM with a shared pool. Find a setup that fits.
-- **Takeaway:** Budget for weights, the KV cache and working buffers. Free system RAM cannot always cover a shortage of GPU memory (VRAM).
+- **Takeaway:** Budget for weights, the KV cache and working buffers. Reserving a longer context window can use more memory than the weights themselves. Free system RAM cannot always cover a shortage of GPU memory (VRAM).
 - **Prerequisites:** weight-quantization
 - **Related:** kv-cache-inference
 - **Needs:** Model configurations and measured GGUF file sizes.
@@ -2184,7 +2184,7 @@ A topic is done when:
 - **Level:** 2
 - **Kind:** simulate
 - **Interaction:** Follow an offline llama.cpp run from a pinned file through the prompt and successive tokens. Step through a recorded reply, change the output limit, and separate startup, prompt work and generation.
-- **Takeaway:** A local AI runner uses fixed weights to predict one token after another. The time to the first token and the rate of later tokens measure different work.
+- **Takeaway:** A local AI runner reads the prompt during prefill. The generation loop then feeds each chosen token back into the model. The speed of this decode loop and the time to the first token measure different work.
 - **Prerequisites:** local-model-memory, chat-templates
 - **Related:** speculative-decoding
 - **Needs:** Short recorded runs from the pinned SmolLM2 GGUF with the chat template, generation settings and runtime documented.

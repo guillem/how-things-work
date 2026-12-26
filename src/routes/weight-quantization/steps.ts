@@ -33,7 +33,7 @@ export const spec: ExplainerSpec = {
 			chapter: 'round',
 			scene: 'scale',
 			title: 'Fewer places to land',
-			body: `<p>You can download the same model in files of very different sizes. One way to shrink it is to give each weight a short code. A group of weights shares a <dfn data-def="The distance between adjacent values represented by these codes.">scale</dfn>. Multiply a signed code by that scale to get a number you can use.</p>
+			body: `<p>Imagine a ruler with only a few marks. Round each weight to a nearby mark and store the mark’s short code. This is <strong>quantization</strong>. Here a group of weights shares one <dfn data-def="The spacing between adjacent marks on this ruler.">scale</dfn>. Multiply a signed code by that scale to recover an approximate weight.</p>
 <p>Try a simple rule on 32 real query weights from SmolLM2. Round each weight to the nearest mark. At two bits, where does column 1 land? Try eight bits.</p>`,
 			notes: `<p>For this experiment we space marks evenly from the negative to the positive of the largest magnitude, keeping zero exactly. Four bits have 16 possible codes. We use 15 of them, −7 through +7. This teaching rule leaves one unused. The actual file uses a different rule, which we’ll decode in a moment.</p>`,
 			controls: [
@@ -121,7 +121,8 @@ export const spec: ExplainerSpec = {
 			scene: 'impact',
 			title: 'Why a four-bit file is bigger than expected',
 			body: `<p>Four bits for each of 134.5 million weights would take 67.3 MB. A Q4_0 block needs <strong>18 bytes for 32 weights</strong> with its scale. That’s 4.5 bits each, even before accounting for the rest of the file.</p>
-<p>In this download the large token table uses eight-bit codes, three matrices use Q4_1 and the normalization weights stay at 32 bits. Include the header and the file reaches <strong>91.9 MB</strong>. Compare other downloads from the same repository.</p>`,
+<p>In this download the large token table uses eight-bit codes, three matrices use Q4_1 and the normalization weights stay at 32 bits. Include the header and the file reaches <strong>91.9 MB</strong>. Compare other downloads from the same repository.</p>
+<p>Even with four-bit weights, a runtime can store the conversation’s <a href="../local-model-memory/#pair">keys and values</a> at 16 bits per number. Those two precision settings are independent.</p>`,
 			notes: `<p>The file name describes a recipe. Even the two four-bit choices here use different recipes. The bars show the published file sizes in decimal MB. Bits per weight divides the <em>entire</em> file by the parameter count. Savings compare against the f16 GGUF. A smaller file needn’t run faster if your hardware lacks an efficient way to multiply those blocks.</p>`,
 			controls: [
 				{

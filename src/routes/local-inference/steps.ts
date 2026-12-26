@@ -57,7 +57,7 @@ export const spec: ExplainerSpec = {
 			chapter: 'begin',
 			scene: 'prefill',
 			title: 'Read the prompt before writing',
-			body: `<p>The chat template gives the model 37 input tokens. It processes the prompt, fills the attention cache and computes a first prediction. This phase is called <strong>prefill</strong>. It can process many input positions together.</p>
+			body: `<p>The <a href="../model-downloads/#cache">download cache</a> holds a file on disk. The <a href="../kv-cache-inference/#keep">KV cache</a> holds attention keys and values for tokens already processed. During <strong>prefill</strong>, the model reads the 37 input tokens, fills this second cache and makes the first prediction. It can process many prompt positions together.</p>
 <p>Try a server that just answered the other question. The first 29 IDs match. At the country name they diverge. The server reuses the work up to that point and evaluates the remaining eight IDs.</p>`,
 			notes: `<p>We measured a single llama.cpp server slot with additional saved prompts disabled. When repeating the exact input it reprocessed the final token to obtain fresh prediction scores. A fresh command starts without that previous conversation cache. Both cases can still use the same file on disk. A matching suffix alone can’t be reused here because it attends to different earlier tokens.</p>`,
 			controls: [
@@ -89,9 +89,9 @@ export const spec: ExplainerSpec = {
 			id: 'decode',
 			chapter: 'iterate',
 			scene: 'decode',
-			title: 'Feed the last choice back in',
-			body: `<p>Move from prediction one to two. Prefill already produced the first choice, “The”. To choose the next piece the runtime feeds the ID for “The” back through the model. Its key and value join the cache. The weights stay fixed.</p>
-<p>Move forward one token at a time. You now have a <strong>decode loop</strong>. Each new choice depends on all the pieces before it. The interface turns IDs back into text as they arrive.</p>`,
+			title: 'The decode loop, one token at a time',
+			body: `<p>Set the prediction number to 1. Prefill has already produced “The”. Move to 2. The runtime feeds the ID for “The” through the model. Its keys and values join the cache, which grows from 37 positions to 38. Now the model predicts “␣capital”.</p>
+<p>This <strong>decode loop</strong> repeats the same calculation with a growing context. The weights stay fixed. If the same <em>words</em> keep coming back, <a href="../language-models/#greedy">see why a model can get stuck repeating itself</a>.</p>`,
 			notes: `<p>The strip counts what the model has already processed, including the 37 input positions. The newest prediction sits outside that cache until the next pass. After 16 choices our simple run had processed 52 positions. It didn’t need a seventeenth prediction. An end marker stops the loop without printing a word.</p>`,
 			controls: [countryControl, decision]
 		},

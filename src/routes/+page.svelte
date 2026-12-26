@@ -33,7 +33,9 @@
 			.replace(/\p{M}/gu, '')
 			.toLowerCase()
 			.replace(/['\u2019]/g, '')
-			.replace(/[^\p{L}\p{N}]+/gu, ' ');
+			.replace(/[^\p{L}\p{N}]+/gu, ' ')
+			// Keep “K-V” together so a match needs more than two unrelated letters.
+			.replace(/\bk v\b/g, 'kv');
 	const haystacks = new Map(
 		topics.map((t) => [
 			t.slug,

@@ -239,9 +239,10 @@ export const spec: ExplainerSpec = {
 			duration: 30,
 			controls: [runPrompt],
 			body: `
-<p>A model that predicts one token can write a whole text: pick a token from the prediction, add it to the end of the text, and predict again from the longer text. Every token of every answer a language model gives is made this way, one at a time.</p>
-<p>The simplest way to pick is to always take the most likely token: <dfn data-def="Generating text by always choosing the single most likely next token.">greedy decoding</dfn>. The stage runs it for 32 tokens, with GPT-2's prediction at each step. Watch what happens: the text is fluent at first, then GPT-2 goes round in circles (“… a place of chaos and chaos. The world is a place of chaos”), or starts the prompt over (“The Eiffel Tower is a …”). The most likely token at each step does not make the most likely, or the most interesting, text.</p>`,
-			notes: `<p>Repetition is a well-known failure of greedy decoding (Holtzman and colleagues, “The curious case of neural text degeneration”, 2020): once a phrase has appeared, repeating it becomes likely, which makes it likelier still.</p>`
+<p>The <a href="../local-inference/#decode">generation loop</a> picks a token, adds it to the text and predicts again. Choose “Once upon a time” and watch GPT-2 write 32 tokens. We always take the most likely next token, a rule called <dfn data-def="Choose a token with the highest score at each step, without drawing at random.">greedy decoding</dfn>.</p>
+<p>Look for “a place of chaos”. Why does it come back? Each choice becomes part of the next input. A phrase can make its own repetition more likely. If those tokens keep winning, the text gets stuck looping through the same words.</p>
+<p>Try the Eiffel Tower prompt. Then <a href="#compare">compare several runs</a> that sometimes pick a less likely token. A different choice can break the pattern.</p>`,
+			notes: `<p>The most likely token at each step needn’t give the most likely whole text. Sampling can change the continuation and can still repeat. A token limit bounds the length of the reply even when the model keeps repeating itself.</p><p>See <a href="https://arxiv.org/abs/1904.09751">The Curious Case of Neural Text Degeneration</a> and <a href="https://aclanthology.org/2023.emnlp-main.78/">research on self-reinforcement</a>.</p>`
 		},
 		{
 			id: 'temperature',
@@ -296,7 +297,7 @@ export const spec: ExplainerSpec = {
 			duration: 30,
 			controls: [runPrompt, runTemp, runTopP],
 			body: `
-<p>The same prompt and the same model give a different text every time, because the dice differ. The stage shows the three runs for the setting chosen, next to the greedy text, which is always the same.</p>
+<p>The same prompt and model can give different texts when we sample. Compare the three runs with the greedy text. Turn the temperature down to zero. Now every run takes the same path.</p>
 <p>One different token sends a run somewhere else: at T = 0.7, run 1 of the story starts “a woman. She'd been in her late thirties”, run 3 “a time when an elf was the only person that could walk”. Every token is predicted from all the tokens before it, so one different choice changes everything that follows.</p>
 <p>That is why asking a chat assistant the same question twice can give two different answers, and why a single unlucky token can steer an answer wrong.</p>`
 		},
