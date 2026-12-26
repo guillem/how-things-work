@@ -1,21 +1,21 @@
 # Backlog
 
-## Roadmap after v1.3.9
+## Roadmap after v1.3.10
 
-Reviewed 25–26 December 2026. The [live release](STATUS.md#published-site) has 200
-explainers and 1,950 steps. The [catalogue in this checkout](TOPICS.md) has 206 explainers
-in 11 subjects and 1,986 steps. Six new lessons extend the [language-model path](PATHS.md)
-from 16 to 22 stops. They are awaiting release.
+Reviewed 25–26 December 2026. The [live release](STATUS.md#published-site) has 206
+explainers in 11 subjects and 1,986 steps. Six new lessons extend the
+[language-model path](https://guillem.github.io/how-things-work/?path=language-models)
+from 16 to 22 stops. See the [catalogue](TOPICS.md) and [reading order](PATHS.md).
 
 ### From a download to a local reply
 
 The original four chapters keep their order and progress. Readers can use the chapter
 buttons to go straight to the practical part without completing the earlier topics.
 
-| Chapter                 | Hands-on route                                                                     | Estimated time |
-| ----------------------- | ---------------------------------------------------------------------------------- | -------------- |
-| Files from Hugging Face | Choose a pinned download, locate a weight in two files, unpack a four-bit block    | 34 min         |
-| Running locally         | Fit weights and a conversation in memory, format the chat, replay an offline reply | 34 min         |
+| Chapter                                                                               | Hands-on route                                                                     | Estimated time |
+| ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | -------------- |
+| [Files from Hugging Face](https://guillem.github.io/how-things-work/model-downloads/) | Choose a pinned download, locate a weight in two files, unpack a four-bit block    | 34 min         |
+| [Running locally](https://guillem.github.io/how-things-work/local-model-memory/)      | Fit weights and a conversation in memory, format the chat, replay an offline reply | 34 min         |
 
 The next useful check is to watch a new reader try the route on their own computer.
 Can they pick a file, run a second time without Hub access, explain a memory shortfall
@@ -23,10 +23,51 @@ and tell a token limit from an end marker? Use the [recorded examples](DATA-SOUR
 when the reader prefers to skip installation. If tools or platform setup get in the way,
 prioritize a short setup guide for the affected platform.
 
+### What to do with a local model
+
+**Proposed lessons.** The current path covers [training from scratch](https://guillem.github.io/how-things-work/training-a-tiny-language-model/#live).
+The [human feedback lesson](https://guillem.github.io/how-things-work/rlhf-alignment/#limits)
+mentions supervised fine-tuning. Readers still need a chance to adapt an existing
+checkpoint, run it again and measure the difference. Keep the 22-stop path intact
+while trying the following sequence as an optional continuation.
+
+Start with one job. Given “I downloaded the model, so why does it still run out of
+memory?”, recommend the [memory lesson](https://guillem.github.io/how-things-work/local-model-memory/)
+and justify the choice. Use the same questions and lesson texts throughout.
+
+| Order | Lesson                               | What the reader can try                                                                                                                                                                          |
+| ----- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1     | Prompting and evaluation             | Compare a bare question, instructions and worked examples. Save the baseline. Reserve unseen questions, including some with no good match, for the final test.                                   |
+| 2     | Supervised fine-tuning               | Turn question and lesson pairs into chat examples. Highlight which answer tokens count towards the loss. Train a small checkpoint and see when more practice hurts performance on new questions. |
+| 3     | LoRA adapters                        | Freeze a base matrix and train two smaller matrices. Change their rank, compare the trainable parameter counts, then switch the adapter off and on for the same question.                        |
+| 4     | QLoRA and training memory            | Quantize the frozen base for training. Budget the adapter, activations, gradients and optimizer state. Compare the peak with the memory needed to run one reply.                                 |
+| 5     | Retrieval-augmented generation (RAG) | Split lesson text into passages, search by meaning, rerank and show the passages the model sees. Remove the supporting paragraph or change a number and check the citation.                      |
+| 6     | Structured output                    | Ask for a lesson ID and a quote. Constrain the output to valid JSON, then check whether the lesson exists and the quote actually supports the answer.                                            |
+| 7     | Tools and agents                     | Let the model request the existing memory calculator. Inspect the arguments, send the result back and try a missing value, an error and a limit on repeated calls.                               |
+
+**First experiment.** Compare prompting and a supervised LoRA run on a small,
+documented set. Keep paraphrases of each question together when splitting the data.
+Score lesson choice separately from formatting and show the individual errors.
+Add retrieval for questions that need evidence from the latest lesson text. Reuse
+the [embedding lesson](https://guillem.github.io/how-things-work/embeddings/#sentences)
+to explain the search. Record the model revision, data split, prompts and outputs
+so the activity can replay without installing a model.
+
+**Other uses for downloaded models.** A separate [audio and vision route](https://huggingface.co/tasks)
+could transcribe a recording, identify speakers, read a scanned receipt, find objects
+in a photo and search a photo library with words. Smaller projects could sort support
+requests, translate subtitles, suggest a code completion or summarize a long meeting.
+
+Implementation references include [supervised training](https://huggingface.co/docs/trl/en/sft_trainer),
+[LoRA](https://huggingface.co/docs/peft/en/package_reference/lora), [QLoRA](https://arxiv.org/abs/2305.14314),
+[retrieval and reranking](https://huggingface.co/learn/cookbook/en/advanced_rag),
+[output grammars](https://github.com/ggml-org/llama.cpp/blob/master/grammars/README.md)
+and [tool calling](https://huggingface.co/docs/transformers/en/chat_extras).
+
 ### Recommended order
 
 1. **Try a short beginner path.** “Start here” offers 39 choices. The only guided reading
-   in this checkout takes an estimated 6 hours 5 minutes and starts at level 1. Offer **A day outdoors**
+   takes an estimated 6 hours 5 minutes and starts at level 1. Offer **A day outdoors**
    alongside the beginner list, keeping `?level=0` intact. Its 33 steps follow sunlight
    from a shadow to the breeze at the shore. All four lessons are level 0 and have no
    prerequisites. Test whether a reader can start on a phone, leave midway, resume from
@@ -126,6 +167,9 @@ and try opening a shared link halfway through a reading.
 
 ### Closed or corrected in this review
 
+- v1.3.10 added six lessons on downloading and running a model. Readers can
+  jump to either practical chapter, see its estimated duration and return
+  to a saved step. A test reader kept all 16 earlier completions across the update.
 - v1.3.9 keeps the new drawing in view when a download finishes after tapping
   Next on a phone. The regression test delays the Shakespeare sample until the
   drawing is visible, then checks again after the readouts update.

@@ -1,47 +1,63 @@
 # Status
 
-Last updated 2026-12-26. **[v1.3.9](https://github.com/guillem/how-things-work/actions/runs/51918101071)
+Last updated 2026-12-26. **[v1.3.10](https://github.com/guillem/how-things-work/actions/runs/51952630635)
 is live.** The next suggested work is in the
 [backlog](BACKLOG.md#recommended-order). Open the [dashboard](full-picture.html) for an overview.
 
 ## Current development
 
-**Awaiting release on main.** The checkout has 206 explainers, 1,986 steps and
-29 AI topics. The live v1.3.9 site still has 200 explainers and 1,950 steps.
-The [language-model path](PATHS.md) keeps the first 16 stops in order and adds
-six, bringing it to 186 steps and an estimated 6 h 5 min. Each chapter button
-shows the time from the cards and moves keyboard focus to the chapter.
+**Published on GitHub Pages.** The catalogue has 206 explainers, 1,986 steps and
+29 AI topics. The [language-model path](https://guillem.github.io/how-things-work/?path=language-models)
+keeps the first 16 stops in order and adds six. Its 186 steps take an estimated
+6 h 5 min. Each chapter button shows the time from the cards and moves keyboard
+focus to the chapter.
 
-### From Hugging Face to a local reply
+### From Hugging Face to a local reply · v1.3.10
 
-- **Files from Hugging Face** takes about 34 minutes. Start at `model-downloads`
-  for optional terminal commands. Follow an actual SmolLM2 query weight through
-  `model-files` and unpack the corresponding byte in `weight-quantization`.
-- **Running locally** takes another 34 minutes. In `local-model-memory`, try
-  separate RAM and VRAM or a shared pool with SmolLM2 and Qwen2.5. Inspect
-  real prompt IDs and the cost of history in `chat-templates`. Replay the two
-  recorded replies in `local-inference`. Change the question and output cap to
-  update the copyable offline command.
+- **[Files from Hugging Face](https://guillem.github.io/how-things-work/model-downloads/)**
+  takes about 34 minutes. The download lesson includes optional terminal commands.
+  Follow a SmolLM2 query weight through [two files](https://guillem.github.io/how-things-work/model-files/)
+  and [unpack the corresponding byte](https://guillem.github.io/how-things-work/weight-quantization/).
+- **[Running locally](https://guillem.github.io/how-things-work/local-model-memory/)**
+  takes another 34 minutes. Try separate RAM and VRAM or a shared pool with
+  SmolLM2 and Qwen2.5. Inspect real prompt IDs and the cost of history in
+  [chat templates](https://guillem.github.io/how-things-work/chat-templates/).
+  [Replay the two replies](https://guillem.github.io/how-things-work/local-inference/#stop).
+  Change the question and output cap to update the copyable offline command.
 - **Evidence.** The [data notes](DATA-SOURCES.md#local-language-models--2026-12-26)
   give revisions, source links, verification scripts and examples. We checked
   both 272-tensor directories, the byte samples, 58 layer sizes, the logged
   FP16 cache and the token traces. All 32 combinations of question and cap,
   plus four cases of prefix reuse, matched the local engine. The site uses
   small samples and needs no model download or inference service.
-- **Layout checks.** Chrome Stable 159.0.8154.113 visited all 36 steps at
+- **Local layout checks.** Chrome Stable 159.0.8154.113 visited all 36 steps at
   320, 390, 640, 641, 768, 960, 1,024 and 1,280 px, including expanded notes.
   No clipped controls, horizontal overflow or off-site requests were observed.
   Reviewed both themes, moving and reduced-motion scenes, and the dashboard.
-- **Reader checks.** Exercised 264 control changes across phone and desktop and
-  followed all 12 new links between related lessons. In a phone session with the
-  first 16 stops complete, the download lesson reopened at the saved step.
-  The path kept all 22 completions after a reload.
-- **Local validation.** Fresh formatting, lint and type checks passed, together
+- **Returning readers.** A Chrome test profile on the public v1.3.9 site completed
+  all 16 lessons and selected dark mode. On v1.3.10 it kept the theme and showed
+  16 of 22 complete. The download lesson reopened at the saved preview step.
+  All 22 completions persisted on reload.
+- **Live interactions.** All 27 path and lesson tests passed on GitHub Pages.
+  Chrome Stable opened each of the 36 step links in a fresh document and checked
+  movement, pause and resume. At 320 and 1,280 px, 264 changes of options,
+  switches and sliders passed the layout checks. All 12 new related links resolved.
+  All 32 commands shown on the live page matched the tested terminal examples.
+- **Walkthroughs.** Chrome Stable checked all 186 steps of the path at 1,280 px
+  and every step of all 206 lessons at 320 px. The phone run covered 844 links
+  between related topics and 542 links in text and notes. All 1,780 taps on
+  Next kept the diagram below the header and inside the viewport. The six new
+  lessons had no violations in 144 automated axe scans across both widths and
+  both themes. The [three experiments](AI-WALKTHROUGH.md) use the same controls
+  and numbers checked on the live site at 390 and 1,280 px.
+- **Release checks.** Fresh formatting, lint and type checks passed, together
   with 15 workflow tests, 2,312 model tests and 4,072 browser tests on the
   production build.
 
 The [backlog](BACKLOG.md#from-a-download-to-a-local-reply) suggests a first-time
-reader exercise. **A day outdoors** remains the proposed beginner path.
+reader exercise. The [proposed continuation](BACKLOG.md#what-to-do-with-a-local-model)
+covers fine-tuning, retrieval and tools. **A day outdoors** remains the proposed
+beginner path.
 
 ### Phone scrolling · v1.3.9
 
@@ -197,6 +213,14 @@ reader exercise. **A day outdoors** remains the proposed beginner path.
 
 ## Published site
 
+- The [v1.3.10 release](https://github.com/guillem/how-things-work/actions/runs/51952630635)
+  deployed build `1798290763400` from `29562bcd` on 2026-12-26. The [live smoke test](https://github.com/guillem/how-things-work/actions/runs/51952630635/job/160629829861)
+  verified the home page, all 206 topics and 468 assets on the first attempt.
+  The archive matched GitHub’s SHA-256 digest. All 6,476 internal references in
+  the HTML and stylesheets resolved and the sitemap listed all 207 pages.
+  The checksums of all 1,675 live files matched the archive. Chrome had already
+  received 13 files when the server revalidated them with HTTP 304. Fresh
+  requests for those files returned HTTP 200 and the expected contents.
 - The [v1.3.9 release](https://github.com/guillem/how-things-work/actions/runs/51918101071)
   deployed build `1798271590976` from `7cd53d48` on 2026-12-26. The [live smoke test](https://github.com/guillem/how-things-work/actions/runs/51918101071/job/160520391433)
   verified the home page, all 200 topics and 455 assets on the first attempt.
@@ -222,7 +246,7 @@ reader exercise. **A day outdoors** remains the proposed beginner path.
 - The [v1.3.5 release](https://github.com/guillem/how-things-work/actions/runs/41719055904)
   deployed the tested build on 2026-11-03. It passed 14 workflow, 2,281 model and 3,920
   browser tests. The release gates for v1.3.3 and v1.3.4 blocked deployment.
-- Levels 0–3 contain 39, 48, 59 and 54 topics respectively. “Start here” opens
+- Levels 0–3 contain 39, 49, 64 and 54 topics respectively. “Start here” opens
   `?level=0`. The index stores search, area, level and path choices in the URL.
   Reading progress and the theme preference stay in the reader’s browser.
 - [MIT](../LICENSE) covers code and [CC BY 4.0](../LICENSE-CONTENT.md) covers original

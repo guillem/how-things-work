@@ -5,9 +5,11 @@ Everything runs in the browser; there is no backend. The site is a static build 
 GitHub Pages: **[Explore the explainers](https://guillem.github.io/how-things-work/)**.
 See [`docs/STATUS.md`](docs/STATUS.md) for the current release and catalogue progress.
 
-The [language-model path](docs/PATHS.md) in this checkout has two practical chapters.
-Open `?path=language-models` and choose **Files from Hugging Face** to start with a
-download. **Running locally** covers memory, chat templates and a recorded offline reply.
+The [language-model path](https://guillem.github.io/how-things-work/?path=language-models)
+has two practical chapters. Jump to [Files from Hugging Face](https://guillem.github.io/how-things-work/model-downloads/)
+to start with a download. [Running locally](https://guillem.github.io/how-things-work/local-model-memory/)
+covers memory, chat templates and a recorded offline reply.
+For a shorter tour, try [three experiments on quantization, KV caches and looping](docs/AI-WALKTHROUGH.md).
 All the diagrams work without a model installation. The optional commands use a separate
 cache in the reader’s chosen folder. See [the data notes](docs/DATA-SOURCES.md#chat-formatting-and-local-inference)
 to reproduce the recordings.

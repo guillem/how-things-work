@@ -504,12 +504,12 @@
 				<a href="DATA-SOURCES.md">Data sources</a> · <a href="#releases">Releases</a>
 			</nav>
 			<div class="badges">
-				<span class="badge"><span class="dot green"></span>v1.3.9 live since 26 December</span>
+				<span class="badge"><span class="dot green"></span>v1.3.10 live since 26 December</span>
 				<span class="badge"
-					><span class="dot green"></span>Release tests · 2,289 model · 4,002 browser</span
+					><span class="dot green"></span>Release tests · 2,312 model · 4,072 browser</span
 				>
-				<span class="badge"><span class="dot green"></span>All 1,625 live files verified</span>
-				<span class="badge">200 live · 6 new lessons awaiting release</span>
+				<span class="badge"><span class="dot green"></span>All 1,675 live files verified</span>
+				<span class="badge">6 new AI lessons · 68 min</span>
 			</div>
 			<div class="hero">
 				<div class="row">
@@ -524,7 +524,7 @@
 					</div>
 					<div class="stat">
 						<div class="n">1,986</div>
-						<div class="l">Steps in this checkout</div>
+						<div class="l">Published steps</div>
 					</div>
 					<div class="stat">
 						<div class="n">39</div>
@@ -532,33 +532,77 @@
 					</div>
 					<div class="stat">
 						<div class="n">22</div>
-						<div class="l">Language-model stops · 16 live</div>
+						<div class="l">Language-model stops</div>
 					</div>
 				</div>
 			</div>
 			<section>
 				<h2 class="blue">
 					From Hugging Face to an offline reply
-					<span class="count"><a href="PATHS.md">Full path · 6 h 5 min</a> · 36 new steps</span>
+					<span class="count"
+						><a href="https://guillem.github.io/how-things-work/?path=language-models"
+							>Full path · 6 h 5 min</a
+						>
+						· 36 new steps</span
+					>
 				</h2>
 				<div class="site-grid">
 					<div class="site-box">
 						<h3>5 · Files from Hugging Face · 34 min</h3>
 						<ul class="tight">
-							<li class="done">17 · Choose a file and find it in the local cache.</li>
-							<li class="done">18 · Trace a SmolLM2 weight to its bytes on disk.</li>
-							<li class="done">19 · Unpack four-bit codes and measure the error.</li>
+							<li class="done">
+								17 ·
+								<a href="https://guillem.github.io/how-things-work/model-downloads/"
+									>Choose a file</a
+								>
+								and find it in the local cache.
+							</li>
+							<li class="done">
+								18 · Trace a SmolLM2 weight to its
+								<a href="https://guillem.github.io/how-things-work/model-files/">bytes on disk</a>.
+							</li>
+							<li class="done">
+								19 · Unpack
+								<a href="https://guillem.github.io/how-things-work/weight-quantization/"
+									>four-bit codes</a
+								>
+								and measure the error.
+							</li>
 						</ul>
 					</div>
 					<div class="site-box">
 						<h3>6 · Running locally · 34 min</h3>
 						<ul class="tight">
-							<li class="done">20 · Fit a model and KV cache into available memory.</li>
-							<li class="done">21 · Compare chat templates, token IDs and history.</li>
-							<li class="done">22 · Replay a reply and change the output limit.</li>
+							<li class="done">
+								20 · Fit a model and KV cache into
+								<a href="https://guillem.github.io/how-things-work/local-model-memory/"
+									>available memory</a
+								>.
+							</li>
+							<li class="done">
+								21 · Compare
+								<a href="https://guillem.github.io/how-things-work/chat-templates/"
+									>chat templates</a
+								>, token IDs and history.
+							</li>
+							<li class="done">
+								22 ·
+								<a href="https://guillem.github.io/how-things-work/local-inference/"
+									>Replay a reply</a
+								>
+								and change the output limit.
+							</li>
 						</ul>
 					</div>
 				</div>
+				<p>
+					<a href="AI-WALKTHROUGH.md">Three experiments</a> · Unpack a weight, grow a KV cache and
+					find out why a reply stops.
+				</p>
+				<p>
+					<a href="BACKLOG.md#what-to-do-with-a-local-model">Proposed next lessons</a> · Compare
+					prompts, fine-tuning, retrieval and tools on the same questions.
+				</p>
 			</section>
 			<section>
 				<h2 class="amber">
@@ -831,7 +875,7 @@
 						</div>
 						<div class="mini"><i style="width: 100%"></i></div>
 						<details class="done-list">
-							<summary>29 built · 23 live and 6 new in this checkout</summary>
+							<summary>29 live · 6 added in v1.3.10</summary>
 							<div class="done-items">
 								learning-from-data gradient-descent neural-networks convolution-vision embeddings
 								transformers language-models diffusion-models reinforcement-learning · new since
@@ -966,16 +1010,16 @@
 					<div class="site-box">
 						<ul class="tight">
 							<li class="done">
-								For v1.3.9, Chrome Stable rendered all 1,950 steps without horizontal overflow at
-								six widths from 320 to 1,280 px.
+								Chrome Stable opened all 36 new step links on the live site. Every animation moved,
+								paused and resumed. All 27 path and lesson tests passed.
 							</li>
 							<li class="done">
-								At each of two widths, 3,098 slider changes reached the ends of the ranges without
-								errors.
+								All 264 control changes passed on phone and desktop. The 32 commands on the final
+								page matched the tested offline examples.
 							</li>
 							<li class="done">
-								The catalogue returned the same results for 33 searches and filter combinations
-								after the build change.
+								A returning reader kept all 16 previous completions, resumed a saved step and
+								reached 22 of 22 after the release.
 							</li>
 						</ul>
 					</div>
@@ -1001,6 +1045,16 @@
 				<h2>Releases</h2>
 				<div class="releases">
 					<div class="rel latest">
+						<span class="tag">v1.3.10</span><span class="date">2026-12-26</span>
+						<span
+							>Added six lessons that follow a Hugging Face download to an offline reply. Readers
+							can jump to each chapter and see how long it takes.
+							<a href="https://github.com/guillem/how-things-work/actions/runs/51952630635"
+								>Release checks and deployment</a
+							></span
+						>
+					</div>
+					<div class="rel">
 						<span class="tag">v1.3.9</span><span class="date">2026-12-26</span>
 						<span
 							>Fixed a scroll jump on phones after tapping Next. A new test checks that the drawing
