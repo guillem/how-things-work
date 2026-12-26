@@ -1950,6 +1950,15 @@ const explainers: Explainer[] = [
 		accent: '#397dbe',
 		steps: 6,
 		minutes: 12
+	},
+	{
+		slug: 'tool-calling',
+		title: 'Tool calling and AI agents',
+		summary:
+			'Watch a model ask for a KV-cache calculation. Catch a made-up input, send back a real result and stop an agent that keeps asking the same question.',
+		accent: '#0e817e',
+		steps: 7,
+		minutes: 14
 	}
 ];
 

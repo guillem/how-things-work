@@ -1,0 +1,121 @@
+{
+	"system": "Use cache_size for KV cache questions. If slots are missing, ask how many. Once you have a result, answer briefly in MiB. Never guess a number.",
+	"tool": {
+		"type": "function",
+		"function": {
+			"name": "cache_size",
+			"description": "Calculate the SmolLM2 135M FP16 KV cache size in MiB for one sequence.",
+			"parameters": {
+				"type": "object",
+				"properties": {
+					"slots": {
+						"type": "integer",
+						"minimum": 1,
+						"maximum": 8192,
+						"description": "Number of context slots to reserve."
+					}
+				},
+				"required": ["slots"],
+				"additionalProperties": false
+			}
+		}
+	},
+	"rows": [
+		{
+			"slots": 1024,
+			"question": "How much FP16 KV cache does SmolLM2 135M need for 1024 slots?",
+			"call": {
+				"text": "<tool_call>\n{\"name\": \"cache_size\", \"arguments\": {\"slots\": 1024}}\n</tool_call>",
+				"ended": true,
+				"input": 255,
+				"chosen": 23
+			},
+			"result": {
+				"slots": 1024,
+				"MiB": 22.5
+			},
+			"message": "{\"slots\": 1024, \"MiB\": 22.5}",
+			"answer": {
+				"text": "For 1024 context slots, SmolLM2 135M needs approximately 22.5 MiB of FP16 KV cache.",
+				"ended": true,
+				"input": 314,
+				"chosen": 35
+			},
+			"failure": "{\"error\": \"Calculator unavailable\"}",
+			"afterError": {
+				"text": "The SmolLM2 135M FP16 KV cache requires 1024 slots.",
+				"ended": true,
+				"input": 302,
+				"chosen": 24
+			}
+		},
+		{
+			"slots": 4096,
+			"question": "How much FP16 KV cache does SmolLM2 135M need for 4096 slots?",
+			"call": {
+				"text": "<tool_call>\n{\"name\": \"cache_size\", \"arguments\": {\"slots\": 4096}}\n</tool_call>",
+				"ended": true,
+				"input": 255,
+				"chosen": 23
+			},
+			"result": {
+				"slots": 4096,
+				"MiB": 90
+			},
+			"message": "{\"slots\": 4096, \"MiB\": 90}",
+			"answer": {
+				"text": "For 4096 slots, SmolLM2 135M needs 90 MiB of FP16 KV cache.",
+				"ended": true,
+				"input": 312,
+				"chosen": 31
+			}
+		},
+		{
+			"slots": 8192,
+			"question": "How much FP16 KV cache does SmolLM2 135M need for 8192 slots?",
+			"call": {
+				"text": "<tool_call>\n{\"name\": \"cache_size\", \"arguments\": {\"slots\": 8192}}\n</tool_call>",
+				"ended": true,
+				"input": 255,
+				"chosen": 23
+			},
+			"result": {
+				"slots": 8192,
+				"MiB": 180
+			},
+			"message": "{\"slots\": 8192, \"MiB\": 180}",
+			"answer": {
+				"text": "For 8192 slots, SmolLM2 135M needs 180 MiB of FP16 KV cache.",
+				"ended": true,
+				"input": 313,
+				"chosen": 32
+			}
+		},
+		{
+			"slots": null,
+			"question": "How much FP16 KV cache does SmolLM2 135M need?",
+			"call": {
+				"text": "<tool_call>\n{\"name\": \"cache_size\", \"arguments\": {\"slots\": 135}}\n</tool_call>",
+				"ended": true,
+				"input": 248,
+				"chosen": 22
+			},
+			"result": {
+				"error": "Ask how many slots"
+			}
+		},
+		{
+			"slots": 9600,
+			"question": "How much FP16 KV cache does SmolLM2 135M need for 9600 slots?",
+			"call": {
+				"text": "<tool_call>\n{\"name\": \"cache_size\", \"arguments\": {\"slots\": 9600}}\n</tool_call>",
+				"ended": true,
+				"input": 255,
+				"chosen": 23
+			},
+			"result": {
+				"error": "Outside 1 to 8,192"
+			}
+		}
+	]
+}

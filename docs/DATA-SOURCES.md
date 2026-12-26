@@ -1166,3 +1166,20 @@ is intentionally much narrower than a [general JSON grammar](https://github.com/
 The first trace includes the end marker. All six constrained replies had
 known lesson IDs, but only two matched both the intended source and answer.
 The interactive edits are separate from the recorded replies.
+
+### Tool calling and AI agents
+
+We used the [same Qwen checkpoint and its chat template](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/blob/7ae557604adf67be50417f59c2c2f167def9a775/tokenizer_config.json)
+with a single tool definition, following the [Transformers tool-use interface](https://huggingface.co/docs/transformers/en/chat_extras).
+The [recording](../src/lib/local-assistant/tools.json) contains five real
+requests. With no count supplied the model proposed 135 slots. It also
+forwarded 9,600 despite the limit. The [handler](../src/routes/tool-calling/tool.ts)
+declines both. All three accepted requests used the [existing cache model](../src/routes/local-model-memory/memory.ts)
+to compute one sequence’s FP16 capacity at 1,024, 4,096 and 8,192 slots.
+The numerical answers matched 22.5, 90 and 180 MiB respectively.
+
+[Two local runs](../scripts/data/local-assistant/README.md#ask-for-a-calculation)
+matched exactly, including the reply to a simulated calculator error.
+The model repeated the count without reporting a capacity. The app’s fallback,
+the edits to two requests and the repeated-call exercise are teaching examples
+separate from those model recordings.

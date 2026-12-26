@@ -269,3 +269,20 @@ The final combined path checks are recorded separately.
 | chat-templates      | 12:40–12:49 | Recorded prompts and replies, verified 32 token limits, checked 144 template and history views. |
 | local-inference     | 12:49–12:57 | Checked both commands, token scores, prompt reuse, timing estimates and 176 views.              |
 | Path integration    | 12:57–13:09 | Added chapter navigation, checked saved progress and all 32 commands, ran full validation.      |
+
+## 2026-12-26 · A first chat and seven ways to use a model
+
+One builder on `main`. UTC ranges include setup, original example writing,
+local recording, implementation, the targeted checks and visual review.
+The tool experiment began while the JSON lesson’s review finished.
+
+| Topic                          | UTC         | Work                                                                                                 |
+| ------------------------------ | ----------- | ---------------------------------------------------------------------------------------------------- |
+| how-chatbots-answer            | 17:56–18:07 | Replayed a real follow-up with and without context and built a beginner route map.                   |
+| prompting-and-evaluation       | 18:07–18:23 | Fixed the dataset and protocol, recorded baselines and exported the questions and predictions.       |
+| fine-tuning                    | 18:23–18:31 | Compared trained checkpoints, validation scores and held-out replies. Checked the training download. |
+| lora-adapters                  | 18:31–18:37 | Verified the parameter budget, recorded matrix products and tested switching off the adapter.        |
+| qlora                          | 18:37–18:44 | Measured memory, checked a packed group and compared the two adapters.                               |
+| retrieval-augmented-generation | 18:44–18:55 | Encoded excerpts, reranked them and changed one source in the prompt.                                |
+| structured-output              | 18:55–19:05 | Recorded constrained generations and traced a token choice and a citation mismatch.                  |
+| tool-calling                   | 19:05–19:14 | Replayed real requests through the cache calculator, withheld errors and bounded repeated calls.     |

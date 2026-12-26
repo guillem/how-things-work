@@ -6618,6 +6618,23 @@
 				fill-opacity=".08"
 			/><path d="M111 79l10 10 18-21" stroke-width="5" /></g
 		>
+	{:else if slug === 'tool-calling'}
+		<g stroke={accent} fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"
+			><path d="M22 30h62v39H54L40 82V69H22z" fill={accent} fill-opacity=".08" /><path
+				d="M36 44h34M36 55h19M93 41h24l-8-8M117 41l-8 8M116 81H77l9-8M77 81l9 8"
+			/><rect x="126" y="21" width="50" height="77" rx="8" /><rect
+				x="135"
+				y="31"
+				width="32"
+				height="16"
+				rx="2"
+				fill={accent}
+				fill-opacity=".16"
+			/><path
+				d="M137 60h4m8 0h4m8 0h4M137 72h4m8 0h4m8 0h4M137 84h4m8 0h4m10-2v4"
+				stroke-width="5"
+			/></g
+		>
 	{:else}
 		<circle cx="100" cy="60" r="30" fill="none" stroke={accent} stroke-width="2" />
 		<circle cx="100" cy="60" r="5" fill={accent} />

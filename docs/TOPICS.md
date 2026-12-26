@@ -1,6 +1,6 @@
 # Topic catalog
 
-Source of truth for the content of an interactive web learning tool that shows how things work. It defines 213 topics in 11 categories, each built around one interactive graphic. Readers range from curious beginners to university majors.
+Source of truth for the content of an interactive web learning tool that shows how things work. It defines 214 topics in 11 categories, each built around one interactive graphic. Readers range from curious beginners to university majors.
 
 This file covers content only. It does not choose the stack, the visual design or the project layout; take those from the repository's own instructions.
 
@@ -98,7 +98,7 @@ A topic is done when:
 | Space | `space` | 14 |
 | Computing | `computing` | 16 |
 | Information & Networks | `networks` | 17 |
-| Artificial Intelligence | `ai` | 36 |
+| Artificial Intelligence | `ai` | 37 |
 | Energy & Machines | `energy` | 19 |
 
 ## Checklist
@@ -316,6 +316,7 @@ A topic is done when:
 - [x] qlora
 - [x] retrieval-augmented-generation
 - [x] structured-output
+- [x] tool-calling
 
 **Energy & Machines**
 - [x] heat-engines
@@ -2171,7 +2172,7 @@ A topic is done when:
 - **Interaction:** Pick a model, context length, free memory and number of layers on the GPU. Compare separate RAM and VRAM with a shared pool. Find a setup that fits.
 - **Takeaway:** Budget for weights, the KV cache and working buffers. Reserving a longer context window can use more memory than the weights themselves. Free system RAM cannot always cover a shortage of GPU memory (VRAM).
 - **Prerequisites:** weight-quantization
-- **Related:** kv-cache-inference, qlora, retrieval-augmented-generation
+- **Related:** kv-cache-inference, qlora, retrieval-augmented-generation, tool-calling
 - **Needs:** Model configurations and measured GGUF file sizes.
 - **Pitfall:** Label assumptions about reserved space, placement and cache precision. Avoid presenting a budget as a measured footprint.
 
@@ -2273,6 +2274,17 @@ A topic is done when:
 - **Related:** tokenization
 - **Needs:** Actual Qwen generation with a token mask over complete JSON strings, unmasked answers to the same prompts and checked excerpts from the four lessons.
 - **Pitfall:** A finite language is narrower than all valid JSON. Distinguish syntax, required fields, known identifiers, correct sourcing and support for the question. Label any manual edits.
+
+#### tool-calling
+- **Title:** Tool calling and AI agents
+- **Level:** 2
+- **Kind:** simulate
+- **Interaction:** Inspect real tool requests, reject a guessed argument, run the memory calculator, trace the return message and cap a simulated repeat loop.
+- **Takeaway:** The model can propose a tool call. The app decides what to run, checks the inputs, passes back the result and enforces a stopping rule.
+- **Prerequisites:** structured-output
+- **Related:** local-model-memory
+- **Needs:** Actual chat-template tool calls, results from the memory calculator and follow-up replies for successful and failed calls.
+- **Pitfall:** Separate recorded text, live calculations and simulated failures. A number can satisfy the schema even when the reader never supplied it. Do not execute arbitrary model text.
 
 ### Energy & Machines
 

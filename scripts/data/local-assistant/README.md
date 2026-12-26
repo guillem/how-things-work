@@ -167,3 +167,21 @@ has the same limit of 96 tokens. For the first constrained answer, we also
 keep the highest scoring token before masking at every prefix. That prefix
 includes earlier forced choices, so those preferences need not concatenate
 to the unconstrained reply.
+
+## Ask for a calculation
+
+Use the same Qwen snapshot and Node 26 from this project.
+
+```sh
+python3 "$HERE/tools.py" "$Q" "$WORK/results/tools.json"
+```
+
+Pass the function definition to Qwen’s own chat template and take the
+most likely token at each step, up to 96. Each of five first turns goes
+to the same TypeScript handler as the browser lesson. The requested slot
+count travels separately from the generated text. The handler checks that
+the two agree before it can call the local memory model. Only three of
+the five pass. Feed each successful result back as a tool message. For
+the first one, also try a separate turn with a deliberate error message.
+The saved record contains all nine model responses. The interface labels
+the simulated repeats, altered requests and app messages separately.
