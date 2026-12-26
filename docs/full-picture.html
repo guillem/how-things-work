@@ -106,10 +106,6 @@
 				background: var(--green);
 				box-shadow: 0 0 8px rgba(63, 185, 80, 0.7);
 			}
-			.dot.amber {
-				background: var(--amber);
-				box-shadow: 0 0 8px rgba(210, 153, 34, 0.6);
-			}
 			/* ---- hero ---- */
 			.hero {
 				background: linear-gradient(180deg, var(--panel) 0%, var(--panel-2) 100%);
@@ -508,13 +504,11 @@
 				<a href="DATA-SOURCES.md">Data sources</a> · <a href="#releases">Releases</a>
 			</nav>
 			<div class="badges">
-				<span class="badge"><span class="dot green"></span>v1.3.5 live since 3 November</span>
+				<span class="badge"><span class="dot green"></span>v1.3.6 live since 26 December</span>
 				<span class="badge"
-					><span class="dot green"></span>Release tests · 2,281 model · 3,920 browser</span
+					><span class="dot green"></span>Release tests · 2,288 model · 3,988 browser</span
 				>
-				<span class="badge"
-					><span class="dot amber"></span>Unreleased · 2,288 model · 3,988 browser</span
-				>
+				<span class="badge"><span class="dot green"></span>All 1,624 live files verified</span>
 			</div>
 			<div class="hero">
 				<div class="row">
@@ -550,7 +544,7 @@
 				</h2>
 				<div class="cols3">
 					<div class="col now">
-						<h3>Local fixes</h3>
+						<h3>Released fixes</h3>
 						<div class="task">
 							<span class="mark" aria-hidden="true">✓</span>
 							<div>
@@ -980,6 +974,17 @@
 				<h2>Releases</h2>
 				<div class="releases">
 					<div class="rel latest">
+						<span class="tag">v1.3.6</span><span class="date">2026-12-26</span>
+						<span
+							>December review. Improved phone controls, keyboard navigation and text examples.
+							Corrected lesson data and diagrams and halved the compressed catalogue size. All 1,624
+							files on the live site matched the tested build.
+							<a href="https://github.com/guillem/how-things-work/actions/runs/51908154706"
+								>Release checks and deployment</a
+							></span
+						>
+					</div>
+					<div class="rel">
 						<span class="tag">v1.3.5</span><span class="date">2026-11-03</span>
 						<span
 							>Dependency security repair: patched minimatch, a documented local deepmerge fix with

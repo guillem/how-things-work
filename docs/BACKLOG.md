@@ -1,10 +1,10 @@
 # Backlog
 
-## Roadmap after v1.3.5
+## Roadmap after v1.3.6
 
 Reviewed 25–26 December 2026. The [catalogue](TOPICS.md) is complete. Its 200 explainers span
-11 subjects and 1,950 steps. The [release history](STATUS.md) distinguishes live work from
-local fixes. [Paths](PATHS.md) currently offers one 16-stop introduction to language models.
+11 subjects and 1,950 steps. See the [release checks](STATUS.md#published-site) for what
+is live. [Paths](PATHS.md) currently offers one 16-stop introduction to language models.
 
 ### Recommended order
 
@@ -110,7 +110,7 @@ and try opening a shared link halfway through a reading.
   Opening the notes raised the count to 149. After the fixes both counts were zero
   for the same steps. The check compares the document’s scroll width with the viewport
   after each step change. It also passed at 390, 640, 641, 768 and 1,280 px.
-- In the **unreleased** changes, the combined-cycle lesson now lets the reader cross 60%
+- Since v1.3.6 the combined-cycle lesson lets the reader cross 60%
   at 1,600 K. At an 18:1 pressure ratio, 12 MPa and a 10 K pinch, one, two and three
   levels yield 59.4%, 60.5% and 61.1%. The desktop and phone heat bars use the same basis.
 - Deep time shows the time unit on a phone, the metal lesson points to the temperature

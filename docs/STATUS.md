@@ -1,12 +1,16 @@
 # Status
 
-Last updated 2026-12-26. **[v1.3.5](https://github.com/guillem/how-things-work/actions/runs/41719055904)
-is live.** The December review fixes are local and unreleased. The next suggested work is in the
+Last updated 2026-12-26. **[v1.3.6](https://github.com/guillem/how-things-work/actions/runs/51908154706)
+is live.** The next suggested work is in the
 [backlog](BACKLOG.md#recommended-order). Open the [dashboard](full-picture.html) for an overview.
 
 ## Current development
 
-### December review
+The live walkthrough found two more issues in tokenization. On a phone the language
+comparison shows counts without bars. With reduced motion a long emoji preview can
+overflow for one frame. Both have local fixes under test.
+
+### December review · v1.3.6
 
 - **Reading and controls.** Fixed narrow-screen overflow, full-screen navigation, keyboard
   access, the help dialog, reduced-motion playback, and definitions in both text and notes.
@@ -54,10 +58,8 @@ is live.** The December review fixes are local and unreleased. The next suggeste
   33 drag trials completed, and swiping outside the controls still scrolled the page.
   See the [backlog](BACKLOG.md#recommended-order) for hands-on checks of spoken labels
   and touch targets.
-- **Local test results.** `make changed BASE=ebf10c59` passed formatting, lint and
-  type checks with no warnings. All 15 workflow, 2,288 model and 3,988 production
-  browser tests passed. The final run reused the unchanged workflow result from the
-  preceding fresh run. The release workflow will run all checks afresh before deployment.
+- **Release checks.** Fresh formatting, lint and type checks passed, along with
+  15 workflow, 2,288 model and 3,988 production browser tests.
 
 ## How we work
 
@@ -83,6 +85,10 @@ is live.** The December review fixes are local and unreleased. The next suggeste
 
 ## Published site
 
+- The [v1.3.6 release](https://github.com/guillem/how-things-work/actions/runs/51908154706)
+  deployed build `1798265887142` from `82a3427b` on 2026-12-26. The live smoke test
+  covered the home page, all 200 topics and 454 assets. The SHA-256 hashes of all
+  1,624 live files matched the tested GitHub Pages artifact.
 - The [v1.3.5 release](https://github.com/guillem/how-things-work/actions/runs/41719055904)
   deployed the tested build on 2026-11-03. It passed 14 workflow, 2,281 model and 3,920
   browser tests. The release gates for v1.3.3 and v1.3.4 blocked deployment.
@@ -91,7 +97,7 @@ is live.** The December review fixes are local and unreleased. The next suggeste
   Reading progress and the theme preference stay in the reader’s browser.
 - [MIT](../LICENSE) covers code and [CC BY 4.0](../LICENSE-CONTENT.md) covers original
   content. Third-party data keep their [own terms](DATA-SOURCES.md).
-- Releases, newest first: v1.3.5 (security and touch drawing), v1.3.2 (audit 156–200), v1.3.1 (fixes), v1.3.0 (200 topics), v1.2.5 (194), v1.2.4 (181), v1.2.3 (175), v1.2.2 (170; level 0 and the "Start here" link), v1.2.1 (155; Paths v1),
+- Releases, newest first: v1.3.6 (December review), v1.3.5 (security and touch drawing), v1.3.2 (audit 156–200), v1.3.1 (fixes), v1.3.0 (200 topics), v1.2.5 (194), v1.2.4 (181), v1.2.3 (175), v1.2.2 (170; level 0 and the "Start here" link), v1.2.1 (155; Paths v1),
   v1.1.2 (154), v1.0.0 (the 100 plus index search and filters), v0.1.21 (housekeeping and public
   polish), v0.1.19 (the external audit, `docs/codex-fact-check-complete.md`).
 
