@@ -6455,6 +6455,25 @@
 				<rect x={x + 57} y="80" width="17" height="11" rx="3" fill={accent} fill-opacity=".85" />
 			{/each}
 		</g>
+	{:else if slug === 'local-inference'}
+		<g stroke={accent} fill="none" stroke-width="2.5">
+			<rect x="22" y="21" width="115" height="77" rx="8" />
+			<path d="M22 39H137M40 56l10 9-10 9m18 0h19 M56 106h46" stroke-linecap="round" />
+			{#each [106, 133, 160] as x, i (x)}
+				<rect {x} y="61" width="21" height="24" rx="4" fill="var(--surface)" />
+				<rect
+					{x}
+					y="61"
+					width="21"
+					height="24"
+					rx="4"
+					fill={accent}
+					opacity={0.8 - i * 0.3}
+					stroke="none"
+				/>
+			{/each}
+			<path d="M171 50V34h-23l7-7m-7 7 7 7" stroke-linecap="round" />
+		</g>
 	{:else}
 		<circle cx="100" cy="60" r="30" fill="none" stroke={accent} stroke-width="2" />
 		<circle cx="100" cy="60" r="5" fill={accent} />

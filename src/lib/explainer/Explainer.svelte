@@ -399,7 +399,11 @@
 					<ParamControls {ready} controls={step.controls} {params} />
 				{/if}
 				{#if step.command}
-					<Command {...step.command} {ready} />
+					{@const text =
+						typeof step.command.text === 'string' ? step.command.text : step.command.text(params)}
+					{#key text}
+						<Command label={step.command.label} {text} {ready} />
+					{/key}
 				{/if}
 				{#if step.notes}
 					<details class="notes">

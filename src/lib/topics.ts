@@ -1878,6 +1878,15 @@ const explainers: Explainer[] = [
 		accent: '#b6532b',
 		steps: 6,
 		minutes: 10
+	},
+	{
+		slug: 'local-inference',
+		title: 'Running a language model locally',
+		summary:
+			'Replay a real offline run, step through the generated tokens and change the limits to see why a reply stops or takes time to appear.',
+		accent: '#2767b7',
+		steps: 6,
+		minutes: 12
 	}
 ];
 

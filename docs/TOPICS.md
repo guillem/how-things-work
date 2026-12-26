@@ -308,7 +308,7 @@ A topic is done when:
 - [x] weight-quantization
 - [x] local-model-memory
 - [x] chat-templates
-- [ ] local-inference
+- [x] local-inference
 
 **Energy & Machines**
 - [x] heat-engines
@@ -2126,7 +2126,7 @@ A topic is done when:
 - **Level:** 1
 - **Kind:** explore
 - **Interaction:** Choose between the original SmolLM2 repository and a GGUF conversion. Select one runtime’s files and see which bytes move on the first download and on a second request, including an offline miss. Try the pinned commands on an external drive.
-- **Takeaway:** A repository can hold many versions of the same model. A local run needs a compatible file and a program that can load it.
+- **Takeaway:** One repository on huggingface.co can hold many versions of a model. To run SmolLM2 with llama.cpp here, choose one compatible GGUF file.
 - **Prerequisites:** none
 - **Needs:** File inventories and byte sizes at two pinned Hugging Face revisions.
 - **Pitfall:** Keep the simulated transfer separate from the optional terminal commands. A cache hit can still involve a metadata check online.
@@ -2136,7 +2136,7 @@ A topic is done when:
 - **Level:** 2
 - **Kind:** explore
 - **Interaction:** Open SmolLM2’s tensor directory, choose a layer and matrix, count the parameters and trace one weight into the bytes of a checkpoint. Compare the records in a GGUF conversion.
-- **Takeaway:** The architecture tells the program how to combine named arrays of numbers. A tokenizer and instructions for formatting a chat do different jobs.
+- **Takeaway:** Safetensors and GGUF both store named arrays. The model architecture tells the program how to use them. The tokenizer and chat template handle the text.
 - **Prerequisites:** model-downloads
 - **Needs:** The pinned SmolLM2 configuration, Safetensors header and GGUF directory.
 - **Pitfall:** Count a tied input and output matrix once. Container format and number format are separate choices.
@@ -2146,7 +2146,7 @@ A topic is done when:
 - **Level:** 2
 - **Kind:** manipulate
 - **Interaction:** Unpack a real block of four-bit weights, select a position and use the scale to recover its value. Change the range of a group and compare the rounding error and a dot product with the original values.
-- **Takeaway:** A few bits can represent each weight if a group shares a scale. This saves bytes at the cost of changing the numbers.
+- **Takeaway:** A Q4_0 block gives 32 weights one shared scale. Four-bit codes save space at the cost of changing the numbers.
 - **Prerequisites:** model-files
 - **Needs:** A matching sample from the original SmolLM2 weights and its Q4_0 conversion.
 - **Pitfall:** Distinguish a teaching quantizer from an exact decoder. Include scales, mixed precision and metadata in file comparisons.
@@ -2156,7 +2156,7 @@ A topic is done when:
 - **Level:** 2
 - **Kind:** simulate
 - **Interaction:** Pick a model, context length, free memory and number of layers on the GPU. Compare separate RAM and VRAM with a shared pool. Find a setup that fits.
-- **Takeaway:** Weights are one part of a memory budget. The cache and working buffers also need room, and a free byte on one device may be unavailable on another.
+- **Takeaway:** Budget for weights, the KV cache and working buffers. Free system RAM cannot always cover a shortage of GPU memory (VRAM).
 - **Prerequisites:** weight-quantization
 - **Needs:** Model configurations and measured GGUF file sizes.
 - **Pitfall:** Label assumptions about reserved space, placement and cache precision. Avoid presenting a budget as a measured footprint.
@@ -2176,7 +2176,7 @@ A topic is done when:
 - **Level:** 2
 - **Kind:** simulate
 - **Interaction:** Follow an offline llama.cpp run from a pinned file through the prompt and successive tokens. Step through a recorded reply, change the output limit, and separate startup, prompt work and generation.
-- **Takeaway:** Local inference loads fixed weights and repeatedly chooses a token from a new prediction. The time to the first token and the rate of later tokens measure different work.
+- **Takeaway:** A local AI runner uses fixed weights to predict one token after another. The time to the first token and the rate of later tokens measure different work.
 - **Prerequisites:** local-model-memory, chat-templates
 - **Needs:** Short recorded runs from the pinned SmolLM2 GGUF with the chat template, generation settings and runtime documented.
 - **Pitfall:** Distinguish deterministic replay, estimates and a live local run. A token budget can cut off a sentence.

@@ -20,12 +20,18 @@ ${folder}
 )`;
 
 export const question = 'What is the capital of France?';
-export const run = `(
+/** Only the two recorded questions and integral output limits enter the shell example. */
+export function runTurn(country: unknown, requested: number) {
+	const limit = Number.isInteger(requested) && requested >= 1 && requested <= 16 ? requested : 16;
+	const prompt = country === 'japan' ? 'What is the capital of Japan?' : question;
+	return `(
 ${folder}
   export HF_HUB_OFFLINE=1
   model=$(${get} --quiet) &&
   llama-cli -m "$model" --offline \\
     --device none -ngl 0 -t 4 -c 1024 \\
-    --single-turn --temp 0 -n 16 \\
-    -p '${question}'
+    --single-turn --temp 0 -n ${limit} \\
+    -p '${prompt}'
 )`;
+}
+export const run = runTurn('france', 16);
