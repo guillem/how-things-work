@@ -93,6 +93,38 @@ when checking a new run. Hardware and library changes can change rounding or
 even the winning token. Keep the recordings together and report any differences
 before updating the lessons. Never commit model files or checkpoint directories.
 
+## Try your own question
+
+After running `train.py`, keep the same external scratch directory and the
+offline environment above. The comparison needs the model snapshot and one
+training run. You can skip the recording and memory-profiling steps.
+
+```sh
+python3 "$HERE/try_question.py" "$SNAP" "$WORK"
+```
+
+Type a question at the prompt. Write down which lesson you expect first.
+The [script](try_question.py) sends the same instruction, question and role
+markers to the original model, the one-pass adapter and the selected
+adapter. It uses greedy decoding and the same 32-token allowance as the
+lesson. It displays the replies without writing any new data or updating
+the test. Read the tip too. Is it a useful first step?
+
+To compare the two training runs on one new question, try the following
+after training both adapters.
+
+```sh
+QUESTION='The model fits until I ask for a longer conversation. What should I check?'
+python3 "$HERE/try_question.py" "$SNAP" "$WORK" "$QUESTION"
+python3 "$HERE/try_question.py" "$SNAP" "$WORK" "$QUESTION" --four-bit
+```
+
+On our machine, each prompt used 94 tokens. Both original models reached
+the 32-token limit. Both one-pass adapters chose Files. At the selected
+checkpoint the regular run chose Chat and the four-bit run chose Bits.
+We would first investigate the memory budget of the KV cache. This new
+question came after the experiment. It does not change any reported score.
+
 ## Profile training separately
 
 After the steps above, run the following in the same environment.

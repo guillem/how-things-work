@@ -1075,6 +1075,12 @@ model quality. Setting the learned contribution to zero recovered all 16 origina
 responses. Two independent runs on the same machine reproduced the same four
 record files byte for byte, including the checkpoint hashes.
 
+After scoring, we used [a separate prompt](../scripts/data/local-assistant/README.md#try-your-own-question)
+about a longer conversation. The regular adapter replied “Chat | Inspect the message
+roles and token sequence.” The four-bit adapter replied “Bits | Compare the packed
+codes, scales and rounding.” Neither suggested investigating how much memory the
+KV cache would need. This additional example is outside every split in the table.
+
 ### Inspecting the adapter
 
 The chosen `epoch-2.safetensors` has a 12,688-byte prefix including the length
