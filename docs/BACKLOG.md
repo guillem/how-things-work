@@ -5,7 +5,8 @@
 Reviewed 25–26 December 2026. The [live release](STATUS.md#published-site) has 206
 explainers in 11 subjects and 1,986 steps. Six new lessons extend the
 [language-model path](https://guillem.github.io/how-things-work/?path=language-models)
-from 16 to 22 stops. See the [catalogue](TOPICS.md) and [reading order](PATHS.md).
+from 16 to 22 stops. The [expanded reading on main](PATHS.md) now has 30 stops.
+The [catalogue](TOPICS.md) on main has 214 explainers and 2,039 steps.
 
 ### From a download to a local reply
 
@@ -25,33 +26,41 @@ prioritize a short setup guide for the affected platform.
 
 ### What to do with a local model
 
-**Proposed lessons.** The current path covers [training from scratch](https://guillem.github.io/how-things-work/training-a-tiny-language-model/#live).
-The [human feedback lesson](https://guillem.github.io/how-things-work/rlhf-alignment/#limits)
-mentions supervised fine-tuning. Readers still need a chance to adapt an existing
-checkpoint, run it again and measure the difference. Keep the 22-stop path intact
-while trying the following sequence as an optional continuation.
+**Built on main, awaiting release.** A nine-minute opening chat and seven
+practical lessons add 53 steps. The opening lesson takes away the earlier
+turn before asking “And France?” and offers three routes. Follow the whole
+reading, jump to chapter 5 for a download or go to chapter 7 to teach a task.
+The next lesson connects the prediction to a curve you can draw. Its phone
+charts keep the axes and keys, and its validation example leads back to the
+choice of a training checkpoint.
 
-Start with one job. Given “I downloaded the model, so why does it still run out of
-memory?”, recommend the [memory lesson](https://guillem.github.io/how-things-work/local-model-memory/)
-and justify the choice. Use the same questions and lesson texts throughout.
+The [practice walkthrough](AI-WALKTHROUGH.md#what-did-the-model-learn)
+asks which lesson to recommend when a downloaded model runs out of memory.
+Readers compare the same question and instruction before and after training.
+The last chapter uses short excerpts from those lessons, then hands a real
+calculation to the existing memory model.
 
-| Order | Lesson                               | What the reader can try                                                                                                                                                                          |
-| ----- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 1     | Prompting and evaluation             | Compare a bare question, instructions and worked examples. Save the baseline. Reserve unseen questions, including some with no good match, for the final test.                                   |
-| 2     | Supervised fine-tuning               | Turn question and lesson pairs into chat examples. Highlight which answer tokens count towards the loss. Train a small checkpoint and see when more practice hurts performance on new questions. |
-| 3     | LoRA adapters                        | Freeze a base matrix and train two smaller matrices. Change their rank, compare the trainable parameter counts, then switch the adapter off and on for the same question.                        |
-| 4     | QLoRA and training memory            | Quantize the frozen base for training. Budget the adapter, activations, gradients and optimizer state. Compare the peak with the memory needed to run one reply.                                 |
-| 5     | Retrieval-augmented generation (RAG) | Split lesson text into passages, search by meaning, rerank and show the passages the model sees. Remove the supporting paragraph or change a number and check the citation.                      |
-| 6     | Structured output                    | Ask for a lesson ID and a quote. Constrain the output to valid JSON, then check whether the lesson exists and the quote actually supports the answer.                                            |
-| 7     | Tools and agents                     | Let the model request the existing memory calculator. Inspect the arguments, send the result back and try a missing value, an error and a limit on repeated calls.                               |
+| Order | Lesson                               | What the reader can try                                                                                                                                                     |
+| ----- | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1     | Prompting and evaluation             | Compare a bare question, instructions and worked examples. Save the baseline. Reserve unseen questions, including some with no good match, for the final test.              |
+| 2     | Supervised fine-tuning               | Build a chat example. Highlight the tokens that count towards the loss. Compare real checkpoints and see when more practice hurts performance on new questions.             |
+| 3     | LoRA adapters                        | Inspect two trained matrices and their correction to a frozen base. Vary the rank estimate and switch the adapter off and on for the same question.                         |
+| 4     | QLoRA and training memory            | Quantize the frozen base for training. Budget the adapter, activations, gradients and optimizer state. Compare the peak with the memory needed to run one reply.            |
+| 5     | Retrieval-augmented generation (RAG) | Split lesson text into passages, search by meaning, rerank and show the passages the model sees. Remove the supporting paragraph or change a number and check the citation. |
+| 6     | Structured output                    | Ask for a lesson ID and a quote. Constrain the output to valid JSON, then check whether the lesson exists and the quote actually supports the answer.                       |
+| 7     | Tools and agents                     | Let the model request the existing memory calculator. Inspect the arguments, send the result back and try a missing value, an error and a limit on repeated calls.          |
 
-**First experiment.** Compare prompting and a supervised LoRA run on a small,
-documented set. Keep paraphrases of each question together when splitting the data.
-Score lesson choice separately from formatting and show the individual errors.
-Add retrieval for questions that need evidence from the latest lesson text. Reuse
-the [embedding lesson](https://guillem.github.io/how-things-work/embeddings/#sentences)
-to explain the search. Record the model revision, data split, prompts and outputs
-so the activity can replay without installing a model.
+**First experiment.** On [15 reserved questions](DATA-SOURCES.md#what-the-regular-training-run-measured)
+the instruction alone routed zero correctly, five examples routed three and
+the tuned adapter routed nine. All 15 tuned replies used the correct format.
+The questions, split, checkpoint measurements, outputs and [reproduction procedure](../scripts/data/local-assistant/README.md)
+are available for inspection. Readers can try the lessons without installing a model.
+
+**Next reader check.** Ask a newcomer to try a question with no good lesson.
+Can they explain why an answer can pass a format check and still be useless?
+Then ask which change would help with an outdated fact, a recurring response
+format and a new calculation. Use their answers to decide where another
+worked example would help.
 
 **Other uses for downloaded models.** A separate [audio and vision route](https://huggingface.co/tasks)
 could transcribe a recording, identify speakers, read a scanned receipt, find objects
@@ -66,8 +75,8 @@ and [tool calling](https://huggingface.co/docs/transformers/en/chat_extras).
 
 ### Recommended order
 
-1. **Try a short beginner path.** “Start here” offers 39 choices. The only guided reading
-   takes an estimated 6 hours 5 minutes and starts at level 1. Offer **A day outdoors**
+1. **Try a short beginner path.** “Start here” offers 40 choices on main. The language-model
+   path begins at level 0 and takes an estimated 7 hours 49 minutes in full. Offer **A day outdoors**
    alongside the beginner list, keeping `?level=0` intact. Its 33 steps follow sunlight
    from a shadow to the breeze at the shore. All four lessons are level 0 and have no
    prerequisites. Test whether a reader can start on a phone, leave midway, resume from
@@ -123,11 +132,13 @@ validator and include every listed prerequisite before it is needed. The short c
 introduces the subject before the more advanced [earlier suggestions](grok_paths.md#later-paths).
 Implement selected readings in [PATHS.md](PATHS.md) and update the path tests.
 
-**Resuming a long path.** The chapter buttons now show estimates calculated from the
-cards. Counting takes 28 minutes, The network 62, The model 99 and Training and serving 108. The two practical chapters add 68 minutes. The first two lessons form a short
-introduction. Try offering a return to the last unfinished stop based on existing
-progress. Keep the seven off-path prerequisites in “Read first” so a detour for
-calculus doesn’t change the 22-stop count.
+**Resuming a long path.** On main, the first four chapters take 37, 62, 99
+and 108 minutes. Downloads and local inference take 34 minutes each. Teaching
+a task adds 54 minutes and building an assistant adds 41. The path offers
+the first unfinished bookmark in reading order. If there are no bookmarks,
+it points just past the furthest completed stop and returns to earlier gaps
+at the end. Progress still uses the existing lesson keys. A returning reader
+who completed all 22 earlier lessons can go straight to prompting.
 
 **Sharing a path.** A link with `?path=` opens the right list but serves the homepage's
 title, description and image to link previews. If readers share the short path, give

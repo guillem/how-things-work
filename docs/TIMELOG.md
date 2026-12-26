@@ -276,13 +276,18 @@ One builder on `main`. UTC ranges include setup, original example writing,
 local recording, implementation, the targeted checks and visual review.
 The tool experiment began while the JSON lesson’s review finished.
 
-| Topic                          | UTC         | Work                                                                                                 |
-| ------------------------------ | ----------- | ---------------------------------------------------------------------------------------------------- |
-| how-chatbots-answer            | 17:56–18:07 | Replayed a real follow-up with and without context and built a beginner route map.                   |
-| prompting-and-evaluation       | 18:07–18:23 | Fixed the dataset and protocol, recorded baselines and exported the questions and predictions.       |
-| fine-tuning                    | 18:23–18:31 | Compared trained checkpoints, validation scores and held-out replies. Checked the training download. |
-| lora-adapters                  | 18:31–18:37 | Verified the parameter budget, recorded matrix products and tested switching off the adapter.        |
-| qlora                          | 18:37–18:44 | Measured memory, checked a packed group and compared the two adapters.                               |
-| retrieval-augmented-generation | 18:44–18:55 | Encoded excerpts, reranked them and changed one source in the prompt.                                |
-| structured-output              | 18:55–19:05 | Recorded constrained generations and traced a token choice and a citation mismatch.                  |
-| tool-calling                   | 19:05–19:14 | Replayed real requests through the cache calculator, withheld errors and bounded repeated calls.     |
+| Topic                          | UTC         | Work                                                                                                                   |
+| ------------------------------ | ----------- | ---------------------------------------------------------------------------------------------------------------------- |
+| how-chatbots-answer            | 17:56–18:07 | Replayed a real follow-up with and without context and built a beginner route map.                                     |
+| prompting-and-evaluation       | 18:07–18:23 | Fixed the dataset and protocol, recorded baselines and exported the questions and predictions.                         |
+| fine-tuning                    | 18:23–18:31 | Compared trained checkpoints, validation scores and held-out replies. Checked the training download.                   |
+| lora-adapters                  | 18:31–18:37 | Verified the parameter budget, recorded matrix products and tested switching off the adapter.                          |
+| qlora                          | 18:37–18:44 | Measured memory, checked a packed group and compared the two adapters.                                                 |
+| retrieval-augmented-generation | 18:44–18:55 | Encoded excerpts, reranked them and changed one source in the prompt.                                                  |
+| structured-output              | 18:55–19:05 | Recorded constrained generations and traced a token choice and a citation mismatch.                                    |
+| tool-calling                   | 19:05–19:14 | Replayed real requests through the cache calculator, withheld errors and bounded repeated calls.                       |
+| Path integration               | 19:14–19:39 | Added chapter questions and saved-position links, checked existing readers and corrected the map layout.               |
+| Comparisons and replay         | 19:39–19:51 | Compared short and long prompts, traced token counts and checked intermediate arithmetic, evidence and tool arguments. |
+| New question                   | 19:51–19:54 | Tested reader-supplied prompts and matched both adapters to all 16 before-and-after recordings.                        |
+| Integrated checks              | 19:54–20:02 | Reviewed playback, lesson links, bookmarks, recorded values and the keyboard path.                                     |
+| Beginner charts                | 20:02–20:12 | Restored the phone chart labels, clarified validation and checked all eight steps and the full reading path.           |

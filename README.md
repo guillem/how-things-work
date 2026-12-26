@@ -6,13 +6,19 @@ GitHub Pages: **[Explore the explainers](https://guillem.github.io/how-things-wo
 See [`docs/STATUS.md`](docs/STATUS.md) for the current release and catalogue progress.
 
 The [language-model path](https://guillem.github.io/how-things-work/?path=language-models)
-has two practical chapters. Jump to [Files from Hugging Face](https://guillem.github.io/how-things-work/model-downloads/)
-to start with a download. [Running locally](https://guillem.github.io/how-things-work/local-model-memory/)
-covers memory, chat templates and a recorded offline reply.
-For a shorter tour, try [three experiments on quantization, KV caches and looping](docs/AI-WALKTHROUGH.md).
-All the diagrams work without a model installation. The optional commands use a separate
-cache in the reader’s chosen folder. See [the data notes](docs/DATA-SOURCES.md#chat-formatting-and-local-inference)
-to reproduce the recordings.
+on GitHub Pages has 22 stops in v1.3.11. The [30-stop version on main](docs/PATHS.md)
+opens with a nine-minute chat. Use chapter 5 for a [Hugging Face download](https://guillem.github.io/how-things-work/model-downloads/),
+chapter 6 for a [local reply](https://guillem.github.io/how-things-work/local-model-memory/),
+chapter 7 to teach a task and chapter 8 to build an assistant that consults sources and calls a calculator.
+
+For a shorter tour, try [three experiments on quantization, KV caches and looping](docs/AI-WALKTHROUGH.md)
+or [compare a model before and after fine-tuning](docs/AI-WALKTHROUGH.md#what-did-the-model-learn).
+The lessons replay recorded model outputs and work without a model installation.
+On Apple silicon, the [optional training guide](scripts/data/local-assistant/README.md)
+lets you store the model and checkpoints on an external drive and
+[try a question of your own](scripts/data/local-assistant/README.md#try-your-own-question).
+See [the data notes](docs/DATA-SOURCES.md#from-the-first-conversation-to-a-fair-test)
+for exact inputs, sources and results.
 
 **Stack:** [SvelteKit](https://svelte.dev/docs/kit) (static adapter, every page prerendered),
 Svelte 5, TypeScript, plain SVG for the illustrations, [Playwright](https://playwright.dev) for
@@ -139,7 +145,7 @@ src/
       steps.ts             the narrative: chapters, steps, controls
       PhotosynthesisStage.svelte   picks and lazy-loads a scene per step
       scenes/*.svelte      the animated SVG scenes
-docs/TOPICS.md             the topic catalogue: 206 topics in 11 categories (content only)
+docs/TOPICS.md             the topic catalogue: 214 topics in 11 categories (content only)
 docs/PATHS.md              ordered reading paths, chapters and authoring rules
 docs/STATUS.md             where the work stands and how to resume it (the self-handover)
 docs/BACKLOG.md            what to build next, known gaps

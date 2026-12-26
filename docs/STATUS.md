@@ -12,21 +12,63 @@ keeps the first 16 stops in order and adds six. Its 186 steps take an estimated
 6 h 5 min. Each chapter button shows the time from the cards and moves keyboard
 focus to the chapter.
 
-### A first conversation and a practical AI path · in development
+### A first conversation and a practical AI path · on main, unreleased
 
-The new beginner lesson starts with a question about a capital city and lets
-readers remove the earlier conversation before asking “And France?”. The first
-two practical lessons compare prompts and supervised fine-tuning on the same
-job. They include the real inputs, replies and downloadable practice data.
+The catalogue on `main` has **214 explainers, 2,039 steps and 37 AI topics**.
+The [reading order](PATHS.md) covers 30 stops and 239 steps in an estimated
+7 h 49 min. All 22 earlier stops keep their relative order and their progress keys.
 
-The [fixed experiment](../scripts/data/local-assistant/README.md) reserved 15
-questions before training. The instruction alone routed none correctly. Adding
-five examples routed three. The selected adapter routed nine with the original
-short instruction. All 15 tuned answers followed the format. Two offline runs
-reproduced the same records. Readers can also switch the adapter off, measure
-the cost of a four-bit run, check a retrieved passage and repair a JSON
-citation. The last lesson and navigation are in progress on `main`. The live
-version above is unchanged.
+- **Where to start.** The nine-minute introduction uses real replies to
+  “And France?” with and without the earlier conversation about Japan. It
+  connects prediction, training, inference and context, then offers routes for
+  understanding, running or adapting a model. Each chapter opens with a question.
+- **Chapter 7 · Teaching a task.** Compare prompts, replay a training run
+  with 80 examples, inspect a LoRA adapter and check the measured training
+  memory of a four-bit variant. Try the [short exercise](AI-WALKTHROUGH.md#what-did-the-model-learn).
+  Toggle five examples for the original model while keeping the tuned model’s
+  input fixed. The lessons offer the original baseline and all 80 training
+  chats for download. The [optional MLX exercise](../scripts/data/local-assistant/README.md#try-your-own-question)
+  also accepts a new question. For both configurations, it reproduced the
+  original and selected responses on the demo and all 15 test questions.
+- **Chapter 8 · Building an assistant.** Retrieve and rerank eight passages,
+  inspect a false citation that passes a JSON check, then run the existing
+  KV-cache calculator. When the slot count was missing, Qwen asked for 135.
+  The app rejects the request. The error message and repeat loop are labelled simulations.
+- **Evidence.** We fixed the [questions and protocol](../scripts/data/local-assistant/README.md)
+  before training. On 15 reserved questions, SmolLM2 chose the correct lesson
+  0 times with just the instruction, 3 with five examples, 9 after supervised
+  LoRA training and 11 after training a separate adapter on four-bit projections.
+  Both tuned runs produced 15 well-formatted replies. These are small teaching
+  examples. The [data notes](DATA-SOURCES.md#from-the-first-conversation-to-a-fair-test)
+  include the exact recordings, scoring rules and limitations. Model files,
+  checkpoints and caches stayed on the external volume.
+- **Returning readers.** A synthetic profile from the 22-stop version kept
+  its theme and 21 completions on phone and desktop. It reopened the saved
+  decode step. The path then suggested prompting, returned to the new
+  introduction at the end and retained all 30 completions on reload.
+- **Local checks.** All 53 new steps were reviewed in both themes and reduced
+  motion. Every new step opened from a direct link and
+  changed with playback, held still on pause and resumed. Automated
+  accessibility checks covered 216 combinations of page, theme and width.
+  All 1,332 comparisons of displayed text against recorded replies matched
+  across four widths. We opened and closed the notes at eight widths.
+  We checked all 61 token losses in the five practice examples, all 35
+  constrained choices and all 20 lesson and quotation pairs on a phone
+  and a laptop. The full suite caught two missed clicks in the existing
+  gradient descent and transformer lessons. The path strip now sits beside
+  the title on wide screens. All 30 path headers and neighbour links passed
+  at ten widths. At `45bdf4ae` the full local run passed formatting,
+  lint, types, 2,343 model tests and 4,166 production browser tests.
+  All 15 workflow tests passed separately.
+- **From prediction to practice.** The next lesson after the introduction
+  now keeps axes and keys on the phone charts. It explains how using
+  held-back examples to choose a model turns them into a validation set,
+  then links to the real training run. After this change, `make changed`
+  passed 16 model tests and 28 affected browser tests. We checked 255
+  chart states at five widths and 32 more accessibility cases. A continuous
+  walk on phone and laptop opened all 239 steps, followed all 29 lesson
+  links and kept the completed path on reload. All four links from the
+  introduction also worked with the keyboard.
 
 ### KV caches, looping and quantization · v1.3.11
 
@@ -95,7 +137,7 @@ version above is unchanged.
   production build.
 
 The [backlog](BACKLOG.md#from-a-download-to-a-local-reply) suggests a first-time
-reader exercise. The [proposed continuation](BACKLOG.md#what-to-do-with-a-local-model)
+reader exercise. The [continuation on main](BACKLOG.md#what-to-do-with-a-local-model)
 covers fine-tuning, retrieval and tools. **A day outdoors** remains the proposed
 beginner path.
 

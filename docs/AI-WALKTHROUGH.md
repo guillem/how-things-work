@@ -89,3 +89,68 @@ To try the model in a terminal, start with the
 [download preview](https://guillem.github.io/how-things-work/model-downloads/#preview).
 The [source notes](DATA-SOURCES.md#local-language-models--2026-12-26) document the
 files and recorded replies.
+
+## What did the model learn?
+
+This exercise uses the expanded [reading path on main](PATHS.md).
+In a local preview, open **How a language model works**. Start with
+**What happens when you ask a chatbot?** Try “And France?” with and
+without the earlier conversation. Did the model learn something new,
+or did the app supply a missing clue?
+
+Jump to **Teaching a task**. Try to route “I downloaded the model, so why
+does it still run out of memory?” to one of four help pages. There is also
+an **Other** option. Write down your choice before you look at the replies.
+
+1. In **Prompting and evaluation**, compare the short instruction with five
+   examples. On the last step save the baseline. Count correct choices separately
+   from tidy answers.
+2. In **Supervised fine-tuning**, open step 4 and move **Passes through the data**
+   from 0 to 1 to 2. When did the answer first look right? When did it
+   first send you to the right lesson?
+3. On step 5 turn on **Close view of trained checkpoints**. Compare passes
+   2 and 4. Which checkpoint would you keep if the next reader will ask a
+   different question?
+4. On step 6 try test question 8. Give the original model **Five examples**.
+   How many extra input tokens does it need? Which reply would you trust?
+   Now try question 15. What did both models miss?
+5. On the last step compare **Format** with the correct choices. Which
+   number would you report to a reader who needs help?
+
+<details>
+<summary>Check your predictions</summary>
+
+Adding messages changes the context. In the training experiment the
+instruction and question stayed fixed while small additional weights changed.
+SmolLM2 first repeated itself. After one pass it used the right format but
+chose **Files**. After two it chose **Memory** and mentioned the KV cache.
+
+Two passes gave the best result on ten questions kept for choosing a
+checkpoint. After four passes the model predicted practice replies better
+but did a little worse on those ten questions.
+
+With five examples the original model read 244 tokens and sent the
+traveller to **Bits**. The tuned model read 87 and correctly declined.
+On the flight question the first chose **Bits** and the second **Memory**.
+Reusing a cached file offline belongs under **Files**.
+
+All 15 tuned replies followed the format. Only nine routed the
+reader correctly, up from zero with the same instruction before training.
+The original model with five examples got three right. These scores apply
+to this small exercise. Read the [experiment record](DATA-SOURCES.md#what-the-regular-training-run-measured)
+to see the data split and limits.
+
+</details>
+
+**Try a question of your own.** On an Apple silicon Mac, the optional
+[local exercise](../scripts/data/local-assistant/README.md#try-your-own-question)
+uses the original snapshot and the adapters you train. You can compare the
+original reply, the one-pass reply and the selected checkpoint without
+changing the scored test.
+
+**Try a different job.** A reader asks how many MiB to reserve for 4,096
+slots. A link to a lesson is less useful here than a number. In **Building
+an assistant**, open **Tool calling and AI agents**. On step 5 choose
+4,096 slots and switch on **Send the result**. Which part of the system
+computed 90 MiB? On step 6, see what the model said when the calculation
+failed.

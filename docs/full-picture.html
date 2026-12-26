@@ -120,6 +120,11 @@
 				gap: 12px;
 				margin-bottom: 10px;
 			}
+			.hero .big,
+			.hero .pct {
+				white-space: nowrap;
+				flex-shrink: 0;
+			}
 			.hero .big {
 				font-size: 32px;
 				font-weight: 700;
@@ -509,11 +514,11 @@
 					><span class="dot green"></span>Release tests · 2,312 model · 4,074 browser</span
 				>
 				<span class="badge"><span class="dot green"></span>All 1,675 live files verified</span>
-				<span class="badge">6 new AI lessons · 68 min</span>
+				<span class="badge">On main · 1 introduction + 7 practical lessons</span>
 			</div>
 			<div class="hero">
 				<div class="row">
-					<span class="big">206</span><span class="of">of 206 topics built</span
+					<span class="big">214</span><span class="of">of 214 built on main</span
 					><span class="pct">100%</span>
 				</div>
 				<div class="track"><div class="fill"></div></div>
@@ -523,27 +528,71 @@
 						<div class="l">Subjects</div>
 					</div>
 					<div class="stat">
-						<div class="n">1,986</div>
-						<div class="l">Published steps</div>
+						<div class="n">2,039</div>
+						<div class="l">Steps on main</div>
 					</div>
 					<div class="stat">
-						<div class="n">39</div>
+						<div class="n">40</div>
 						<div class="l">Beginner topics</div>
 					</div>
 					<div class="stat">
-						<div class="n">22</div>
+						<div class="n">30</div>
 						<div class="l">Language-model stops</div>
 					</div>
 				</div>
 			</div>
 			<section>
 				<h2 class="blue">
-					From Hugging Face to an offline reply
+					A first chat and a practical AI path
+					<span class="count">On main · 239 steps · 7 h 49 min</span>
+				</h2>
+				<p>
+					Start with a nine-minute chat. Remove the earlier turn before asking “And France?” to see
+					what the model can infer. Each chapter opens with a question. Returning readers can resume
+					at a saved step.
+				</p>
+				<div class="site-grid">
+					<div class="site-box">
+						<h3>7 · Teaching a task · 54 min</h3>
+						<ul class="tight">
+							<li class="done">24 · Save the original prompt, reply and score.</li>
+							<li class="done">
+								25 · Compare SmolLM2 before and after fine-tuning on 80 examples.
+							</li>
+							<li class="done">26 · Switch off the LoRA adapter and inspect the change.</li>
+							<li class="done">27 · Check QLoRA memory use during training and inference.</li>
+						</ul>
+					</div>
+					<div class="site-box">
+						<h3>8 · Building an assistant · 41 min</h3>
+						<ul class="tight">
+							<li class="done">
+								28 · Retrieve evidence and see what happens when the source changes.
+							</li>
+							<li class="done">29 · Repair a quotation with the wrong lesson ID in valid JSON.</li>
+							<li class="done">
+								30 · Catch an invented input, run a KV-cache calculation and cap repeated tool
+								calls.
+							</li>
+						</ul>
+					</div>
+				</div>
+				<p>
+					<a href="AI-WALKTHROUGH.md#what-did-the-model-learn">Try the comparison</a> · On 15
+					reserved questions, the instruction alone routed 0 correctly, five examples routed 3 and
+					the trained adapter routed 9. All 15 tuned replies followed the format.
+					<a href="DATA-SOURCES.md#what-the-regular-training-run-measured">Read the measurements</a
+					>.
+				</p>
+			</section>
+			<section>
+				<h2 class="blue">
+					Live in v1.3.11 · From Hugging Face to an offline reply
 					<span class="count"
 						><a href="https://guillem.github.io/how-things-work/?path=language-models"
-							>Full path · 6 h 5 min</a
+							>22 stops · 6 h 5 min</a
 						>
-						· 36 new steps</span
+						· 206 live topics</span
 					>
 				</h2>
 				<div class="site-grid">
@@ -600,8 +649,8 @@
 					find out why a reply stops.
 				</p>
 				<p>
-					<a href="BACKLOG.md#what-to-do-with-a-local-model">Proposed next lessons</a> · Compare
-					prompts, fine-tuning, retrieval and tools on the same questions.
+					<a href="BACKLOG.md#what-to-do-with-a-local-model">Practical lesson plan</a> · See the
+					teaching examples and questions for the next reader check.
 				</p>
 			</section>
 			<section>
@@ -871,11 +920,11 @@
 					</div>
 					<div class="cat">
 						<div class="head">
-							<span class="name">Artificial Intelligence</span><span class="frac">29/29</span>
+							<span class="name">Artificial Intelligence</span><span class="frac">37/37</span>
 						</div>
 						<div class="mini"><i style="width: 100%"></i></div>
 						<details class="done-list">
-							<summary>29 live · 6 added in v1.3.10</summary>
+							<summary>29 live · 8 more on main</summary>
 							<div class="done-items">
 								learning-from-data gradient-descent neural-networks convolution-vision embeddings
 								transformers language-models diffusion-models reinforcement-learning · new since
@@ -884,7 +933,8 @@
 								rlhf-alignment kv-cache-inference speculative-decoding chain-of-thought-scratchpad
 								k-means-clustering next-word-guessing-game spam-filter-word-counts teach-a-machine
 								model-downloads model-files weight-quantization local-model-memory chat-templates
-								local-inference
+								local-inference how-chatbots-answer prompting-and-evaluation fine-tuning
+								lora-adapters qlora retrieval-augmented-generation structured-output tool-calling
 							</div>
 						</details>
 					</div>
