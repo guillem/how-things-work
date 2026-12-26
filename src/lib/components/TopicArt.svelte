@@ -6406,6 +6406,17 @@
 			<path d="M43 69h103v24H43Z M55 81h36 M119 81h11" />
 			<path d="M129 11V54m-15-15 15 15 15-15" stroke-width="6" />
 		</g>
+	{:else if slug === 'model-files'}
+		<g stroke={accent} fill="none" stroke-width="2.6" stroke-linejoin="round">
+			<path d="M25 14h77v94H25Z M25 39h77 M56 39v69 M25 62h77 M25 85h77" />
+			<path d="M25 14h77v26H25Z" fill={accent} fill-opacity=".29" />
+			<path d="M56 62h46v23H56Z" fill={accent} /><path
+				d="M105 73L134 46 M105 85l29 13"
+				stroke-dasharray="4 4"
+			/>
+			<rect x="132" y="46" width="56" height="52" rx="5" />
+			<path d="M142 62h36m-36 11h20m-20 11h28" />
+		</g>
 	{:else}
 		<circle cx="100" cy="60" r="30" fill="none" stroke={accent} stroke-width="2" />
 		<circle cx="100" cy="60" r="5" fill={accent} />

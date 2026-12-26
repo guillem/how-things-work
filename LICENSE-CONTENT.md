@@ -27,6 +27,8 @@ and lessons before reusing data.
 
 Note in particular:
 
+- **SmolLM2.** The short weight samples, model metadata and chat examples used in
+  the local language-model lessons are credited in the [Apache 2.0 notice](static/smollm-notice.txt).
 - **Non-commercial terms.** A few sources allow only non-commercial use (Red Eléctrica's data in
   power-grid, the [LibreTexts potentials](https://creativecommons.org/licenses/by-nc-sa/4.0/)
   in redox-batteries and Giunta's Bodenstein transcription in reaction-rates-equilibrium).

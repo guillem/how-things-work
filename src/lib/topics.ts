@@ -1842,6 +1842,15 @@ const explainers: Explainer[] = [
 		accent: '#197b88',
 		steps: 6,
 		minutes: 10
+	},
+	{
+		slug: 'model-files',
+		title: 'Inside a model file',
+		summary:
+			'Open the directory of a real model, count the weights in its layers and follow one number from a named tensor to its bytes on disk.',
+		accent: '#5b66bd',
+		steps: 6,
+		minutes: 12
 	}
 ];
 

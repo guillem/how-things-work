@@ -903,3 +903,35 @@ the Hub or a local inference server. The examples below use optional local tools
   The CPU run used [llama.cpp](https://github.com/ggml-org/llama.cpp/blob/master/tools/cli/README.md)
   build 13368, commit `7b923e60a`. Start in a writable directory on the intended drive.
   The shell examples scope their cache settings to one command group.
+
+### Model files and quantization
+
+The [model configuration](https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/blob/12fd25f77366fa6b3b4b768ec3050bf629380bac/config.json)
+and the two directories above describe 134,515,008 parameters. The model ties its input
+and output table. The original weights use BF16. The conversion stores the token table
+in Q8_0, three down projections in Q4_1, the other matrices in Q4_0 and the normalization
+vectors in F32. The 272 names, shapes, storage types and offsets in
+[tensors.ts](../src/lib/local-model/tensors.ts) matched both file directories.
+
+[query.ts](../src/lib/local-model/query.ts) preserves the first 128 bytes of layer 0's
+first query row in hexadecimal. The matching GGUF blocks start at 33,668,704.
+The converter can permute rotary rows. This example uses the first row, which stays in
+place. The weights and derived examples retain their [Apache 2.0 notice](../static/smollm-notice.txt).
+See the [Safetensors format](https://github.com/safetensors/safetensors#format),
+[GGUF directory](https://github.com/ggml-org/ggml/blob/master/docs/gguf.md) and
+[GGML blocks](https://github.com/ggml-org/llama.cpp/blob/7b923e60a/ggml/src/ggml-common.h).
+
+To repeat the comparison, set `GGUF` to the path printed by the download and
+`WORK` to an existing scratch directory on the working drive. Run from the repository root.
+The two HTTP ranges retrieve only the header and the example weights.
+
+```sh
+url=https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/resolve/12fd25f77366fa6b3b4b768ec3050bf629380bac/model.safetensors
+curl -fsSL --range 0-30535 --max-filesize 30536 "$url?download=true&piece=0" -o "$WORK/header.bin"
+curl -fsSL --range 62849096-62849223 --max-filesize 128 "$url?download=true&piece=62849096" -o "$WORK/query.bin"
+node --input-type=module -e '
+  import {directory} from "./src/lib/local-model/tensors.ts";
+  console.log(JSON.stringify({gguf:directory("gguf"),safetensors:directory("safetensors")}));
+' > "$WORK/directories.json"
+python3 scripts/data/local-model/weights.py "$GGUF" "$WORK/header.bin" "$WORK/query.bin" "$WORK/directories.json"
+```

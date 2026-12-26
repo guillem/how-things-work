@@ -304,7 +304,7 @@ A topic is done when:
 - [x] spam-filter-word-counts
 - [x] teach-a-machine
 - [x] model-downloads
-- [ ] model-files
+- [x] model-files
 - [ ] weight-quantization
 - [ ] local-model-memory
 - [ ] chat-templates

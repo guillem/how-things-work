@@ -260,6 +260,7 @@ interaction kind (new shared components), less once components exist. All 100 to
 Elapsed UTC times include source checks, implementation, automated tests and visual review.
 The final combined path checks are recorded separately.
 
-| Topic           | UTC         | Work                                                                                 |
-| --------------- | ----------- | ------------------------------------------------------------------------------------ |
-| model-downloads | 11:57–12:14 | Pinned inventories, offline run, shell examples, shared drawing tools and six steps. |
+| Topic           | UTC         | Work                                                                                    |
+| --------------- | ----------- | --------------------------------------------------------------------------------------- |
+| model-downloads | 11:57–12:14 | Pinned inventories, offline run, shell examples, shared drawing tools and six steps.    |
+| model-files     | 12:14–12:24 | Verified both tensor directories, sample bytes, address calculations and scene layouts. |
