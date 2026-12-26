@@ -1,6 +1,6 @@
 # Topic catalog
 
-Source of truth for the content of an interactive web learning tool that shows how things work. It defines 206 topics in 11 categories, each built around one interactive graphic. Readers range from curious beginners to university majors.
+Source of truth for the content of an interactive web learning tool that shows how things work. It defines 207 topics in 11 categories, each built around one interactive graphic. Readers range from curious beginners to university majors.
 
 This file covers content only. It does not choose the stack, the visual design or the project layout; take those from the repository's own instructions.
 
@@ -98,7 +98,7 @@ A topic is done when:
 | Space | `space` | 14 |
 | Computing | `computing` | 16 |
 | Information & Networks | `networks` | 17 |
-| Artificial Intelligence | `ai` | 29 |
+| Artificial Intelligence | `ai` | 30 |
 | Energy & Machines | `energy` | 19 |
 
 ## Checklist
@@ -309,6 +309,7 @@ A topic is done when:
 - [x] local-model-memory
 - [x] chat-templates
 - [x] local-inference
+- [x] how-chatbots-answer
 
 **Energy & Machines**
 - [x] heat-engines
@@ -1893,7 +1894,7 @@ A topic is done when:
 - **Interaction:** Place and drag points on a plane and fit a model whose flexibility is set by a slider, from a straight line to a high-degree curve. Hold some points back as a test set and watch the training error keep falling while the test error turns upward.
 - **Takeaway:** Learning means fitting a model to examples so that it predicts new ones, and a model that is too flexible for its data can fit the noise in the examples and predict new ones worse.
 - **Prerequisites:** none
-- **Related:** bayes-theorem
+- **Related:** bayes-theorem, how-chatbots-answer
 
 #### gradient-descent
 - **Title:** Gradient descent
@@ -2098,7 +2099,7 @@ A topic is done when:
 - **Interaction:** Play a guessing game against a tiny machine that has read a few children's books: a story stops mid-sentence, you guess the next word, and the machine shows its own guess as a row of word cards, each with a count of how often that word came next in everything it read. Then let it write on its own: each word is drawn by chance like a spinner whose slices are as big as the counts, so it usually picks a common word but sometimes an odd one, and the word it picked becomes the start of the next guess. Press the one button, 'read more books', and watch the cards fill up and its stories get better.
 - **Takeaway:** A chatbot writes by guessing one word at a time from what usually came next in the text it learned from, adding each guess to the story before making the next, so it picks likely words, not true ones.
 - **Prerequisites:** none
-- **Related:** ngram-text-models, language-models
+- **Related:** ngram-text-models, language-models, how-chatbots-answer
 - **Needs:** A few public-domain children's books (Beatrix Potter, Aesop's fables) from Project Gutenberg, counted in the page.
 - **Pitfall:** Do not say real chatbots only count word pairs: say this toy looks back one or two words, while a real chatbot uses a neural network that looks back over thousands. And it does not look answers up in a stored copy of the books.
 
@@ -2189,6 +2190,17 @@ A topic is done when:
 - **Related:** speculative-decoding
 - **Needs:** Short recorded runs from the pinned SmolLM2 GGUF with the chat template, generation settings and runtime documented.
 - **Pitfall:** Distinguish deterministic replay, estimates and a live local run. A token budget can cut off a sentence.
+
+#### how-chatbots-answer
+- **Title:** What happens when you ask a chatbot?
+- **Level:** 0
+- **Kind:** step
+- **Interaction:** Change the country, split your message into tokens and teach a tiny predictor with two sentences. Step through a recorded reply and take away the earlier messages. Pick a question to guide the rest of the path.
+- **Takeaway:** A chat app gives a language model pieces of text called tokens. The model uses patterns learned in training to predict another piece. Sending the earlier conversation changes what it sees.
+- **Prerequisites:** none
+- **Related:** learning-from-data, next-word-guessing-game
+- **Needs:** Recorded SmolLM2 replies, formatted messages and next-token scores from the local inference lesson.
+- **Pitfall:** The tiny word counter illustrates learning from examples. The actual model uses a neural network and can confidently make mistakes.
 
 ### Energy & Machines
 

@@ -6474,6 +6474,32 @@
 			{/each}
 			<path d="M171 50V34h-23l7-7m-7 7 7 7" stroke-linecap="round" />
 		</g>
+	{:else if slug === 'how-chatbots-answer'}
+		<g
+			stroke={accent}
+			fill="none"
+			stroke-width="2.8"
+			stroke-linecap="round"
+			stroke-linejoin="round"
+		>
+			<path
+				d="M37 18H130Q141 18 141 29V51Q141 62 130 62H59L39 76V62H37Q26 62 26 51V29Q26 18 37 18Z"
+				fill={accent}
+				fill-opacity=".08"
+			/>
+			<path d="M47 35H113M47 47H82" />
+			<path
+				d="M94 55H165Q176 55 176 66V83Q176 94 165 94H161V106L142 94H94Q83 94 83 83V66Q83 55 94 55Z"
+				fill="var(--surface)"
+			/>
+			{#each [106, 130, 154] as x, i (x)}<circle
+					cx={x}
+					cy="75"
+					r="5"
+					fill={accent}
+					opacity={1 - i * 0.27}
+				/>{/each}</g
+		>
 	{:else}
 		<circle cx="100" cy="60" r="30" fill="none" stroke={accent} stroke-width="2" />
 		<circle cx="100" cy="60" r="5" fill={accent} />

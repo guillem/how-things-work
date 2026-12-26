@@ -1887,6 +1887,15 @@ const explainers: Explainer[] = [
 		accent: '#2767b7',
 		steps: 6,
 		minutes: 12
+	},
+	{
+		slug: 'how-chatbots-answer',
+		title: 'What happens when you ask a chatbot?',
+		summary:
+			'Follow a question about a capital city from your message to a reply. Try a follow-up with and without the first exchange, then choose where to go next.',
+		accent: '#0e9282',
+		steps: 7,
+		minutes: 9
 	}
 ];
 
