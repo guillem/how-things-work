@@ -1,6 +1,6 @@
 # Topic catalog
 
-Source of truth for the content of an interactive web learning tool that shows how things work. It defines 209 topics in 11 categories, each built around one interactive graphic. Readers range from curious beginners to university majors.
+Source of truth for the content of an interactive web learning tool that shows how things work. It defines 210 topics in 11 categories, each built around one interactive graphic. Readers range from curious beginners to university majors.
 
 This file covers content only. It does not choose the stack, the visual design or the project layout; take those from the repository's own instructions.
 
@@ -98,7 +98,7 @@ A topic is done when:
 | Space | `space` | 14 |
 | Computing | `computing` | 16 |
 | Information & Networks | `networks` | 17 |
-| Artificial Intelligence | `ai` | 32 |
+| Artificial Intelligence | `ai` | 33 |
 | Energy & Machines | `energy` | 19 |
 
 ## Checklist
@@ -312,6 +312,7 @@ A topic is done when:
 - [x] how-chatbots-answer
 - [x] prompting-and-evaluation
 - [x] fine-tuning
+- [x] lora-adapters
 
 **Energy & Machines**
 - [x] heat-engines
@@ -1944,7 +1945,7 @@ A topic is done when:
 - **Interaction:** Pick one of several example sentences and hover over any token to see, layer by layer and head by head, which other tokens a real small transformer attends to (weights precomputed from the model). Step through one attention operation: queries are matched against keys, the scores become weights, and values are mixed into a new vector for each token.
 - **Takeaway:** Attention lets every token gather information from every other token in one step, with learned weights deciding what is relevant, and a transformer is that operation stacked many times.
 - **Prerequisites:** embeddings, neural-networks
-- **Related:** language-models, tokenization, rlhf-alignment
+- **Related:** language-models, tokenization, rlhf-alignment, lora-adapters
 - **Needs:** Attention weights from a real small transformer, computed in the browser or precomputed.
 
 #### language-models
@@ -2145,7 +2146,7 @@ A topic is done when:
 - **Interaction:** Open SmolLM2’s tensor directory, choose a layer and matrix, count the parameters and trace one weight into the bytes of a checkpoint. Compare the records in a GGUF conversion.
 - **Takeaway:** Safetensors and GGUF both store named arrays. The model architecture tells the program how to use them. The tokenizer and chat template handle the text.
 - **Prerequisites:** model-downloads
-- **Related:** tensors
+- **Related:** tensors, lora-adapters
 - **Needs:** The pinned SmolLM2 configuration, Safetensors header and GGUF directory.
 - **Pitfall:** Count a tied input and output matrix once. Container format and number format are separate choices.
 
@@ -2225,6 +2226,17 @@ A topic is done when:
 - **Related:** training-a-tiny-language-model, rlhf-alignment
 - **Needs:** Full held-out SmolLM2 replies, training and development losses, answer tokens and token losses before and after a real supervised LoRA run.
 - **Pitfall:** Use the identical prompt and decoding settings for the paired comparison. Exclude the demonstration from evaluation. Separate learning a format from correctness and show errors.
+
+#### lora-adapters
+- **Title:** LoRA adapters
+- **Level:** 2
+- **Kind:** manipulate
+- **Interaction:** Freeze a projection, choose a rank and count the adjustable weights. Inspect query and value updates from a trained adapter in layer 30. Switch the adapter off and on and replay the same questions.
+- **Takeaway:** Low-rank adaptation learns a correction using two narrow matrices. The base weights stay fixed and the saved correction needs the matching model.
+- **Prerequisites:** fine-tuning
+- **Related:** transformers, model-files
+- **Needs:** Measured matrix entries from the selected rank-eight adapter and SmolLM2, checked against MLX products and adapter-disabled recordings.
+- **Pitfall:** Use other ranks only for estimates of parameter counts. Show actual recorded behaviour only for the trained rank and its matching base.
 
 ### Energy & Machines
 

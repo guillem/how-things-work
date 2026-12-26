@@ -6532,6 +6532,37 @@
 				fill={accent}
 			/></g
 		>
+	{:else if slug === 'lora-adapters'}
+		<g stroke={accent} fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"
+			><rect
+				x="15"
+				y="34"
+				width="56"
+				height="56"
+				rx="6"
+				fill={accent}
+				fill-opacity=".09"
+			/>{#each [1, 2, 3] as i (i)}<path
+					d="M{15 + 14 * i} 34v56M15 {34 + 14 * i}h56"
+					opacity=".54"
+				/>{/each}<path d="M80 55h17M80 67h17" /><rect
+				x="108"
+				y="33"
+				width="14"
+				height="58"
+				rx="3"
+				fill={accent}
+				fill-opacity=".3"
+			/><path d="M129 56l10 10M139 56l-10 10" /><rect
+				x="146"
+				y="54"
+				width="42"
+				height="14"
+				rx="3"
+				fill={accent}
+				fill-opacity=".3"
+			/></g
+		>
 	{:else}
 		<circle cx="100" cy="60" r="30" fill="none" stroke={accent} stroke-width="2" />
 		<circle cx="100" cy="60" r="5" fill={accent} />

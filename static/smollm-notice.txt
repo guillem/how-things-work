@@ -7,9 +7,12 @@ GGUF conversion by bartowski (Apache 2.0)
 https://huggingface.co/bartowski/SmolLM2-135M-Instruct-GGUF/tree/09816acd5d99df7be770d85ea30822623dab342c
 
 How Things Work uses small extracts for teaching. We selected portions of
-the tensor directories, query weights and chat formatting, represented a
-few bytes in hexadecimal, and recorded short token traces. The interactive
-calculations and illustrations are our own. Neither full model is bundled.
+the tensor directories, query and value weights and chat formatting,
+represented a few bytes in hexadecimal and recorded short token traces.
+We trained small adapters on original examples, converted linear weights
+to four-bit affine groups and included sample values and recorded replies.
+The interactive calculations and illustrations are our own. Neither full
+model is bundled.
 
                                  Apache License
                            Version 2.0, January 2004

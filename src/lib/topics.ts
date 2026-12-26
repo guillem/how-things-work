@@ -1914,6 +1914,15 @@ const explainers: Explainer[] = [
 		accent: '#138561',
 		steps: 7,
 		minutes: 15
+	},
+	{
+		slug: 'lora-adapters',
+		title: 'LoRA adapters',
+		summary:
+			'Trace a real change to one weight through two small tables. Change the rank to count the numbers you would train, then switch the adapter off and on.',
+		accent: '#8553c8',
+		steps: 6,
+		minutes: 13
 	}
 ];
 

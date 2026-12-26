@@ -1074,3 +1074,19 @@ small routing exercise with repeated tips. These counts do not estimate general
 model quality. Setting the learned contribution to zero recovered all 16 original
 responses. Two independent runs on the same machine reproduced the same four
 record files byte for byte, including the checkpoint hashes.
+
+### Inspecting the adapter
+
+The chosen `epoch-2.safetensors` has a 12,688-byte prefix including the length
+field, then 1,843,200 bytes of float32 weights. Its 120 arrays include 60 with
+shape 576 × 8, 30 with shape 8 × 576 and 30 with shape 8 × 192. The frozen
+model has 134,515,008 parameters. The rank slider changes counts only.
+
+The [sample matrices](../src/lib/local-assistant/factors.json) come from
+`model.layers.29.self_attn`. They keep the first six input and output coordinates
+of the query and value projections, and all eight terms needed to reconstruct
+each update. For a row input, the learned term is `2 x A B`. The original matrix
+is transposed for this view. The recorded MLX matrix product and a separate
+float64 product from the saved checkpoint differed by at most 0.000035 across
+the 72 sampled entries. The display gives both results. No effective weight
+table is needed at run time. See the [SmolLM2 notice](../static/smollm-notice.txt).
