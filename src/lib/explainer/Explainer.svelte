@@ -903,6 +903,11 @@
 		}
 	}
 	@media (max-width: 640px) {
+		/* Readouts can arrive after Next has revealed the new drawing. Anchoring
+		   the text below them would scroll the drawing back out of view. */
+		.explainer:has(:global(.controls:focus-within)) {
+			overflow-anchor: none;
+		}
 		.stage-card {
 			margin: 0 -6px;
 		}

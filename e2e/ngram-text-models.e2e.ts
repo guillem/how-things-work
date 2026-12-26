@@ -55,6 +55,34 @@ test('it writes from those counts; another draw gives another text', async ({ pa
 	await expect(stage(page)).toContainText(/Of the 72 letters it writes, (6\d|7\d) had only one/);
 });
 
+test.describe('loading a sample on a phone', () => {
+	test.use({ viewport: { width: 320, height: 740 }, hasTouch: true, isMobile: true });
+
+	test('the new drawing stays in view when the text arrives after tapping Next', async ({
+		page
+	}) => {
+		const text = Promise.withResolvers<void>();
+		await page.route('**/tinyshakespeare*.txt', async (route) => {
+			await text.promise;
+			await route.continue();
+		});
+		const drawing = page.locator('.stage svg');
+		const readouts = page.getByRole('group', { name: 'Readouts' });
+		try {
+			await page.goto('./ngram-text-models/#write');
+			await expect(readouts).toContainText('your text, 171 letters');
+			await page.getByRole('button', { name: 'Next step' }).tap();
+			await expect(drawing).toContainText('Loading Tiny Shakespeare');
+			await expect(drawing).toBeInViewport({ ratio: 1 });
+		} finally {
+			text.resolve();
+		}
+		await expect(readouts).toContainText('1,003,854 letters');
+		await expect(drawing).toContainText('Real words');
+		await expect(drawing).toBeInViewport({ ratio: 1 });
+	});
+});
+
 test('on Shakespeare, a longer window: real words, unseen windows and copies all grow', async ({
 	page
 }) => {
