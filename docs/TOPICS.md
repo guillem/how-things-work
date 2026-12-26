@@ -1,6 +1,6 @@
 # Topic catalog
 
-Source of truth for the content of an interactive web learning tool that shows how things work. It defines 214 topics in 11 categories, each built around one interactive graphic. Readers range from curious beginners to university majors.
+Source of truth for the content of an interactive web learning tool that shows how things work. It defines 215 topics in 11 categories, each built around one interactive graphic. Readers range from curious beginners to university majors.
 
 This file covers content only. It does not choose the stack, the visual design or the project layout; take those from the repository's own instructions.
 
@@ -98,7 +98,7 @@ A topic is done when:
 | Space | `space` | 14 |
 | Computing | `computing` | 16 |
 | Information & Networks | `networks` | 17 |
-| Artificial Intelligence | `ai` | 37 |
+| Artificial Intelligence | `ai` | 38 |
 | Energy & Machines | `energy` | 19 |
 
 ## Checklist
@@ -317,6 +317,7 @@ A topic is done when:
 - [x] retrieval-augmented-generation
 - [x] structured-output
 - [x] tool-calling
+- [x] agent-harnesses
 
 **Energy & Machines**
 - [x] heat-engines
@@ -2183,7 +2184,7 @@ A topic is done when:
 - **Interaction:** Assemble a short chat, switch between the plain text and the model’s own template, change the assistant cue and inspect the resulting token IDs. Count history and formatting against the context limit.
 - **Takeaway:** A chat is serialized into one token sequence. Roles and turn boundaries have to match the convention the model learned.
 - **Prerequisites:** model-downloads
-- **Related:** tokenization
+- **Related:** tokenization, agent-harnesses
 - **Needs:** The SmolLM2 chat template and token sequences checked with its tokenizer.
 - **Pitfall:** Keep the prompt and the generated tokens distinct. Special tokens and defaults differ between models.
 
@@ -2285,6 +2286,17 @@ A topic is done when:
 - **Related:** local-model-memory
 - **Needs:** Actual chat-template tool calls, results from the memory calculator and follow-up replies for successful and failed calls.
 - **Pitfall:** Separate recorded text, live calculations and simulated failures. A number can satisfy the schema even when the reader never supplied it. Do not execute arbitrary model text.
+
+#### agent-harnesses
+- **Title:** Agent harnesses
+- **Level:** 2
+- **Kind:** explore
+- **Interaction:** Follow one real model in three harnesses. Allow or block its edit, test a repair, replay a retry and choose which messages a fresh reviewer can see.
+- **Takeaway:** An agent harness controls context, tool access and permissions. A coding agent can give a correct answer while its file still fails the tests.
+- **Prerequisites:** tool-calling
+- **Related:** chat-templates
+- **Needs:** Same checkpoint, user message and decoding rule per comparison, the actual input changes, tool replies, tested files, denied writes, retries and handoffs.
+- **Pitfall:** Keep model words, harness decisions and independent measurements distinct. Compare the main runs separately from retries and review prompts. Test a disposable fixture and never execute model text.
 
 ### Energy & Machines
 

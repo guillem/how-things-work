@@ -6635,6 +6635,18 @@
 				stroke-width="5"
 			/></g
 		>
+	{:else if slug === 'agent-harnesses'}
+		<g stroke={accent} fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+			<rect x="14" y="34" width="56" height="52" rx="10" fill={accent} fill-opacity=".09" />
+			<path
+				d="M25 29v5m17-5v5m17-5v5M25 86v5m17-5v5m17-5v5M70 60h49M91 60V28q0-9 10-9h18M91 60v32q0 9 10 9h18"
+			/>
+			<circle cx="91" cy="60" r="5" fill={accent} />
+			<path d="M30 50l24 10-24 10z" fill={accent} fill-opacity=".26" />
+			<path d="M133 8h45v22h-23l-11 8v-8h-11zM143 18h25" />
+			<rect x="133" y="45" width="45" height="30" rx="4" />
+			<path d="M142 60h12m-6-6v12m10-9h11m-11 6h11M144 92l-11 9 11 9m22-18 11 9-11 9m-8-20-6 22" />
+		</g>
 	{:else}
 		<circle cx="100" cy="60" r="30" fill="none" stroke={accent} stroke-width="2" />
 		<circle cx="100" cy="60" r="5" fill={accent} />

@@ -83,3 +83,15 @@ export function trace(row: Run, mode: Harness) {
 		{ from: 'Qwen', text: reply.text, note: reply.input + ' in · ' + reply.chosen + ' out' }
 	];
 }
+
+// Equal slider spacing makes 1,000 and 1,024 both easy to reach on a phone.
+// The last pair keeps the same ratio but mislabels both physical quantities.
+export const factors = {
+	kib_per_slot: [20, 21, 22, 22.5, 23, 24, 25, 45],
+	kib_per_mib: [1000, 1008, 1016, 1024, 1032, 1040, 2048]
+};
+export function version(row: Run, file: string, rate: number, unit: number) {
+	if (file === 'original') return initial;
+	if (file === 'model') return proposal(row.editor.request.text);
+	return { kib_per_slot: factors.kib_per_slot[rate], kib_per_mib: factors.kib_per_mib[unit] };
+}

@@ -1959,6 +1959,15 @@ const explainers: Explainer[] = [
 		accent: '#0e817e',
 		steps: 7,
 		minutes: 14
+	},
+	{
+		slug: 'agent-harnesses',
+		title: 'Agent harnesses',
+		summary:
+			'Give one model the same job in a chat, with a calculator and in a coding agent. Compare its replies with the file it edited, run the tests and choose what a reviewer sees.',
+		accent: '#6651be',
+		steps: 8,
+		minutes: 16
 	}
 ];
 

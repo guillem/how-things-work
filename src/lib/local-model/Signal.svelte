@@ -7,7 +7,8 @@
 		t,
 		color,
 		period = 2.2,
-		reverse = false
+		reverse = false,
+		moving = true
 	}: {
 		from: number;
 		to: number;
@@ -16,6 +17,8 @@
 		color: string;
 		period?: number;
 		reverse?: boolean;
+		/** Hide the in-flight marks on an inactive route or a still diagram. */
+		moving?: boolean;
 	} = $props();
 </script>
 
@@ -24,17 +27,19 @@
 	<path
 		d={reverse ? `M${from + 12} ${y - 10}l-12 10 12 10` : `M${to - 12} ${y - 10}l12 10 -12 10`}
 	/>
-	{#each [0, 0.5] as offset (offset)}
-		{@const u = cycle(t, period, offset)}
-		<rect
-			x={from + (to - from) * (reverse ? 1 - u : u) - 8}
-			y={y - 8}
-			width="16"
-			height="16"
-			rx="4"
-			fill={color}
-			stroke="none"
-			opacity={smoothstep(0, 0.1, u) * (1 - smoothstep(0.86, 1, u))}
-		/>
-	{/each}
+	{#if moving}
+		{#each [0, 0.5] as offset (offset)}
+			{@const u = cycle(t, period, offset)}
+			<rect
+				x={from + (to - from) * (reverse ? 1 - u : u) - 8}
+				y={y - 8}
+				width="16"
+				height="16"
+				rx="4"
+				fill={color}
+				stroke="none"
+				opacity={smoothstep(0, 0.1, u) * (1 - smoothstep(0.86, 1, u))}
+			/>
+		{/each}
+	{/if}
 </g>

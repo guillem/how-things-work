@@ -10,7 +10,14 @@ import {
 	trace
 } from '../src/routes/agent-harnesses/model';
 import { calculate } from '../src/routes/tool-calling/tool';
-import { check, initial, proposal, runTests, source } from '../src/routes/agent-harnesses/workshop';
+import {
+	check,
+	initial,
+	proposal,
+	runTests,
+	source,
+	validUnits
+} from '../src/routes/agent-harnesses/workshop';
 
 test('the replay and independent on-disk runs agree for all three files and the calculator', () => {
 	expect(source(initial)).toBe(original.file);
@@ -92,4 +99,11 @@ test('the fixture accepts two bounded numbers only, never a path or a command', 
 		text.replace('1024', '1024,"path":"elsewhere"')
 	])
 		expect(() => proposal(bad)).toThrow();
+});
+
+test('the same physical outputs can come from two incorrect conversion factors', () => {
+	const doubled = { kib_per_slot: 45, kib_per_mib: 2048 };
+	expect(runTests(doubled).map((x) => x.got)).toEqual([22.5, 90, 180]);
+	expect(validUnits(doubled)).toBe(false);
+	expect(validUnits(edit(example(8192), true).saved)).toBe(true);
 });

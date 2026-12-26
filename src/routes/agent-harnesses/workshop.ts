@@ -38,6 +38,13 @@ export function cacheMiB(slots) {
 }`;
 }
 
+// A correct ratio alone does not establish that the two unit labels are true.
+const KiB = 2 ** 10;
+const perSlot = cache(profiles.smol, 1, 0).perToken;
+export function validUnits(c: Constants) {
+	return c.kib_per_slot === perSlot / KiB && c.kib_per_mib === MiB / KiB;
+}
+
 // Recompute every result in the browser without evaluating JavaScript from a
 // recording. The recorder also runs the actual on-disk fixture through Node.
 export function check(constants: Constants, slots: number) {

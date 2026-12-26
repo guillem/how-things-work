@@ -36,7 +36,8 @@ const expected = [
 	'qlora',
 	'retrieval-augmented-generation',
 	'structured-output',
-	'tool-calling'
+	'tool-calling',
+	'agent-harnesses'
 ];
 
 const reading = (slugs: string) => `## example
@@ -45,7 +46,7 @@ const reading = (slugs: string) => `## example
 - **Chapters:**
   - First: ${slugs}`;
 
-test('the language-model path has 30 stops from a first chat to working with tools in prerequisite order', () => {
+test('the language-model path has 31 stops from a first chat to testing an agent harness in prerequisite order', () => {
 	expect(() => assertPaths(paths, catalog)).not.toThrow();
 	expect(paths.map((p) => p.id)).toEqual(['language-models']);
 	expect(stops(paths[0])).toEqual(expected);
@@ -145,6 +146,10 @@ test('positions and navigation cross chapters and stop at the ends', () => {
 	});
 	expect(neighbours(path, 'tool-calling')).toEqual({
 		previous: 'structured-output',
+		next: 'agent-harnesses'
+	});
+	expect(neighbours(path, 'agent-harnesses')).toEqual({
+		previous: 'tool-calling',
 		next: undefined
 	});
 	expect(place(path, 'photosynthesis')).toBeUndefined();

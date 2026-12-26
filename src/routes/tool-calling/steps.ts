@@ -122,7 +122,8 @@ export const spec: ExplainerSpec = {
 			scene: 'loop',
 			title: 'When does an agent stop?',
 			body: `<p>Sometimes a model uses one result to decide what to do next. An app that lets it choose and use tools over several rounds is often called an <strong>agent</strong>. Each round can contain a whole <a href="../local-inference/#decode">loop of token predictions</a>.</p>
-<p>Our recorded run finished after one calculation. Simulate a model that keeps asking for it. Lower the call limit. The app can stop the loop even if the model never gives a final answer.</p>`,
+<p>Our recorded run finished after one calculation. Simulate a model that keeps asking for it. Lower the call limit. The app can stop the loop even if the model never gives a final answer.</p>
+<p>The software managing these decisions is the <a href="../agent-harnesses/">agent harness</a>. See what changes when the same model can also edit a file.</p>`,
 			notes: `<p>We replay the first real request on every simulated repeat. The limit counts tool executions. An app can also reject identical requests, track time and cost, or ask for approval before taking an action with consequences. Here the only available action is a local calculation.</p>
 <p>Back at your own project, ask what needs to change. Try <a href="../prompting-and-evaluation/">instructions</a> for a clearer task, <a href="../fine-tuning/#test">training examples</a> for a repeated behaviour, <a href="../retrieval-augmented-generation/">retrieval</a> for evidence, or a tool for an exact calculation.</p>`,
 			controls: [

@@ -28,5 +28,5 @@ The build validates the reading order against `docs/TOPICS.md`.
     > Will it fit on your computer, and what happens when you press Send?
   - Teaching a task: prompting-and-evaluation, fine-tuning, lora-adapters, qlora
     > Can a small model learn to recommend the right lesson for a new question?
-  - Building an assistant: retrieval-augmented-generation, structured-output, tool-calling
-    > How can a model find evidence, cite it and ask a calculator for help?
+  - Building an assistant: retrieval-augmented-generation, structured-output, tool-calling, agent-harnesses
+    > How can an app find evidence, use tools and check a model’s work?
