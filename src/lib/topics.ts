@@ -1896,6 +1896,15 @@ const explainers: Explainer[] = [
 		accent: '#0e9282',
 		steps: 7,
 		minutes: 9
+	},
+	{
+		slug: 'prompting-and-evaluation',
+		title: 'Prompting and evaluation',
+		summary:
+			'Give a small model a job. Compare instructions with worked examples and test whether a tidy reply actually sends a reader to the right lesson.',
+		accent: '#15869d',
+		steps: 6,
+		minutes: 11
 	}
 ];
 

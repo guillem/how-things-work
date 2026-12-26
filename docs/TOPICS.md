@@ -1,6 +1,6 @@
 # Topic catalog
 
-Source of truth for the content of an interactive web learning tool that shows how things work. It defines 207 topics in 11 categories, each built around one interactive graphic. Readers range from curious beginners to university majors.
+Source of truth for the content of an interactive web learning tool that shows how things work. It defines 208 topics in 11 categories, each built around one interactive graphic. Readers range from curious beginners to university majors.
 
 This file covers content only. It does not choose the stack, the visual design or the project layout; take those from the repository's own instructions.
 
@@ -98,7 +98,7 @@ A topic is done when:
 | Space | `space` | 14 |
 | Computing | `computing` | 16 |
 | Information & Networks | `networks` | 17 |
-| Artificial Intelligence | `ai` | 30 |
+| Artificial Intelligence | `ai` | 31 |
 | Energy & Machines | `energy` | 19 |
 
 ## Checklist
@@ -310,6 +310,7 @@ A topic is done when:
 - [x] chat-templates
 - [x] local-inference
 - [x] how-chatbots-answer
+- [x] prompting-and-evaluation
 
 **Energy & Machines**
 - [x] heat-engines
@@ -2187,7 +2188,7 @@ A topic is done when:
 - **Interaction:** Follow an offline llama.cpp run from a pinned file through the prompt and successive tokens. Step through a recorded reply, change the output limit, and separate startup, prompt work and generation.
 - **Takeaway:** A local AI runner reads the prompt during prefill. The generation loop then feeds each chosen token back into the model. The speed of this decode loop and the time to the first token measure different work.
 - **Prerequisites:** local-model-memory, chat-templates
-- **Related:** speculative-decoding
+- **Related:** speculative-decoding, prompting-and-evaluation
 - **Needs:** Short recorded runs from the pinned SmolLM2 GGUF with the chat template, generation settings and runtime documented.
 - **Pitfall:** Distinguish deterministic replay, estimates and a live local run. A token budget can cut off a sentence.
 
@@ -2201,6 +2202,17 @@ A topic is done when:
 - **Related:** learning-from-data, next-word-guessing-game
 - **Needs:** Recorded SmolLM2 replies, formatted messages and next-token scores from the local inference lesson.
 - **Pitfall:** The tiny word counter illustrates learning from examples. The actual model uses a neural network and can confidently make mistakes.
+
+#### prompting-and-evaluation
+- **Title:** Prompting and evaluation
+- **Level:** 1
+- **Kind:** explore
+- **Interaction:** Change the prompt, inspect each recorded answer and score its label, format and exact wording separately. Save the baseline for a fine-tuning comparison.
+- **Takeaway:** A few examples can teach a reply pattern. Count correct decisions on reserved questions as well as replies in the right format.
+- **Prerequisites:** how-chatbots-answer
+- **Related:** local-inference
+- **Needs:** Recorded SmolLM2 replies to a separate demonstration and 15 fixed test questions, with the original prompt, examples and scoring protocol.
+- **Pitfall:** The bare question asks for a different job. Exclude it and the demonstration from the prompt scores. A label match does not establish that the explanation is true.
 
 ### Energy & Machines
 

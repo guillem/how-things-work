@@ -6500,6 +6500,22 @@
 					opacity={1 - i * 0.27}
 				/>{/each}</g
 		>
+	{:else if slug === 'prompting-and-evaluation'}
+		<g stroke={accent} fill="none" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"
+			><path d="M22 18H130V76H68L43 92V76H22Z" fill={accent} fill-opacity=".09" /><path
+				d="M40 36H104M40 47H86M40 58H64"
+			/><rect
+				x="95"
+				y="46"
+				width="79"
+				height="57"
+				rx="8"
+				fill="var(--surface)"
+			/>{#each [0, 1, 2] as i (i)}<path
+					d="M110 {59 + i * 15}l4 4 7-8M131 {59 + i * 15}h26"
+					opacity={1 - i * 0.23}
+				/>{/each}</g
+		>
 	{:else}
 		<circle cx="100" cy="60" r="30" fill="none" stroke={accent} stroke-width="2" />
 		<circle cx="100" cy="60" r="5" fill={accent} />

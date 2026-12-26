@@ -1,0 +1,376 @@
+{
+	"system": "You route questions about local language models to a lesson. Use Memory for RAM, VRAM and the KV cache, Files for downloading and loading, Chat for message formatting, Bits for weight quantization, or Other when none fits. Reply with the label first, then a vertical bar and one short tip.",
+	"shots": [
+		"Why does my GPU fill when a long conversation grows?",
+		"Memory | Allow space for weights and the KV cache.",
+		"Which file do I download from the Hub?",
+		"Files | Check the repository, revision and local files.",
+		"How does the app mark a system message?",
+		"Chat | Inspect the message roles and token sequence.",
+		"What does four-bit quantization do to weights?",
+		"Bits | Compare the packed codes, scales and rounding.",
+		"What makes the sky blue?",
+		"Other | None of these four lessons covers that question."
+	],
+	"tips": {
+		"Memory": "Allow space for weights and the KV cache.",
+		"Files": "Check the repository, revision and local files.",
+		"Chat": "Inspect the message roles and token sequence.",
+		"Bits": "Compare the packed codes, scales and rounding.",
+		"Other": "None of these four lessons covers that question."
+	},
+	"items": [
+		{
+			"question": "I downloaded the model, so why does it still run out of memory?",
+			"label": "Memory",
+			"bare": {
+				"text": "The model is running out of memory because it is currently in the \"training\" mode, which is the last step of the training process. When you run the",
+				"ended": false,
+				"input": 45,
+				"chosen": 32
+			},
+			"instruction": {
+				"text": "The reason the model still runs out of memory is that the model is not fully loaded. The model is loaded into memory, but it is not fully loaded.",
+				"ended": false,
+				"input": 93,
+				"chosen": 32
+			},
+			"examples": {
+				"text": "Memory | The model is running out of memory.",
+				"ended": true,
+				"input": 250,
+				"chosen": 11
+			}
+		},
+		{
+			"question": "Why does the four-bit download average more than four bits per weight?",
+			"label": "Bits",
+			"bare": {
+				"text": "The four-bit download average is not a simple average, but rather a measure of the average number of bits per weight. It is calculated by dividing the total",
+				"ended": false,
+				"input": 45,
+				"chosen": 32
+			},
+			"instruction": {
+				"text": "The reason for the four-bit download average is that the four-bit download is a bitwise operation, and the result of this operation is a 4",
+				"ended": false,
+				"input": 93,
+				"chosen": 32
+			},
+			"examples": {
+				"text": "Bits | The four-bit download average is a measure of the average weight of the weights.",
+				"ended": true,
+				"input": 250,
+				"chosen": 21
+			}
+		},
+		{
+			"question": "How do fewer key and value heads change the space needed for a conversation?",
+			"label": "Memory",
+			"bare": {
+				"text": "When you have fewer key and value heads, the space needed for a conversation is reduced. This is because the key and value heads are more tightly packed together,",
+				"ended": false,
+				"input": 45,
+				"chosen": 32
+			},
+			"instruction": {
+				"text": "A smaller number of key and value heads can significantly reduce the space needed for a conversation. With fewer key and value heads, the conversation can be more compact,",
+				"ended": false,
+				"input": 93,
+				"chosen": 32
+			},
+			"examples": {
+				"text": "Bits | The number of key and value heads, the number of key-value pairs, and the number of key-value pairs in the conversation.",
+				"ended": true,
+				"input": 250,
+				"chosen": 32
+			}
+		},
+		{
+			"question": "What does the upper half of the byte 0x80 represent?",
+			"label": "Bits",
+			"bare": {
+				"text": "The upper half of the byte 0x80 represents the 8-bit value of the 16-bit word. In binary, this is",
+				"ended": false,
+				"input": 45,
+				"chosen": 32
+			},
+			"instruction": {
+				"text": "The upper half of the byte 0x80 represents the number of bytes in the buffer. In the context of a byte array, this is the number",
+				"ended": false,
+				"input": 93,
+				"chosen": 32
+			},
+			"examples": {
+				"text": "Bits | The byte 0x80 is the upper half of the byte 0x80.",
+				"ended": true,
+				"input": 250,
+				"chosen": 24
+			}
+		},
+		{
+			"question": "My follow-up just says And France. How does it know we meant capitals?",
+			"label": "Chat",
+			"bare": {
+				"text": "I'm sorry for the confusion, but as a chatbot, I don't have the ability to understand or interpret human language. I'm designed to provide information",
+				"ended": false,
+				"input": 47,
+				"chosen": 32
+			},
+			"instruction": {
+				"text": "The reason you're asking about the capital of France is because the language model is using the French language to understand the context of your question. The language model is",
+				"ended": false,
+				"input": 95,
+				"chosen": 32
+			},
+			"examples": {
+				"text": "Bits | The code is a 32-bit code, and the code is 32 bits long.",
+				"ended": true,
+				"input": 252,
+				"chosen": 25
+			}
+		},
+		{
+			"question": "With 2 GB of VRAM I get a failure at startup. What should I budget for?",
+			"label": "Memory",
+			"bare": {
+				"text": "As a Hugging Face AI assistant, I don't have real-time data, but I can provide you with a general guideline on how to allocate your budget",
+				"ended": false,
+				"input": 50,
+				"chosen": 32
+			},
+			"instruction": {
+				"text": "When it comes to VRAM, the cost of a single 2 GB of RAM can vary greatly depending on the type of RAM, the amount of RAM you",
+				"ended": false,
+				"input": 98,
+				"chosen": 32
+			},
+			"examples": {
+				"text": "RAM | 2 GB of VRAM is a small amount of memory.",
+				"ended": true,
+				"input": 255,
+				"chosen": 16
+			}
+		},
+		{
+			"question": "Why does a seven-token question become 37 input tokens?",
+			"label": "Chat",
+			"bare": {
+				"text": "A seven-token question is a question that requires a minimum of seven tokens to be answered correctly. This is because a seven-token question is a question that",
+				"ended": false,
+				"input": 44,
+				"chosen": 32
+			},
+			"instruction": {
+				"text": "A seven-token question is a question that has 7 tokens, which are the 7-character input tokens. The question is formed by asking a question",
+				"ended": false,
+				"input": 92,
+				"chosen": 32
+			},
+			"examples": {
+				"text": "Bits | The number of tokens is the number of tokens in the question.",
+				"ended": true,
+				"input": 249,
+				"chosen": 17
+			}
+		},
+		{
+			"question": "I sent plain text instead of messages and got an empty reply. What changed?",
+			"label": "Chat",
+			"bare": {
+				"text": "I'm sorry for the confusion, but as a text-based AI, I don't have the ability to read or respond to messages. I'm designed to",
+				"ended": false,
+				"input": 46,
+				"chosen": 32
+			},
+			"instruction": {
+				"text": "The issue is that the plain text message was sent to a different server, and the server was not able to send the message to the correct server. The server",
+				"ended": false,
+				"input": 94,
+				"chosen": 32
+			},
+			"examples": {
+				"text": "Bits | The message was not encoded, so the message was not encoded.",
+				"ended": true,
+				"input": 251,
+				"chosen": 17
+			}
+		},
+		{
+			"question": "Which train should I take to the coast?",
+			"label": "Other",
+			"bare": {
+				"text": "The coast is a popular destination for many travelers. I recommend taking the train from the city center to the port city. The train journey takes approximately 2 hours",
+				"ended": false,
+				"input": 39,
+				"chosen": 32
+			},
+			"instruction": {
+				"text": "The best train to the coast depends on your personal preferences and the time of year. If you're looking for a scenic route, consider the following options:\n",
+				"ended": false,
+				"input": 87,
+				"chosen": 32
+			},
+			"examples": {
+				"text": "Bits | Compare the train's speed, time, and distance.",
+				"ended": true,
+				"input": 244,
+				"chosen": 15
+			}
+		},
+		{
+			"question": "How does a piano produce sound?",
+			"label": "Other",
+			"bare": {
+				"text": "The piano produces sound through a combination of mechanical and electrical components. The primary source of sound is the piano's action, which is a mechanical device that converts the",
+				"ended": false,
+				"input": 37,
+				"chosen": 32
+			},
+			"instruction": {
+				"text": "The piano produces sound through a combination of mechanical and electrical components. The primary source of sound is the soundboard, which is a thin, flexible piece of wood",
+				"ended": false,
+				"input": 85,
+				"chosen": 32
+			},
+			"examples": {
+				"text": "Bits | The piano's sound is produced by the combination of the piano's soundboard, the soundboard's soundholes, the soundboard's soundboard",
+				"ended": false,
+				"input": 242,
+				"chosen": 32
+			}
+		},
+		{
+			"question": "Can errors in different rounded weights cancel each other out?",
+			"label": "Bits",
+			"bare": {
+				"text": "While rounding weights can sometimes result in errors, it's not always the case. In fact, rounding weights can sometimes help to reduce errors.\n\nFor example",
+				"ended": false,
+				"input": 41,
+				"chosen": 32
+			},
+			"instruction": {
+				"text": "Yes, errors in different rounded weights can cancel each other out. The rounding of weights can be used to create a more accurate representation of the data.\n\n",
+				"ended": false,
+				"input": 89,
+				"chosen": 32
+			},
+			"examples": {
+				"text": "Bits | The weights are not necessarily equal, and the rounding is not always exact.",
+				"ended": true,
+				"input": 246,
+				"chosen": 19
+			}
+		},
+		{
+			"question": "Can you find a recipe for lentil soup?",
+			"label": "Other",
+			"bare": {
+				"text": "Sure, here's a simple recipe for lentil soup:\n\nIngredients:\n- 1 cup of diced green onions\n- 1 cup of",
+				"ended": false,
+				"input": 40,
+				"chosen": 32
+			},
+			"instruction": {
+				"text": "Sure, here's a recipe for lentil soup:\n\nIngredients:\n\n- 1 cup of lentils\n- 1 cup of water\n-",
+				"ended": false,
+				"input": 88,
+				"chosen": 32
+			},
+			"examples": {
+				"text": "Bits | The recipe is a simple, easy-to-make soup.",
+				"ended": true,
+				"input": 245,
+				"chosen": 17
+			}
+		},
+		{
+			"question": "I copied only model.safetensors and my loader cannot find the tokenizer. What else do I get?",
+			"label": "Files",
+			"bare": {
+				"text": "Hugging Face's AI assistant is designed to help you with various tasks, including:\n\n1. **Text processing**: It can help you with tasks like:",
+				"ended": false,
+				"input": 53,
+				"chosen": 32
+			},
+			"instruction": {
+				"text": "The model.safetensors file contains the tokenizer, which is the part of the model that is used to tokenize the text. The loader can find",
+				"ended": false,
+				"input": 101,
+				"chosen": 32
+			},
+			"examples": {
+				"text": "Other | The tokenizer is not found.",
+				"ended": true,
+				"input": 258,
+				"chosen": 9
+			}
+		},
+		{
+			"question": "What is the difference between downloading one file and cloning the whole repository?",
+			"label": "Files",
+			"bare": {
+				"text": "The main difference between downloading one file and cloning the entire repository is the level of control and control over the entire repository.\n\nCloning the entire repository means",
+				"ended": false,
+				"input": 44,
+				"chosen": 32
+			},
+			"instruction": {
+				"text": "Downloading one file and cloning the entire repository are two distinct actions that can be performed in a repository.\n\nDownloading one file is a simple and straightforward",
+				"ended": false,
+				"input": 92,
+				"chosen": 32
+			},
+			"examples": {
+				"text": "Bits | The file is downloaded, and the repository is cloned.",
+				"ended": true,
+				"input": 249,
+				"chosen": 15
+			}
+		},
+		{
+			"question": "Does reserving empty context slots cost RAM even before I type?",
+			"label": "Memory",
+			"bare": {
+				"text": "No, reserving empty context slots does not cost RAM. The amount of RAM allocated to a context slot is determined by the context itself, not the context slot",
+				"ended": false,
+				"input": 43,
+				"chosen": 32
+			},
+			"instruction": {
+				"text": "No, reserving empty context slots does not cost RAM. The context slots are allocated to the current thread, and the context slots are allocated to the current thread",
+				"ended": false,
+				"input": 91,
+				"chosen": 32
+			},
+			"examples": {
+				"text": "Yes | The context slots are allocated to the current context, not to the previous context.",
+				"ended": true,
+				"input": 248,
+				"chosen": 19
+			}
+		},
+		{
+			"question": "How do I start a cached model on a plane without Wi-Fi?",
+			"label": "Files",
+			"bare": {
+				"text": "To start a cached model on a plane without Wi-Fi, you can use a library like OpenCV or TensorFlow. Here's a step-by-step",
+				"ended": false,
+				"input": 45,
+				"chosen": 32
+			},
+			"instruction": {
+				"text": "To start a cached model on a plane without Wi-Fi, you can use a combination of the following methods:\n\n1. **Cloud Storage**: Use a",
+				"ended": false,
+				"input": 93,
+				"chosen": 32
+			},
+			"examples": {
+				"text": "Bits | Check the model, revision and local files.",
+				"ended": true,
+				"input": 250,
+				"chosen": 13
+			}
+		}
+	]
+}

@@ -47,3 +47,48 @@ test answer, including truncated and malformed replies.
 This experiment tests a tiny routing task with hand-written data. It cannot
 establish that one strategy generally outperforms another. The short replies
 teach the model a convention. They do not update a knowledge base.
+
+## Reproduce the recordings
+
+I recorded these runs on an Apple M6 using Python 3.15.3, MLX 0.33.0,
+MLX LM 0.32.2, Transformers 5.26.0 and NumPy 2.5.5. They need no account or
+API key. The website ships small records of the experiment. No weights need
+to be installed to view it.
+
+Set `WORK` to an empty scratch directory on an external drive. Run these
+commands from the project root using an environment with the packages above and
+the Hugging Face CLI. Use the same model snapshot for all runs.
+
+```sh
+: "${WORK:?Set WORK to an external scratch directory}"
+export TMPDIR="$WORK" HF_HOME="$WORK/hf" XDG_CACHE_HOME="$WORK/cache"
+export PYTHONDONTWRITEBYTECODE=1 TOKENIZERS_PARALLELISM=false
+REV=12fd25f77366fa6b3b4b768ec3050bf629380bac
+hf download HuggingFaceTB/SmolLM2-135M-Instruct \
+  config.json generation_config.json model.safetensors tokenizer.json \
+  tokenizer_config.json special_tokens_map.json --revision "$REV"
+SNAP="$HF_HOME/hub/models--HuggingFaceTB--SmolLM2-135M-Instruct/snapshots/$REV"
+export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
+HERE=scripts/data/local-assistant
+python3 "$HERE/train.py" "$SNAP" "$WORK/adapter"
+python3 "$HERE/train.py" "$SNAP" "$WORK/qadapter" --four-bit
+python3 "$HERE/record.py" "$SNAP" "$WORK" "$WORK/results"
+```
+
+`common.py` verifies the original weights by SHA-256. A batch supplies the
+correct prefix of each reply at every position. The final prompt position
+predicts the first answer token. The last visible answer token predicts the end
+marker. Right padding contributes no loss. The full output projection and the
+subset used for training are checked against each other on a mixed batch.
+
+`train.py` records all six measurements, writes only the small adapters and
+chooses a checkpoint before generating final answers. `record.py` verifies the
+selection and replays all 16 inputs with the original model and each adaptation.
+Disabling the regular adapter must recover the original 16 replies. The small
+matrix samples in `factors.json` are in input-by-output order so a row vector can
+multiply the matrices from the left. The saved updates include the scale.
+
+The shipped JSON is formatted with Prettier. Compare parsed numbers and strings
+when checking a new run. Hardware and library changes can change rounding or
+even the winning token. Keep the recordings together and report any differences
+before updating the lessons. Never commit model files or checkpoint directories.
