@@ -6,11 +6,42 @@ is live.** The next suggested work is in the
 
 ## Current development
 
-The December review and phone fixes are live. Work on the language-model path
-now follows one small model from Hugging Face to an offline reply. The six new
-topics cover downloads, file contents, quantization, memory, chat formatting
-and local inference. The proposed beginner path **A day outdoors** remains
-in the backlog.
+**Awaiting release on main.** The checkout has 206 explainers, 1,986 steps and
+29 AI topics. The live v1.3.9 site still has 200 explainers and 1,950 steps.
+The [language-model path](PATHS.md) keeps the first 16 stops in order and adds
+six, bringing it to 186 steps and an estimated 6 h 5 min. Each chapter button
+shows the time from the cards and moves keyboard focus to the chapter.
+
+### From Hugging Face to a local reply
+
+- **Files from Hugging Face** takes about 34 minutes. Start at `model-downloads`
+  for optional terminal commands. Follow an actual SmolLM2 query weight through
+  `model-files` and unpack the corresponding byte in `weight-quantization`.
+- **Running locally** takes another 34 minutes. In `local-model-memory`, try
+  separate RAM and VRAM or a shared pool with SmolLM2 and Qwen2.5. Inspect
+  real prompt IDs and the cost of history in `chat-templates`. Replay the two
+  recorded replies in `local-inference`. Change the question and output cap to
+  update the copyable offline command.
+- **Evidence.** The [data notes](DATA-SOURCES.md#local-language-models--2026-12-26)
+  give revisions, source links, verification scripts and examples. We checked
+  both 272-tensor directories, the byte samples, 58 layer sizes, the logged
+  FP16 cache and the token traces. All 32 combinations of question and cap,
+  plus four cases of prefix reuse, matched the local engine. The site uses
+  small samples and needs no model download or inference service.
+- **Layout checks.** Chrome Stable 159.0.8154.113 visited all 36 steps at
+  320, 390, 640, 641, 768, 960, 1,024 and 1,280 px, including expanded notes.
+  No clipped controls, horizontal overflow or off-site requests were observed.
+  Reviewed both themes, moving and reduced-motion scenes, and the dashboard.
+- **Reader checks.** Exercised 264 control changes across phone and desktop and
+  followed all 12 new links between related lessons. In a phone session with the
+  first 16 stops complete, the download lesson reopened at the saved step.
+  The path kept all 22 completions after a reload.
+- **Local validation.** Fresh formatting, lint and type checks passed, together
+  with 15 workflow tests, 2,312 model tests and 4,072 browser tests on the
+  production build.
+
+The [backlog](BACKLOG.md#from-a-download-to-a-local-reply) suggests a first-time
+reader exercise. **A day outdoors** remains the proposed beginner path.
 
 ### Phone scrolling · v1.3.9
 
@@ -106,7 +137,7 @@ in the backlog.
   [TOPICS.md](TOPICS.md) at build time and sends only the fields used on the site.
   In equivalent production builds, the shared catalogue chunk went from about 103 kB
   to 51 kB compressed with gzip. The same 33 searches and filter combinations returned
-  identical lists. The existing [language-model path](PATHS.md) still has 16 stops.
+  identical lists. The [language-model path](PATHS.md) had 16 stops in that release.
 - **Lessons.** Repaired coincident arrivals at zero train speed and misleading rounding in
   special relativity. Restored phone time units and the power plant’s heat bar. Added the
   cooler plant experiment and a test for reviving a flat Turing pattern. Corrected the

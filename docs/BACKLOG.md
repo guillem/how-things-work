@@ -2,14 +2,31 @@
 
 ## Roadmap after v1.3.9
 
-Reviewed 25–26 December 2026. The [catalogue](TOPICS.md) is complete. Its 200 explainers span
-11 subjects and 1,950 steps. See the [release checks](STATUS.md#published-site) for what
-is live. [Paths](PATHS.md) currently offers one 16-stop introduction to language models.
+Reviewed 25–26 December 2026. The [live release](STATUS.md#published-site) has 200
+explainers and 1,950 steps. The [catalogue in this checkout](TOPICS.md) has 206 explainers
+in 11 subjects and 1,986 steps. Six new lessons extend the [language-model path](PATHS.md)
+from 16 to 22 stops. They are awaiting release.
+
+### From a download to a local reply
+
+The original four chapters keep their order and progress. Readers can use the chapter
+buttons to go straight to the practical part without completing the earlier topics.
+
+| Chapter                 | Hands-on route                                                                     | Estimated time |
+| ----------------------- | ---------------------------------------------------------------------------------- | -------------- |
+| Files from Hugging Face | Choose a pinned download, locate a weight in two files, unpack a four-bit block    | 34 min         |
+| Running locally         | Fit weights and a conversation in memory, format the chat, replay an offline reply | 34 min         |
+
+The next useful check is to watch a new reader try the route on their own computer.
+Can they pick a file, run a second time without Hub access, explain a memory shortfall
+and tell a token limit from an end marker? Use the [recorded examples](DATA-SOURCES.md#chat-formatting-and-local-inference)
+when the reader prefers to skip installation. If tools or platform setup get in the way,
+prioritize a short setup guide for the affected platform.
 
 ### Recommended order
 
 1. **Try a short beginner path.** “Start here” offers 39 choices. The only guided reading
-   takes an estimated 4 hours 57 minutes and starts at level 1. Offer **A day outdoors**
+   in this checkout takes an estimated 6 hours 5 minutes and starts at level 1. Offer **A day outdoors**
    alongside the beginner list, keeping `?level=0` intact. Its 33 steps follow sunlight
    from a shadow to the breeze at the shore. All four lessons are level 0 and have no
    prerequisites. Test whether a reader can start on a phone, leave midway, resume from
@@ -65,12 +82,11 @@ validator and include every listed prerequisite before it is needed. The short c
 introduces the subject before the more advanced [earlier suggestions](grok_paths.md#later-paths).
 Implement selected readings in [PATHS.md](PATHS.md) and update the path tests.
 
-**Make the long path easier to start.** Show an estimated time beside each chapter,
-calculated from its cards. Counting takes 28 minutes, The network 62, The model 99,
-and Training and serving 108. The first two lessons form a self-contained introduction.
-Offer a stopping point after Counting and a way to resume at The network. Seven
-prerequisites appear outside the path in the later chapters. Keep their “Read first”
-links separate so a detour for calculus does not change the 16-stop progress count.
+**Resuming a long path.** The chapter buttons now show estimates calculated from the
+cards. Counting takes 28 minutes, The network 62, The model 99 and Training and serving 108. The two practical chapters add 68 minutes. The first two lessons form a short
+introduction. Try offering a return to the last unfinished stop based on existing
+progress. Keep the seven off-path prerequisites in “Read first” so a detour for
+calculus doesn’t change the 22-stop count.
 
 **Sharing a path.** A link with `?path=` opens the right list but serves the homepage's
 title, description and image to link previews. If readers share the short path, give

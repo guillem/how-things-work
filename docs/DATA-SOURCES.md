@@ -992,9 +992,11 @@ shorter system instruction and an earlier exchange.
 the prompt and generated IDs, the stop reason and, for the two full chats, the three
 highest reported natural log probabilities per step. Values are rounded to six decimal
 places before conversion to percentages for display. We use scores **before** greedy
-selection. They need not sum to one over just three choices. Both example texts also
-matched the offline `llama-cli` invocations. Other builds, hardware or templates may
-change the result. The application does not send prompts or download models.
+selection. They need not sum to one over just three choices. We checked all 32
+commands shown by the lesson, two questions at each output cap from 1 through 16.
+Each offline `llama-cli` run produced the same visible text as the replay at that
+cap. Other builds, hardware or templates may change the result. The application
+does not send prompts or download models.
 
 Use the same `GGUF` and `WORK` as above with `llama-server` on your path. Keep the
 reference data when exploring another engine. The run deliberately checks the

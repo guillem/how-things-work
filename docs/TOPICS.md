@@ -368,7 +368,7 @@ A topic is done when:
 - **Interaction:** Grow a single number into a vector, a matrix and a 3D block, then load a color image as a height × width × channel block. Slice along any axis, reshape, and multiply a matrix by a vector with the matching axes highlighted.
 - **Takeaway:** Scalars, vectors and matrices are tensors with zero, one and two axes, and most tensor operations are choices about which axes to keep and which to combine.
 - **Prerequisites:** linear-transformations
-- **Related:** gpu, neural-networks, embeddings
+- **Related:** gpu, neural-networks, embeddings, model-files
 - **Pitfall:** Build the page on the array view used in computing, but say that in physics a tensor also carries a rule for how its components change with the coordinate system.
 
 #### complex-numbers
@@ -1572,6 +1572,7 @@ A topic is done when:
 - **Interaction:** Toggle the bits of a byte, or of longer words, and read the same pattern as an unsigned number, a signed number, a text character, a color and a floating-point value. Add two numbers and watch the carries, including an overflow.
 - **Takeaway:** A computer stores only bits; what they mean depends entirely on the convention used to read them.
 - **Prerequisites:** none
+- **Related:** weight-quantization
 
 #### logic-gates
 - **Title:** Logic gates & adders
@@ -1989,7 +1990,7 @@ A topic is done when:
 - **Interaction:** Type a small corpus and run byte-pair encoding one merge at a time: the most frequent adjacent pair fuses, the vocabulary grows by one and the token count of a sample sentence falls, plotted as a curve. Then type any text and watch GPT-2's real byte-level tokenizer apply its merges in rank order after the regex pre-split: common English words become one token, a rare word breaks into several pieces, numbers split oddly, and the same sentence in another language or script costs far more tokens.
 - **Takeaway:** Tokens are built by greedily merging the most frequent pairs in the training text, so a model sees whole words where text is common and fragments where it is rare, and cannot see the letters inside a token.
 - **Prerequisites:** language-models, compression
-- **Related:** transformers, embeddings, ngram-text-models
+- **Related:** transformers, embeddings, ngram-text-models, chat-templates
 - **Needs:** GPT-2's merge list and vocabulary (OpenAI; shipped by tiktoken under MIT, the GPT-2 release under a modified MIT licence).
 - **Pitfall:** Merges apply in rank order, not by longest match, so the split is deterministic given the merge list; byte-level BPE never needs an unknown token. Do not say models never see letters (single characters are tokens too), nor that they count letters: inside a merged token the spelling is invisible to them.
 
@@ -2020,7 +2021,7 @@ A topic is done when:
 - **Interaction:** Press train and a small character-level transformer (two layers, a few tens of thousands of weights) learns Tiny Shakespeare live in the page, with a fixed seed: the training and validation cross-entropy fall on a loss curve with smoothed bigram and trigram models' validation scores drawn as horizontal lines, perplexity is read off beside it, and a sample is written every few hundred steps. Change the model width, the context length and the amount of data to load precomputed runs of the same model (trained offline with the same code) and compare them: bigger models end lower, a longer context helps up to a point (8 to 32 characters, not 32 to 64 at this size), and with too little data the two curves split as it starts memorising.
 - **Takeaway:** Training a language model is gradient descent on one number, the average surprise at the next character, and as that number falls the samples go from random letters to plausible spelling to words and line structure.
 - **Prerequisites:** language-models, gradient-descent, ngram-text-models
-- **Related:** compression, scaling-laws
+- **Related:** compression, scaling-laws, model-downloads
 - **Needs:** Tiny Shakespeare; a tiny char-level transformer trained by the page itself for the default configuration (nanoGPT's character-level configuration is the reference), plus the project's own precomputed loss curves and samples for the other settings, trained offline with the same code; smoothed n-gram baselines counted from the same train/validation split.
 - **Pitfall:** Perplexity is the exponential of the average cross-entropy per token and is comparable only between models with the same tokenizer and the same validation text; a training loss near zero is memorisation, not success. The order in which samples improve is a typical pattern, not a guaranteed sequence.
 
@@ -2053,6 +2054,7 @@ A topic is done when:
 - **Interaction:** Generate text with a small transformer running in the page, first recomputing every earlier token at each step and then with a cache that keeps each layer's keys and values; counters show the arithmetic and the bytes read per new token: without the cache the arithmetic grows with the context, with it only attention's small share does, while the bytes read are about the weights either way, plus the cache, which grows. Then scale up to a published model configuration on a published GPU: drag the batch size and the context length and watch the gpu page's roofline place prefill (the whole prompt at once) on the compute ceiling and each decode step far below it, on the memory-bandwidth slope, until a large batch lifts it, while a bar shows the cache overtaking the weights in memory at long contexts.
 - **Takeaway:** After the prompt, generating each token reads every weight and the whole cache from memory for very little arithmetic, so serving speed is set by memory bandwidth, and batching many requests together is what makes it cheap.
 - **Prerequisites:** transformers, gpu
+- **Related:** local-model-memory
 - **Needs:** A small transformer run in the page (the project's own or GPT-2 small); published model configurations (layers, widths, heads) and GPU datasheet figures for memory bandwidth and peak throughput.
 - **Pitfall:** The cache does not make decoding compute-bound or free: its size grows with context and batch, and at long contexts reading the cache, not the weights, dominates. Prefill and decode are different regimes; one tokens-per-second figure hides both.
 
@@ -2063,6 +2065,7 @@ A topic is done when:
 - **Interaction:** A cheap draft model guesses the next few tokens and the large target model checks them all in one pass: step through each guess, accepted with probability min(1, p/q) or rejected and replaced by a sample from the leftover distribution max(0, p - q), with p and q drawn as overlapping bar charts. When every guess is accepted, the target's own pass adds one more token for free. Change the number of guesses and swap in a better or worse draft to see the tokens gained per target pass, then run ten thousand samples and watch their histogram converge on the target model's distribution.
 - **Takeaway:** A small model can do the guessing and the big one only the checking, which yields several tokens per expensive pass with output distributed exactly as if the big model had written it alone.
 - **Prerequisites:** kv-cache-inference, language-models
+- **Related:** local-inference
 - **Needs:** Two char-level models sharing one vocabulary, both run in the page: as target, the tiny transformer whose weights are shipped precomputed from training-a-tiny-language-model; as draft, a bigram table counted from the same Tiny Shakespeare text (or a smaller transformer).
 - **Pitfall:** It is not an approximation: with the rejection rule the output distribution equals the target's (a finite sample histogram matches only up to sampling noise). Accepting only exact matches with the target's top choice is valid only for greedy decoding. The speed-up pays off because a decode pass at small batch is memory-bound, so checking several tokens costs about as much as one; the tiny models on the page are not memory-bound, so the page counts target passes, not seconds.
 
@@ -2128,6 +2131,7 @@ A topic is done when:
 - **Interaction:** Choose between the original SmolLM2 repository and a GGUF conversion. Select one runtime’s files and see which bytes move on the first download and on a second request, including an offline miss. Try the pinned commands on an external drive.
 - **Takeaway:** One repository on huggingface.co can hold many versions of a model. To run SmolLM2 with llama.cpp here, choose one compatible GGUF file.
 - **Prerequisites:** none
+- **Related:** training-a-tiny-language-model
 - **Needs:** File inventories and byte sizes at two pinned Hugging Face revisions.
 - **Pitfall:** Keep the simulated transfer separate from the optional terminal commands. A cache hit can still involve a metadata check online.
 
@@ -2138,6 +2142,7 @@ A topic is done when:
 - **Interaction:** Open SmolLM2’s tensor directory, choose a layer and matrix, count the parameters and trace one weight into the bytes of a checkpoint. Compare the records in a GGUF conversion.
 - **Takeaway:** Safetensors and GGUF both store named arrays. The model architecture tells the program how to use them. The tokenizer and chat template handle the text.
 - **Prerequisites:** model-downloads
+- **Related:** tensors
 - **Needs:** The pinned SmolLM2 configuration, Safetensors header and GGUF directory.
 - **Pitfall:** Count a tied input and output matrix once. Container format and number format are separate choices.
 
@@ -2148,6 +2153,7 @@ A topic is done when:
 - **Interaction:** Unpack a real block of four-bit weights, select a position and use the scale to recover its value. Change the range of a group and compare the rounding error and a dot product with the original values.
 - **Takeaway:** A Q4_0 block gives 32 weights one shared scale. Four-bit codes save space at the cost of changing the numbers.
 - **Prerequisites:** model-files
+- **Related:** binary
 - **Needs:** A matching sample from the original SmolLM2 weights and its Q4_0 conversion.
 - **Pitfall:** Distinguish a teaching quantizer from an exact decoder. Include scales, mixed precision and metadata in file comparisons.
 
@@ -2158,6 +2164,7 @@ A topic is done when:
 - **Interaction:** Pick a model, context length, free memory and number of layers on the GPU. Compare separate RAM and VRAM with a shared pool. Find a setup that fits.
 - **Takeaway:** Budget for weights, the KV cache and working buffers. Free system RAM cannot always cover a shortage of GPU memory (VRAM).
 - **Prerequisites:** weight-quantization
+- **Related:** kv-cache-inference
 - **Needs:** Model configurations and measured GGUF file sizes.
 - **Pitfall:** Label assumptions about reserved space, placement and cache precision. Avoid presenting a budget as a measured footprint.
 
@@ -2168,6 +2175,7 @@ A topic is done when:
 - **Interaction:** Assemble a short chat, switch between the plain text and the model’s own template, change the assistant cue and inspect the resulting token IDs. Count history and formatting against the context limit.
 - **Takeaway:** A chat is serialized into one token sequence. Roles and turn boundaries have to match the convention the model learned.
 - **Prerequisites:** model-downloads
+- **Related:** tokenization
 - **Needs:** The SmolLM2 chat template and token sequences checked with its tokenizer.
 - **Pitfall:** Keep the prompt and the generated tokens distinct. Special tokens and defaults differ between models.
 
@@ -2178,6 +2186,7 @@ A topic is done when:
 - **Interaction:** Follow an offline llama.cpp run from a pinned file through the prompt and successive tokens. Step through a recorded reply, change the output limit, and separate startup, prompt work and generation.
 - **Takeaway:** A local AI runner uses fixed weights to predict one token after another. The time to the first token and the rate of later tokens measure different work.
 - **Prerequisites:** local-model-memory, chat-templates
+- **Related:** speculative-decoding
 - **Needs:** Short recorded runs from the pinned SmolLM2 GGUF with the chat template, generation settings and runtime documented.
 - **Pitfall:** Distinguish deterministic replay, estimates and a live local run. A token budget can cut off a sentence.
 

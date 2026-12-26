@@ -509,10 +509,11 @@
 					><span class="dot green"></span>Release tests · 2,289 model · 4,002 browser</span
 				>
 				<span class="badge"><span class="dot green"></span>All 1,625 live files verified</span>
+				<span class="badge">200 live · 6 new lessons awaiting release</span>
 			</div>
 			<div class="hero">
 				<div class="row">
-					<span class="big">200</span><span class="of">of 200 topics published</span
+					<span class="big">206</span><span class="of">of 206 topics built</span
 					><span class="pct">100%</span>
 				</div>
 				<div class="track"><div class="fill"></div></div>
@@ -522,19 +523,43 @@
 						<div class="l">Subjects</div>
 					</div>
 					<div class="stat">
-						<div class="n">1,950</div>
-						<div class="l">Steps</div>
+						<div class="n">1,986</div>
+						<div class="l">Steps in this checkout</div>
 					</div>
 					<div class="stat">
 						<div class="n">39</div>
 						<div class="l">Beginner topics</div>
 					</div>
 					<div class="stat">
-						<div class="n">16</div>
-						<div class="l">Stops on the one live path</div>
+						<div class="n">22</div>
+						<div class="l">Language-model stops · 16 live</div>
 					</div>
 				</div>
 			</div>
+			<section>
+				<h2 class="blue">
+					From Hugging Face to an offline reply
+					<span class="count"><a href="PATHS.md">Full path · 6 h 5 min</a> · 36 new steps</span>
+				</h2>
+				<div class="site-grid">
+					<div class="site-box">
+						<h3>5 · Files from Hugging Face · 34 min</h3>
+						<ul class="tight">
+							<li class="done">17 · Choose a file and find it in the local cache.</li>
+							<li class="done">18 · Trace a SmolLM2 weight to its bytes on disk.</li>
+							<li class="done">19 · Unpack four-bit codes and measure the error.</li>
+						</ul>
+					</div>
+					<div class="site-box">
+						<h3>6 · Running locally · 34 min</h3>
+						<ul class="tight">
+							<li class="done">20 · Fit a model and KV cache into available memory.</li>
+							<li class="done">21 · Compare chat templates, token IDs and history.</li>
+							<li class="done">22 · Replay a reply and change the output limit.</li>
+						</ul>
+					</div>
+				</div>
+			</section>
 			<section>
 				<h2 class="amber">
 					Review and roadmap
@@ -633,9 +658,9 @@
 						<div class="task todo">
 							<span class="mark" aria-hidden="true">○</span>
 							<div>
-								Keep 200 topics for now?<span class="small"
-									>Both proposed paths use existing lessons. Five level changes are still
-									open.</span
+								What does a first-time user need?<span class="small"
+									>Try the new chapters on a fresh machine. Check whether a reader can pick a file
+									and repeat a run offline.</span
 								>
 							</div>
 						</div>
@@ -802,11 +827,11 @@
 					</div>
 					<div class="cat">
 						<div class="head">
-							<span class="name">Artificial Intelligence</span><span class="frac">23/23</span>
+							<span class="name">Artificial Intelligence</span><span class="frac">29/29</span>
 						</div>
 						<div class="mini"><i style="width: 100%"></i></div>
 						<details class="done-list">
-							<summary>23 built &amp; fact-checked (14 new since v1.0.0)</summary>
+							<summary>29 built · 23 live and 6 new in this checkout</summary>
 							<div class="done-items">
 								learning-from-data gradient-descent neural-networks convolution-vision embeddings
 								transformers language-models diffusion-models reinforcement-learning · new since
@@ -814,6 +839,8 @@
 								residual-stream-logit-lens training-a-tiny-language-model scaling-laws
 								rlhf-alignment kv-cache-inference speculative-decoding chain-of-thought-scratchpad
 								k-means-clustering next-word-guessing-game spam-filter-word-counts teach-a-machine
+								model-downloads model-files weight-quantization local-model-memory chat-templates
+								local-inference
 							</div>
 						</details>
 					</div>
@@ -939,8 +966,8 @@
 					<div class="site-box">
 						<ul class="tight">
 							<li class="done">
-								Chrome Stable rendered all 1,950 steps without horizontal overflow at six widths
-								from 320 to 1,280 px.
+								For v1.3.9, Chrome Stable rendered all 1,950 steps without horizontal overflow at
+								six widths from 320 to 1,280 px.
 							</li>
 							<li class="done">
 								At each of two widths, 3,098 slider changes reached the ends of the ranges without

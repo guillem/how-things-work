@@ -91,6 +91,24 @@
 		levels = [];
 	}
 
+	// Don't quote a partial time for a path that still has unbuilt stops.
+	function readingTime(slugs: string[]) {
+		let minutes = 0;
+		for (const slug of slugs) {
+			const topic = topicBySlug.get(slug);
+			if (!topic) return '';
+			minutes += topic.minutes;
+		}
+		const hours = Math.floor(minutes / 60);
+		return [hours && `${hours} h`, minutes % 60 && `${minutes % 60} min`].filter(Boolean).join(' ');
+	}
+
+	function jumpToChapter(id: string) {
+		const heading = document.getElementById(id);
+		heading?.focus({ preventScroll: true });
+		heading?.scrollIntoView({ block: 'start' });
+	}
+
 	function clearFilters() {
 		path = '';
 		query = '';
@@ -331,10 +349,13 @@
 			<div class="list">
 				{#if selectedPath}
 					{@const all = stops(selectedPath)}
+					{@const totalTime = readingTime(all)}
 					{@const done = all.filter((slug) => progress.status(slug) === 'done')}
 					<section class="path" aria-labelledby="path-title">
 						<header class="path-head">
-							<p class="kicker">Reading path · {all.length} stops</p>
+							<p class="kicker">
+								Reading path · {all.length} stops{totalTime ? ' · ' + totalTime : ''}
+							</p>
 							<h2 id="path-title">{selectedPath.title}</h2>
 							<p class="promise">{selectedPath.promise}</p>
 							{#if progress.loaded}
@@ -346,10 +367,24 @@
 									<p aria-live="polite">{done.length} of {all.length} done</p>
 								</div>
 							{/if}
+							{#if selectedPath.chapters.length > 1}
+								<nav class="chapter-jumps" aria-label="Jump to a chapter">
+									{#each selectedPath.chapters as chapter, i (chapter.slugs[0])}
+										{@const id = 'chapter-' + chapter.slugs[0]}
+										<button type="button" aria-controls={id} onclick={() => jumpToChapter(id)}>
+											<span class="number" aria-hidden="true">{i + 1}</span>
+											<span>{chapter.title}</span>
+											<span class="duration">{readingTime(chapter.slugs)}</span>
+										</button>
+									{/each}
+								</nav>
+							{/if}
 						</header>
 						{#each selectedPath.chapters as chapter, i (chapter.slugs[0])}
 							<section class="chapter" aria-label={chapter.title}>
-								<h3><span class="number" aria-hidden="true">{i + 1}</span>{chapter.title}</h3>
+								<h3 id={'chapter-' + chapter.slugs[0]} tabindex="-1">
+									<span class="number" aria-hidden="true">{i + 1}</span>{chapter.title}
+								</h3>
 								<div class="grid">
 									{#each chapter.slugs as slug (slug)}
 										{@const topic = topicBySlug.get(slug)}
@@ -808,10 +843,11 @@
 		margin-bottom: 32px;
 	}
 	.kicker {
-		font-size: 0.85rem;
+		font-size: clamp(0.75rem, 3.75vw, 0.85rem);
 		font-weight: 600;
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
+		text-wrap: balance;
 		color: var(--text-muted);
 		margin-bottom: 6px;
 	}
@@ -849,10 +885,49 @@
 	.seg.done {
 		background: var(--status-done);
 	}
+	.chapter-jumps {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 288px), 1fr));
+		gap: 8px 12px;
+		margin-top: 20px;
+	}
+	.chapter-jumps button {
+		display: grid;
+		grid-template-columns: auto 1fr auto;
+		align-items: center;
+		gap: 9px;
+		min-height: 46px;
+		padding: 9px 12px;
+		border: 1px solid var(--border);
+		border-radius: var(--radius-md);
+		background: var(--surface);
+		color: var(--text);
+		font: inherit;
+		font-size: 0.92rem;
+		font-weight: 560;
+		text-align: left;
+		cursor: pointer;
+	}
+	.chapter-jumps button:hover,
+	.chapter-jumps button:focus-visible {
+		border-color: var(--accent);
+		background: var(--surface-2);
+	}
+	.chapter-jumps .number {
+		font-size: 0.85rem;
+	}
+	.duration {
+		white-space: nowrap;
+		font-size: 0.84rem;
+		font-weight: 450;
+		font-variant-numeric: tabular-nums;
+		color: var(--text-muted);
+	}
 	.chapter + .chapter {
 		margin-top: 40px;
 	}
 	.chapter h3 {
+		scroll-margin-top: 80px;
 		display: flex;
 		align-items: center;
 		gap: 10px;

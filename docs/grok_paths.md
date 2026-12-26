@@ -1,5 +1,8 @@
 # Paths
 
+> Original design notes. [PATHS.md](PATHS.md) now defines the reading order, including
+> the two practical chapters added in December 2026.
+
 Plan for a later session. Implement this file. `docs/qwen_itineraries.md` is a rejected draft: do not implement it, and do not take its journeys, its schema, or its component list.
 
 A path is a hand-ordered list of topics that explains one thing. It has a title, a one-sentence promise, and named chapters. The reading order is the concatenation of the chapters. A topic stays in its category. A topic may be on several paths, or on none.

@@ -5,6 +5,13 @@ Everything runs in the browser; there is no backend. The site is a static build 
 GitHub Pages: **[Explore the explainers](https://guillem.github.io/how-things-work/)**.
 See [`docs/STATUS.md`](docs/STATUS.md) for the current release and catalogue progress.
 
+The [language-model path](docs/PATHS.md) in this checkout has two practical chapters.
+Open `?path=language-models` and choose **Files from Hugging Face** to start with a
+download. **Running locally** covers memory, chat templates and a recorded offline reply.
+All the diagrams work without a model installation. The optional commands use a separate
+cache in the reader’s chosen folder. See [the data notes](docs/DATA-SOURCES.md#chat-formatting-and-local-inference)
+to reproduce the recordings.
+
 **Stack:** [SvelteKit](https://svelte.dev/docs/kit) (static adapter, every page prerendered),
 Svelte 5, TypeScript, plain SVG for the illustrations, [Playwright](https://playwright.dev) for
 end-to-end tests. No CSS framework: a small set of design tokens in `src/app.css` drives the
@@ -122,6 +129,7 @@ src/
     components/            header, footer, theme toggle, topic cards, explainer page shell
     explainer/             the explainer framework (see below)
     draw/                  SVG drawing primitives shared by all explainers
+    local-model/           small weight samples, recorded token IDs and shared diagrams
   routes/
     +page.svelte           index
     photosynthesis/        one directory per explainer
@@ -129,7 +137,7 @@ src/
       steps.ts             the narrative: chapters, steps, controls
       PhotosynthesisStage.svelte   picks and lazy-loads a scene per step
       scenes/*.svelte      the animated SVG scenes
-docs/TOPICS.md             the topic catalogue: 200 topics in 11 categories (content only)
+docs/TOPICS.md             the topic catalogue: 206 topics in 11 categories (content only)
 docs/PATHS.md              ordered reading paths, chapters and authoring rules
 docs/STATUS.md             where the work stands and how to resume it (the self-handover)
 docs/BACKLOG.md            what to build next, known gaps

@@ -268,3 +268,4 @@ The final combined path checks are recorded separately.
 | local-model-memory  | 12:33–12:40 | Checked 58 layer sizes, cache and placement estimates, GPU constraints and 176 views.           |
 | chat-templates      | 12:40–12:49 | Recorded prompts and replies, verified 32 token limits, checked 144 template and history views. |
 | local-inference     | 12:49–12:57 | Checked both commands, token scores, prompt reuse, timing estimates and 176 views.              |
+| Path integration    | 12:57–13:09 | Added chapter navigation, checked saved progress and all 32 commands, ran full validation.      |

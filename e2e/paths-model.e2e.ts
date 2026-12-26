@@ -22,7 +22,13 @@ const expected = [
 	'rlhf-alignment',
 	'chain-of-thought-scratchpad',
 	'kv-cache-inference',
-	'speculative-decoding'
+	'speculative-decoding',
+	'model-downloads',
+	'model-files',
+	'weight-quantization',
+	'local-model-memory',
+	'chat-templates',
+	'local-inference'
 ];
 
 const reading = (slugs: string) => `## example
@@ -31,7 +37,7 @@ const reading = (slugs: string) => `## example
 - **Chapters:**
   - First: ${slugs}`;
 
-test('the published language-model reading has sixteen built stops in prerequisite order', () => {
+test('the language-model path has 22 stops in prerequisite order, ending in a local run', () => {
 	expect(() => assertPaths(paths, catalog)).not.toThrow();
 	expect(paths.map((p) => p.id)).toEqual(['language-models']);
 	expect(stops(paths[0])).toEqual(expected);
@@ -39,7 +45,9 @@ test('the published language-model reading has sixteen built stops in prerequisi
 		'Counting',
 		'The network',
 		'The model',
-		'Training and serving'
+		'Training and serving',
+		'Files from Hugging Face',
+		'Running locally'
 	]);
 });
 
@@ -102,7 +110,18 @@ test('positions and navigation cross chapters and stop at the ends', () => {
 		next: 'neural-networks'
 	});
 	expect(neighbours(path, expected[0])).toEqual({ previous: undefined, next: expected[1] });
-	expect(neighbours(path, expected[15])).toEqual({ previous: expected[14], next: undefined });
+	expect(neighbours(path, 'speculative-decoding')).toEqual({
+		previous: 'kv-cache-inference',
+		next: 'model-downloads'
+	});
+	expect(neighbours(path, 'weight-quantization')).toEqual({
+		previous: 'model-files',
+		next: 'local-model-memory'
+	});
+	expect(neighbours(path, 'local-inference')).toEqual({
+		previous: 'chat-templates',
+		next: undefined
+	});
 	expect(place(path, 'photosynthesis')).toBeUndefined();
 	expect(neighbours(path, 'photosynthesis')).toEqual({ previous: undefined, next: undefined });
 });
