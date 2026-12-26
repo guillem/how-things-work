@@ -61,12 +61,12 @@ export const spec: ExplainerSpec = {
 			scene: 'sum',
 			title: 'Where did that number come from?',
 			body: `<p>Keep your square. Take its row in A and its column in B. Pair up their eight numbers and multiply each pair. The bars show the products. Values on opposite sides of zero can cancel.</p>
-<p>Add all eight products, then multiply by two, the scale used for this adapter. Select a pair to inspect the two numbers behind its bar.</p>`,
+<p>Try Query, row 3, column 5. The first five products add up to a positive number. Stop the green sum at different pairs. Which one tips it below zero? Double the final sum to get the correction.</p>`,
 			notes: `<p>The browser uses the saved numbers and keeps extra precision in the arithmetic. We also recorded a matrix product on the training device. For the first query entry the browser gives +0.056142 and the device gives +0.056111. The last digits can vary with precision and the order of operations. This is a calculation of the correction, separate from the recorded text replies.</p>`,
 			controls: [
 				projectionControl,
 				cellControl,
-				{ type: 'range', id: 'term', label: 'Pair to inspect', min: 1, max: 8, default: 1 }
+				{ type: 'range', id: 'term', label: 'Sum through pair', min: 1, max: 8, default: 8 }
 			]
 		},
 		{

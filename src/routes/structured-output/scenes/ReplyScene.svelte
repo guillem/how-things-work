@@ -3,20 +3,24 @@
 	import { blue, green, red, violet } from '#lib/local-model/colors.ts';
 	import Ledger from '#lib/local-model/Ledger.svelte';
 	import Paper from '#lib/local-assistant/Paper.svelte';
+	import ReplyPaper from '#lib/local-assistant/ReplyPaper.svelte';
 	import { completion } from '../model.ts';
-	let { params }: StageProps = $props();
+	let { params, t, reduced }: StageProps = $props();
 	const strict = $derived(Boolean(params.constrain));
 	const item = $derived(completion(Number(params.case) - 1, strict));
 </script>
 
 <g>
 	<Paper y={15} height={155} title={'Question ' + params.case} text={item.question} color={blue} />
-	<Paper
+	<ReplyPaper
 		y={188}
 		height={265}
 		title="Qwen reply"
-		note={strict ? 'Constrained' : 'Free'}
-		text={item.text}
+		{t}
+		{reduced}
+		limit={96}
+		verdict={strict ? 'Constrained' : 'Free'}
+		reply={item}
 		color={violet}
 		compact={item.text.length > 91 ? item.text.slice(0, 77) + '…' : ''}
 	/>

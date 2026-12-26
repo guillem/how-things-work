@@ -7,6 +7,8 @@ test('hide the tuned reply and build a labelled chat example', async ({ page }) 
 	const reveal = page.getByRole('switch', { name: 'Show the tuned answer' });
 	await reveal.click();
 	await expect(stage).toContainText('Which label do you expect?');
+	await expect(stage).not.toContainText('Want Memory');
+	await expect(stage).not.toContainText('Allow space for weights');
 	await reveal.click();
 	await expect(stage).toContainText('Memory | Allow space');
 	await page.getByRole('button', { name: 'Next step', exact: true }).click();
@@ -45,6 +47,15 @@ test('inspect a correct rejection and a mistaken recommendation before grading t
 	await page.goto('./fine-tuning/#test');
 	const panel = page.getByRole('group', { name: 'Readouts' });
 	await expect(panel).toContainText('Other | None of these four lessons');
+	await expect(panel).toContainText('No label · Cut off at 32');
+	await page.getByRole('radio', { name: 'Five examples', exact: true }).click();
+	await expect(panel).toContainText('244 vs 87 input tokens');
+	await expect(panel).toContainText("Bits | Compare the train's speed");
+	await expect(panel).toContainText('Wrong lesson · 15 tokens');
+	await expect(panel).toContainText('Other | None of these four lessons');
+	await expect(panel).toContainText('Right lesson · 12 tokens');
+	await page.getByRole('radio', { name: 'Short prompt', exact: true }).click();
+	await expect(panel).toContainText('No label · Cut off at 32');
 	await page.getByRole('slider', { name: 'Test question' }).press('End');
 	await expect(panel).toContainText('Want Files');
 	await expect(panel).toContainText('Memory | Allow space');

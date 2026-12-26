@@ -3,9 +3,10 @@
 	import { Label } from '#lib/draw/index.ts';
 	import { blue, green, violet, line } from '#lib/local-model/colors.ts';
 	import Ledger from '#lib/local-model/Ledger.svelte';
+	import Signal from '#lib/local-model/Signal.svelte';
 	import { number } from '#lib/local-model/smol.ts';
 	import { budget, trainedRank } from '../model.ts';
-	let { params }: StageProps = $props();
+	let { params, t, reduced }: StageProps = $props();
 	const rank = $derived(Number(params.rank));
 	const b = $derived(budget(rank, params.projection));
 	const table = $derived(params.projection === 'query' ? 'Query' : 'Value');
@@ -56,6 +57,9 @@
 		/>
 		<Label x={box.x} y={426} text={number(box.n)} size={36} weight={680} tabular />
 	{/each}
+	<Label x={552} y={194} text={String(rank)} size={33} weight={690} color={green} />
+	<Signal from={481} to={623} y={224} t={reduced ? 0 : t} color={green} />
+	<Label x={552} y={265} text="values" size={27} weight={610} color={green} />
 	<Ledger
 		items={[
 			{ label: 'Here · A and B', value: number(b.projection), color: green },

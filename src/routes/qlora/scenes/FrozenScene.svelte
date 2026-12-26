@@ -1,10 +1,10 @@
 <script lang="ts">
 	import type { StageProps } from '#lib/explainer/index.ts';
-	import { Label } from '#lib/draw/index.ts';
+	import { Label, cycle } from '#lib/draw/index.ts';
 	import { blue, green, orange, violet, line } from '#lib/local-model/colors.ts';
 	import Ledger from '#lib/local-model/Ledger.svelte';
 	import { footprint, MB } from '../model.ts';
-	let { params }: StageProps = $props();
+	let { params, t, reduced }: StageProps = $props();
 	const m = $derived(footprint(params.format));
 	const whole = footprint('original').base;
 	const blocks = $derived([
@@ -13,6 +13,8 @@
 		{ name: 'Unchanged', size: m.unchanged, c: violet }
 	]);
 	const width = (n: number) => (874 * n) / whole;
+	const pieces = $derived(blocks.filter((b) => b.size > 0));
+	const current = $derived(reduced ? undefined : pieces[Math.floor(cycle(t, 6) * pieces.length)]);
 </script>
 
 <g>
@@ -21,6 +23,10 @@
 	{#each blocks as b, i (b.name)}
 		{@const x = 43 + width(blocks.slice(0, i).reduce((sum, item) => sum + item.size, 0))}
 		{@const y = 237 + 81 * i}
+		{#if b === current}
+			<rect x="41" y={y - 32} width="879" height="64" rx="14" fill={b.c} opacity=".1" />
+			<path d="M{x} 177h{width(b.size)}" stroke={b.c} stroke-width="7" stroke-linecap="round" />
+		{/if}
 		{#if b.size}
 			<rect {x} y="95" width={width(b.size)} height="70" fill={b.c} rx="5" />
 			<Label

@@ -1,13 +1,14 @@
 <script lang="ts">
 	import type { StageProps } from '#lib/explainer/index.ts';
-	import { Label } from '#lib/draw/index.ts';
+	import { Label, cycle } from '#lib/draw/index.ts';
 	import { blue, green, orange, violet, line, ink } from '#lib/local-model/colors.ts';
 	import Ledger from '#lib/local-model/Ledger.svelte';
 	import { packed, group } from '../model.ts';
-	let { params }: StageProps = $props();
+	let { params, t, reduced }: StageProps = $props();
 	const cells = Array.from({ length: 64 }, (_, i) => packed(i + 1));
 	const index = $derived(Number(params.position) - 1);
 	const item = $derived(cells[index]);
+	const operation = $derived(reduced ? -1 : Math.floor(cycle(t, 6) * 3));
 </script>
 
 <g>
@@ -38,6 +39,19 @@
 	{/each}
 	{#each [{ name: 'Code', value: String(item.code), c: orange }, { name: 'Multiply by scale', value: group.scale.toFixed(7), c: blue }, { name: 'Add offset', value: group.bias.toFixed(7), c: violet }] as part, i (part.name)}
 		{@const y = 74 + i * 142}
+		{#if operation === i}
+			<rect
+				x="502"
+				y={y - 36}
+				width="380"
+				height="112"
+				rx="16"
+				stroke={part.c}
+				stroke-width="3"
+				fill={part.c}
+				fill-opacity=".09"
+			/>
+		{/if}
 		<Label x={692} {y} text={part.name} size={29} weight={600} />
 		<Label x={692} y={y + 55} text={part.value} color={part.c} size={42} weight={690} tabular />
 		{#if i < 2}<path d="M518 {y + 91}H866" stroke={line} stroke-width="2" />{/if}

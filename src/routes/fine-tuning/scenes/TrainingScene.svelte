@@ -3,9 +3,9 @@
 	import { Label } from '#lib/draw/index.ts';
 	import { blue, green, violet, line, red } from '#lib/local-model/colors.ts';
 	import Ledger from '#lib/local-model/Ledger.svelte';
-	import Paper from '#lib/local-assistant/Paper.svelte';
+	import ReplyPaper from '#lib/local-assistant/ReplyPaper.svelte';
 	import { snapshot, curve } from '../model.ts';
-	import { items, choice, stopReason } from '#lib/local-assistant/routing.ts';
+	import { items, choice } from '#lib/local-assistant/routing.ts';
 	import { cycle } from '#lib/draw/index.ts';
 	let { params, t, reduced }: StageProps = $props();
 	const row = $derived(snapshot(Number(params.epoch)));
@@ -44,14 +44,15 @@
 		/>
 	{/each}
 	<Label x={480} y={192} text="Demo · out of memory after a download" size={32} weight={610} />
-	<Paper
+	<ReplyPaper
+		{t}
+		{reduced}
 		y={221}
 		height={223}
 		title={row.epoch
 			? 'After ' + row.epoch + (row.epoch === 1 ? ' pass' : ' passes')
 			: 'Before training'}
-		note={stopReason(row.demo)}
-		text={row.demo.text}
+		reply={row.demo}
 		color={violet}
 	/>
 	<Ledger

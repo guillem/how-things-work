@@ -4,6 +4,7 @@
 	import { blue, green, red, violet, orange } from '#lib/local-model/colors.ts';
 	import Ledger from '#lib/local-model/Ledger.svelte';
 	import Paper from '#lib/local-assistant/Paper.svelte';
+	import ReplyPaper from '#lib/local-assistant/ReplyPaper.svelte';
 	import { cycle } from '#lib/draw/index.ts';
 	import {
 		items,
@@ -38,12 +39,14 @@
 		text={item.question}
 		color={blue}
 	/>
-	<Paper
+	<ReplyPaper
 		y={187}
 		height={211}
 		title="Recorded reply"
-		note={stopReason(reply)}
-		text={reply.text}
+		{t}
+		{reduced}
+		verdict={reply.ended ? stopReason(reply) : ''}
+		{reply}
 		compact={reply.text.length > 71 ? reply.text.slice(0, 55) + '…' : ''}
 		color={violet}
 	/>

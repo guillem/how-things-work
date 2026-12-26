@@ -1,13 +1,16 @@
 <script lang="ts">
 	import type { StageProps } from '#lib/explainer/index.ts';
-	import { Label } from '#lib/draw/index.ts';
+	import { Label, cycle } from '#lib/draw/index.ts';
 	import { blue, green, violet, line, orange } from '#lib/local-model/colors.ts';
 	import Ledger from '#lib/local-model/Ledger.svelte';
 
 	import { target, chance } from '../model.ts';
-	let { params }: StageProps = $props();
+	let { params, t, reduced }: StageProps = $props();
 	const pick = $derived(target(params));
 	const unit = $derived(876 / (pick.row.prompt + pick.visible.length));
+	// Only the prefix is visible to the prediction at the orange position.
+	const prefix = $derived((pick.row.prompt + pick.at) * unit);
+	const read = $derived(reduced ? 1 : Math.min(1, cycle(t, 5) * 1.5));
 </script>
 
 <g>
@@ -50,6 +53,8 @@
 			rx="2"
 		/>
 	{/each}
+	<path d="M42 59h{prefix * read}" stroke={blue} stroke-width="5" stroke-linecap="round" />
+	<circle cx={42 + prefix * read} cy="59" r="6" fill={read < 1 ? blue : orange} />
 	<path
 		d="M{42 + pick.row.prompt * unit} 108L42 146H918V108"
 		stroke={green}

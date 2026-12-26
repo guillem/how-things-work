@@ -1,13 +1,14 @@
 <script lang="ts">
 	import type { StageProps } from '#lib/explainer/index.ts';
-	import { Label } from '#lib/draw/index.ts';
+	import { Label, cycle } from '#lib/draw/index.ts';
 	import { blue, green, orange, line } from '#lib/local-model/colors.ts';
 	import Ledger from '#lib/local-model/Ledger.svelte';
 	import Paper from '#lib/local-assistant/Paper.svelte';
 	import { retrieval } from '../model.ts';
-	let { params }: StageProps = $props();
+	let { params, t, reduced }: StageProps = $props();
 	const count = $derived(Number(params.count));
 	const result = $derived(retrieval(Number(params.query), count, false));
+	const scanning = $derived(reduced ? -1 : Math.floor(cycle(t, 6.4) * result.all.length));
 </script>
 
 <g>
@@ -23,6 +24,17 @@
 		{@const y = 178 + i * 37}
 		{@const on = i < count}
 		{@const color = on ? green : blue}
+		{#if scanning === i}
+			<rect x="25" y={y - 25} width="910" height="32" fill={color} fill-opacity=".09" rx="6" />
+			<circle
+				cx={400 + row.similarity * 553}
+				cy={y - 9}
+				r="8"
+				fill={color}
+				stroke="var(--surface)"
+				stroke-width="2"
+			/>
+		{/if}
 		<Label
 			x={34}
 			{y}

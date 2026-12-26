@@ -19,7 +19,7 @@ export const spec: ExplainerSpec = {
 			title: 'What can the app read?',
 			body: `<p>You want a button that opens the right lesson and shows a quotation. A person might understand “Files” followed by a sentence. An app needs to know where each field begins and ends. Ask for <strong>JSON</strong>, a text format for labelled values.</p>
 <p>Inspect the actual reply to question 5. Turn on the constraint. Can the app now read it? Check whether it would open the right page.</p>`,
-			notes: `<p>We sent Qwen2.5-0.5B-Instruct five real sentences labelled by lesson, then one question. Our instruction was “${system}” We chose the most likely token each time, with a limit of 96. These are curated examples of behaviour, separate from the routing test.</p>`,
+			notes: `<p>We sent Qwen2.5-0.5B-Instruct five real sentences labelled by lesson, then one question. Our instruction was “${system}” We chose the most likely token each time, with a limit of 96. Each coloured dash counts one generated token, including the end marker. These are curated examples of behaviour, separate from the routing test.</p>`,
 			controls: [
 				{
 					type: 'range',

@@ -20,6 +20,7 @@
 			stroke={f.color}
 			stroke-width="3"
 			stroke-dasharray={i === 0 && !files.present ? '12 8' : undefined}
+			stroke-dashoffset={i === 0 && !files.present && !reduced ? -cycle(t, 3) * 80 : 0}
 			fill={f.color}
 			fill-opacity=".08"
 		/>
@@ -27,6 +28,15 @@
 		<Label x={x + 192} y={163} text={f.title} size={34} weight={670} color={f.color} />
 		<Label x={x + 192} y={217} text={f.desc} size={29} tabular />
 		<Label x={x + 192} y={267} text={f.note} size={27} mono color={f.color} />
+		{#if !i && files.present && !files.matched}
+			<path
+				d="M{x + 104} 278h176"
+				stroke={orange}
+				stroke-width="4"
+				stroke-dasharray="10 6"
+				stroke-dashoffset={reduced ? 0 : -cycle(t, 3) * 64}
+			/>
+		{/if}
 		<path
 			d="M{x + 192} 302V354H480V383"
 			stroke-width="4"

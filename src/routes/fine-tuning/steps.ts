@@ -19,7 +19,7 @@ export const spec: ExplainerSpec = {
 			title: 'Same question, different reply',
 			body: `<p>You have the model file, yet it runs out of memory. Which lesson should you read? The first reply goes in circles. Hide the tuned answer, make a prediction, then reveal it.</p>
 <p>We gave SmolLM2 the same instruction and question twice. Between runs we practised 80 examples with it. Starting from a trained model and adjusting it using answers we supply is called <strong>supervised fine-tuning</strong>, or SFT.</p>`,
-			notes: `<p>These are real recordings of SmolLM2-135M-Instruct, using its original chat template. We kept the most likely token each time, stopping at an end marker or 32 new tokens. We added small trainable weights called an adapter. The browser replays the results.</p>
+			notes: `<p>These are real recordings of SmolLM2-135M-Instruct, using its original chat template. We kept the most likely token each time, stopping at an end marker or 32 new tokens. We added small trainable weights called an adapter. The browser replays the results. Each coloured dash stands for one token the model chose, including the end marker if it chose one. Both rows play at the same pace so you can compare lengths. They don’t measure speed.</p>
 <p>The exact instruction for both runs was “${system}” There were no worked examples in either prompt. This demo was never counted as a test.</p>`,
 			controls: [{ type: 'toggle', id: 'reveal', label: 'Show the tuned answer', default: true }]
 		},
@@ -84,8 +84,21 @@ export const spec: ExplainerSpec = {
 			scene: 'compare',
 			title: 'Where did it still go wrong?',
 			body: `<p>Compare the original and the chosen model on every reserved question. Number 8 asks for a train to the coast. “Other” is the right call. Now try 15. What did a request to use a cached file on a flight have to do with the memory budget?</p>
-<p>Both models got just the instruction and the question. The coloured verdict checks the first word against the lesson we picked in advance. Read the rest too. A stock tip can leave the question unanswered.</p>`,
-			controls: [testControl(8)]
+<p>Start with the same short prompt for both models. Then give the original model <strong>five examples</strong>. It has 157 more tokens to read. On question 8, did it learn when to say Other, or just how to format a reply?</p>`,
+			notes: `<p>We check the first word against the lesson we picked in advance. Read the rest too. A stock tip can leave the question unanswered.</p><p>The first input count belongs to the original model. The tuned model always gets the short prompt. Each coloured dash is a generated token, including the end marker when present. Both runs had a 32-token cap.</p>`,
+			controls: [
+				testControl(8),
+				{
+					type: 'select',
+					id: 'baseline',
+					label: 'Prompt before training',
+					default: 'short',
+					options: [
+						{ label: 'Short prompt', value: 'short' },
+						{ label: 'Five examples', value: 'examples' }
+					]
+				}
+			]
 		},
 		{
 			id: 'results',
@@ -94,7 +107,9 @@ export const spec: ExplainerSpec = {
 			title: 'What did training buy us?',
 			body: `<p>With the short instruction alone, correct choices rose from <strong>0 to 9 out of 15</strong>. Adding five examples to the original prompt got three. All 15 tuned replies followed the format, including the six wrong choices.</p>
 <p>Try grading the exact wording. Our tuned model learned a small menu of replies. That can help a support team route questions. It tells us little about its ability to explain a new problem.</p>`,
-			notes: `<p>One small model, one training run and 15 questions make a demonstration. For a real service, measure more questions drawn from actual use and include difficult cases where a wrong suggestion costs time. Once you change the recipe using these results, use fresh questions to test it again.</p>`,
+			notes: `<p>After scoring, we asked a new question. “The model fits until I ask for a longer conversation. What should I check?” The tuned model picked Chat and suggested inspecting message roles. I’d investigate the <a href="../local-model-memory/#context">space for the KV cache</a> first. A longer conversation can need more space even with the same model file.</p>
+<p>We kept that example out of the score. For a real service, test on more questions from readers. Once you use results to change the recipe, use fresh questions to test it again.</p>
+<p>Want to try your own wording? The project’s source includes an optional local training guide and <code>try_question.py</code> in <code>scripts/data/local-assistant</code>. It uses MLX on Apple silicon. The site itself replays the saved answers.</p>`,
 			controls: [measureControl]
 		}
 	]

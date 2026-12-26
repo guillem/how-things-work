@@ -70,7 +70,8 @@ export const spec: ExplainerSpec = {
 			scene: 'peak',
 			title: 'Would one reply and one update both fit?',
 			body: `<p>Give the model a 650 MB allowance. With four chats, switch between the two bases. Both could answer the demo question within that allowance. Only the four-bit run stayed under it during training.</p>
-<p>Change the batch and the allowance. The dots are five separate measurements per task. The middle reading is the <strong>median</strong>. With one chat the ranges can overlap. A weights file alone can’t predict either peak.</p>`,
+<p>Change the batch and the allowance. The five dots are separate measurements. Each bar ends at the middle reading, the <strong>median</strong>. The dashed line compares the highlighted reading to your allowance. With reduced motion it compares the median.</p>
+<p>With one chat the ranges can overlap. A weights file alone can’t predict either peak.</p>`,
 			notes: `<p>We measured peak active MLX memory after loading and warming up on one Apple M6. A reply used 93 input tokens and generated 13 including the end marker. Training measured the second update with 102 positions per chat. Each dot used a fresh process. Ranges exclude cached buffers, loading and the rest of the system. Leave spare room on a real machine.</p>`,
 			controls: [
 				formatControl,
@@ -94,7 +95,7 @@ export const spec: ExplainerSpec = {
 			title: 'Can the smaller model learn the job?',
 			body: `<p>We trained a fresh rank-eight adapter on top of the four-bit base, using the same 80 chats. This time the validation questions favoured four passes. Compare the four-bit model before and after that training.</p>
 <p>Try question 7 about sending plain text. The new answer correctly suggests checking the chat format. Now try question 15. What did this model miss about running a cached file offline?</p>`,
-			notes: `<p>The two runs used the same set of questions, prompt, optimizer settings and checkpoint selection rule. This version never trained the packed codes. During backpropagation, signals pass through the operations that use those codes to reach the trainable parts.</p>`,
+			notes: `<p>Each coloured dash counts one generated token, including the end marker if chosen. Both rows play at the same pace to compare lengths.</p><p>The two runs used the same set of questions, prompt, optimizer settings and checkpoint selection rule. This version never trained the packed codes. During backpropagation, signals pass through the operations that use those codes to reach the trainable parts.</p>`,
 			controls: [testControl(7)]
 		},
 		{

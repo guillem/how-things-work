@@ -1,10 +1,10 @@
 <script lang="ts">
 	import type { StageProps } from '#lib/explainer/index.ts';
-	import { Label } from '#lib/draw/index.ts';
+	import { Label, cycle } from '#lib/draw/index.ts';
 	import { blue, green, orange, line } from '#lib/local-model/colors.ts';
 	import Ledger from '#lib/local-model/Ledger.svelte';
 	import { curve, snapshot, epoch } from '../model.ts';
-	let { params }: StageProps = $props();
+	let { params, t, reduced }: StageProps = $props();
 	const zoom = $derived(Boolean(params.zoom));
 	const points = $derived(curve.filter((p) => !zoom || p.epoch > 0));
 	const row = $derived(snapshot(Math.max(zoom ? 1 : 0, Number(params.look))));
@@ -42,6 +42,18 @@
 	{/each}
 	{#each ['train', 'dev'] as key, i (key)}
 		{@const color = i ? green : blue}
+		{@const level = y(i ? row.dev : row.train)}
+		{@const distance = x(row.epoch) - 119}
+		<path
+			d="M{x(row.epoch)} {level}H119"
+			stroke={color}
+			opacity=".6"
+			stroke-width="2.5"
+			stroke-dasharray="4 6"
+		/>
+		{#if !reduced && distance > 30}
+			<circle cx={x(row.epoch) - cycle(t, 2.8) * distance} cy={level} r="5" fill={color} />
+		{/if}
 		<polyline
 			points={points.map((p) => x(p.epoch) + ',' + y(i ? p.dev : p.train)).join(' ')}
 			stroke-width="5"

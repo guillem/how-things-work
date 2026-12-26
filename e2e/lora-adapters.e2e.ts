@@ -1,4 +1,17 @@
 import { expect, test } from '@playwright/test';
+import { installPausedClock, playUntil } from './play';
+
+test('the last product changes the sign of a real correction', async ({ page }) => {
+	await installPausedClock(page);
+	await page.goto('./lora-adapters/#sum');
+	const position = page.getByRole('slider', { name: 'Position in the sample' });
+	await position.fill('17');
+	const stage = page.locator('.stage');
+	await expect(stage).toContainText('Row 3 × column 5');
+	await playUntil(page, stage, 'Sum after 7 of 8 · +0.000041', 9500, 400);
+	await playUntil(page, stage, 'Sum after 8 of 8 · -0.000035', 1800, 300);
+	await expect(stage).toContainText('-0.000069');
+});
 
 test('the original entry stays fixed when the rank-eight correction is added', async ({ page }) => {
 	await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -21,6 +34,11 @@ test('the original entry stays fixed when the rank-eight correction is added', a
 	await expect(stage).toContainText('+0.004944');
 	await next.click();
 	await expect(stage).toContainText('+0.004944');
+	const through = page.getByRole('slider', { name: 'Sum through pair' });
+	await through.press('ArrowLeft');
+	await expect(stage).toContainText('Sum after 7 of 8');
+	await through.press('End');
+	await expect(stage).toContainText('Sum after 8 of 8 · +0.002472');
 });
 test('pair the adapter with the original file and try one wrong recommendation on a phone', async ({
 	page

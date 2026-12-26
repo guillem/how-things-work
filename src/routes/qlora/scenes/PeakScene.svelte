@@ -1,10 +1,10 @@
 <script lang="ts">
 	import type { StageProps } from '#lib/explainer/index.ts';
-	import { Label } from '#lib/draw/index.ts';
+	import { Label, cycle } from '#lib/draw/index.ts';
 	import { blue, orange, green, red, line } from '#lib/local-model/colors.ts';
 	import Ledger from '#lib/local-model/Ledger.svelte';
 	import { MB, peaks } from '../model.ts';
-	let { params }: StageProps = $props();
+	let { params, t, reduced }: StageProps = $props();
 	const m = $derived(peaks(params.format, params.batch, Number(params.budget)));
 	const x = (n: number) => 50 + (860 * n) / 900e6;
 	const color = $derived(m.exceeded ? red : green);
@@ -31,6 +31,10 @@
 	/>
 	{#each [{ label: 'One reply', r: m.reply, c: blue }, { label: 'One training update', r: m.update, c: color }] as item, i (item.label)}
 		{@const y = 148 + i * 176}
+		{@const trial = reduced ? -1 : Math.floor(cycle(t, 8) * item.r.dots.length)}
+		{@const reading = item.r.dots[trial] ?? item.r.median}
+		{@const margin = m.budget - reading}
+		{@const tint = margin >= 0 ? green : red}
 		<Label
 			x={46}
 			y={y - 37}
@@ -69,11 +73,27 @@
 			fill-opacity=".48"
 		/>
 		<path d="M{x(m.budget)} {y - 20}v88" stroke={orange} stroke-width="5" />
+		<path
+			d="M{x(reading)} {y + 54}H{x(m.budget)}"
+			stroke={tint}
+			stroke-width="4"
+			stroke-dasharray="6 4"
+		/>
+		<Label
+			x={50}
+			y={y + 61}
+			text={MB(Math.abs(margin), 1) + (margin >= 0 ? ' spare' : ' over')}
+			size={22}
+			tabular
+			weight={650}
+			anchor="start"
+			color={tint}
+		/>
 		{#each item.r.dots as n, j (j)}
 			<circle
 				cx={x(n)}
 				cy={y - 8 + j * 11}
-				r="5.1"
+				r={trial === j ? 8 : 5.1}
 				fill={item.c}
 				stroke="var(--surface)"
 				stroke-width="1.1"

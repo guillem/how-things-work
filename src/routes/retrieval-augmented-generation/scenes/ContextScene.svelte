@@ -1,12 +1,13 @@
 <script lang="ts">
 	import type { StageProps } from '#lib/explainer/index.ts';
-	import { Label } from '#lib/draw/index.ts';
+	import { Label, cycle } from '#lib/draw/index.ts';
 	import { blue, green, violet, line } from '#lib/local-model/colors.ts';
 	import Ledger from '#lib/local-model/Ledger.svelte';
 	import Paper from '#lib/local-assistant/Paper.svelte';
 	import { passage } from '#lib/local-assistant/library.ts';
 	import { value } from '../model.ts';
-	let { params }: StageProps = $props();
+	let { params, t, reduced }: StageProps = $props();
+	const units = $derived(reduced || cycle(t, 5) >= 0.46);
 	const extra = $derived(Boolean(params.extra));
 	const record = $derived(extra ? value.replies.normal : value.replies.only);
 	const second = passage('M2');
@@ -17,6 +18,7 @@
 		y={13}
 		height={214}
 		title="M1 · Window size"
+		mark={units ? 'MiB' : '22.5'}
 		text={passage('M1').text}
 		color={blue}
 		compact="1,024 slots cost 22.5 MiB."
@@ -26,6 +28,7 @@
 			y={244}
 			height={214}
 			title="M2 · Per token"
+			mark={units ? 'KiB' : '22.5'}
 			text={second.text}
 			color={violet}
 			compact="22.5 KiB per token."

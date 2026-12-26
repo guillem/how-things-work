@@ -1,11 +1,11 @@
 <script lang="ts">
 	import type { StageProps } from '#lib/explainer/index.ts';
-	import { Label } from '#lib/draw/index.ts';
+	import { Label, cycle } from '#lib/draw/index.ts';
 	import { blue, violet, green, line } from '#lib/local-model/colors.ts';
 	import Ledger from '#lib/local-model/Ledger.svelte';
 	import Paper from '#lib/local-assistant/Paper.svelte';
 	import { rows } from '../model.ts';
-	let { params }: StageProps = $props();
+	let { params, t, reduced }: StageProps = $props();
 	const row = $derived(rows[Number(params.example) - 1]);
 	const call = $derived(
 		JSON.parse(row.call.text.split('\n')[1]) as { name: string; arguments: { slots: number } }
@@ -19,6 +19,7 @@
 		y={16}
 		height={209}
 		text={row.call.text}
+		mark={onArgs ? String(call.arguments.slots) : call.name}
 		color={violet}
 		note="↵ line break"
 		size={32}
@@ -33,6 +34,9 @@
 			stroke={on ? color : line}
 			stroke-width="3"
 		/>
+		{#if on && !reduced}
+			<circle cx={x + 220} cy={230 + 39 * cycle(t, 1.8)} r="7" fill={color} />
+		{/if}
 		<rect
 			{x}
 			y="281"

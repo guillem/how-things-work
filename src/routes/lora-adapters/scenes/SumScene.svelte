@@ -1,14 +1,20 @@
 <script lang="ts">
 	import type { StageProps } from '#lib/explainer/index.ts';
-	import { Label } from '#lib/draw/index.ts';
+	import { Label, cycle } from '#lib/draw/index.ts';
 	import { blue, green, orange, violet, line } from '#lib/local-model/colors.ts';
 	import Ledger from '#lib/local-model/Ledger.svelte';
 	import { entry, signed } from '../model.ts';
-	let { params }: StageProps = $props();
+	let { params, t, reduced }: StageProps = $props();
 	const e = $derived(entry(params.projection, Number(params.cell)));
 	const selected = $derived(Number(params.term) - 1);
 	const part = $derived(e.parts[selected]);
 	const max = $derived(Math.max(...e.parts.map((p) => Math.abs(p.product))));
+	const through = $derived(
+		reduced
+			? selected + 1
+			: Math.min(selected + 1, 1 + Math.floor(cycle(t, 0.9 * (selected + 3)) * (selected + 3)))
+	);
+	const sum = $derived(e.parts.slice(0, through).reduce((s, p) => s + p.product, 0));
 </script>
 
 <g>
@@ -54,6 +60,12 @@
 			color={selected === i ? violet : color}
 		/>
 	{/each}
+	<path
+		d="M86 366H{172 + 100 * (through - 1)}"
+		stroke={green}
+		stroke-width="5"
+		stroke-linecap="round"
+	/>
 	<Label
 		x={480}
 		y={407}
@@ -63,10 +75,17 @@
 		weight={630}
 		color={violet}
 	/>
-	<Label x={480} y={450} text="The same eight pairs contribute at scale 2" size={26} />
+	<Label
+		x={480}
+		y={450}
+		text={'Sum after ' + through + ' of ' + e.parts.length + ' · ' + signed(sum, 6)}
+		size={27}
+		color={green}
+		tabular
+	/>
 	<Ledger
 		items={[
-			{ label: 'Sum', value: signed(e.delta / 2, 6), color: blue },
+			{ label: 'Full sum', value: signed(e.delta / 2, 6), color: blue },
 			{ label: 'Scaled correction', value: signed(e.delta, 6), color: green },
 			{ label: 'Device product × 2', value: signed(e.mlx, 6), color: violet }
 		]}

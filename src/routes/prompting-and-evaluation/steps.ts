@@ -21,7 +21,7 @@ export const spec: ExplainerSpec = {
 			body: `<p>You run a help desk for people trying a model on a laptop. A reader has the file but keeps running out of memory. Which lesson would help? We want <strong>Memory</strong>, a vertical bar and a useful tip.</p>
 <p>Try the question alone. The model guesses an explanation. Add our instruction, then five examples of the job. The <dfn data-def="All the messages the model gets before it starts a reply.">prompt</dfn> grows. Did the tip get any more useful?</p>`,
 			notes: `<p>Our exact system instruction was “${system}”</p>
-<p>These are real recordings of SmolLM2-135M-Instruct. For the bare question we let its chat template supply the default system message. Each time, we picked the most likely token until the end marker or a limit of 32 new tokens. Input counts include role markers. The website replays text without downloading a model.</p>`,
+<p>These are real recordings of SmolLM2-135M-Instruct. For the bare question we let its chat template supply the default system message. Each time, we picked the most likely token until the end marker or a limit of 32 new tokens. Each coloured dash counts one generated token, including the end marker if chosen. Input counts include role markers. The website replays text without downloading a model.</p>`,
 			controls: [styleControl(true)]
 		},
 		{

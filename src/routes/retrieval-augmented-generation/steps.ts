@@ -69,7 +69,7 @@ export const spec: ExplainerSpec = {
 			scene: 'context',
 			title: 'What actually reaches the model?',
 			body: `<p>Now ask a specific question. “${value.question}” With three candidates the first two after reranking are M1 and M2. Try sending only M1, then both. Watch the size of the input.</p>
-<p>The program puts the passage IDs and text before the question. M2 mentions the same digits as M1. Check the units. <strong>KiB per token</strong> and <strong>MiB for the window</strong> answer different questions.</p>`,
+<p>The program puts the passage IDs and text before the question. M2 mentions the same digits as M1. Compare the underlined units. <strong>KiB per token</strong> and <strong>MiB for the window</strong> answer different questions.</p>`,
 			notes: `<p>Qwen’s system message was “${value.system}” The user message contains each selected passage on its own line, then a blank line and the question. The input count includes the model’s own role markers.</p>`,
 			controls: [contextControl]
 		},
@@ -80,7 +80,7 @@ export const spec: ExplainerSpec = {
 			title: 'Does the evidence guarantee an answer?',
 			body: `<p>We sent the cache question and the selected passages to two local models. Look at their actual replies. Our small SmolLM2 ran out of tokens. Qwen gave the right amount but omitted the requested passage ID.</p>
 <p>Switch M2 on and off. The evidence changes what a model can read. The model still writes one token at a time and may ignore part of an instruction.</p>`,
-			notes: `<p>We used the original SmolLM2-135M-Instruct and Qwen2.5-0.5B-Instruct, with no adapters. We chose the most likely token each time, stopping at the end marker or 32 new tokens. ↵ marks a line break. This one question cannot rank the models.</p>`,
+			notes: `<p>We used the original SmolLM2-135M-Instruct and Qwen2.5-0.5B-Instruct, with no adapters. We chose the most likely token each time, stopping at the end marker or 32 new tokens. Each coloured dash counts one token, including the end marker if chosen. Both rows play at a common pace. ↵ marks a line break. This one question cannot rank the models.</p>`,
 			controls: [contextControl]
 		},
 		{

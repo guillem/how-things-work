@@ -1,13 +1,14 @@
 <script lang="ts">
 	import type { StageProps } from '#lib/explainer/index.ts';
-	import { Label } from '#lib/draw/index.ts';
+	import { Label, cycle, smoothstep } from '#lib/draw/index.ts';
 	import { blue, orange, violet, line, ink } from '#lib/local-model/colors.ts';
 	import Ledger from '#lib/local-model/Ledger.svelte';
 	import { entry, signed, tile } from '../model.ts';
-	let { params }: StageProps = $props();
+	let { params, t, reduced }: StageProps = $props();
 	const cells = $derived(tile(params.projection));
 	const pos = $derived(Number(params.cell));
 	const e = $derived(entry(params.projection, pos));
+	const reach = $derived(reduced ? 1 : smoothstep(0, 0.66, cycle(t, 4.5)));
 </script>
 
 <g>
@@ -43,6 +44,11 @@
 			weight={on ? 690 : 530}
 		/>
 	{/each}
+	<!-- The guides meet at the chosen weight. Keep the signs unobstructed. -->
+	<g stroke={violet} stroke-width="3" fill="none" stroke-linecap="round">
+		<path d="M66 {89 + e.input * 62}h{(60 + e.output * 62) * reach}" />
+		<path d="M{66 + e.output * 62} 89v{(60 + e.input * 62) * reach}" />
+	</g>
 	{#each [1, 2, 3, 4, 5, 6] as n, i (n)}
 		<Label
 			x={96 + 62 * i}
