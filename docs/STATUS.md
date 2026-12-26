@@ -6,6 +6,14 @@ is live.** The next suggested work is in the
 
 ## Current development
 
+**On main, awaiting release.** Searching for “K-V caches” now finds the
+language-model lesson. “Looping” leads to a GPT-2 run that repeats a phrase.
+Follow the links from four-bit weights to cache memory and from the normal
+decode loop to the repeated words. The diagram shows which tokens already have
+keys and values in the cache. The newest prediction joins on the next pass.
+All 4,074 local production browser tests passed. After the final label edits,
+the four affected model tests and 21 browser tests passed again.
+
 **Published on GitHub Pages.** The catalogue has 206 explainers, 1,986 steps and
 29 AI topics. The [language-model path](https://guillem.github.io/how-things-work/?path=language-models)
 keeps the first 16 stops in order and adds six. Its 186 steps take an estimated

@@ -25,7 +25,7 @@
 	<Label
 		x={480}
 		y={54}
-		text={stop ? question : 'In the KV cache before this choice'}
+		text={stop ? question : 'Positions with cached keys and values'}
 		size={34}
 		weight={660}
 	/>
@@ -44,7 +44,7 @@
 		<Label
 			x={54}
 			y={119}
-			text={result.input + ' prompt IDs'}
+			text={result.input + ' prompt tokens'}
 			size={27}
 			anchor="start"
 			color={blue}
@@ -53,7 +53,8 @@
 		<Label
 			x={906}
 			y={119}
-			text={result.passes + ' reply IDs fed back'}
+			text={result.passes +
+				(result.passes === 1 ? ' reply token fed back' : ' reply tokens fed back')}
 			size={27}
 			anchor="end"
 			color={violet}
@@ -178,7 +179,7 @@
 				{
 					label: 'Decode passes',
 					value: String(result.passes),
-					short: result.passes + ' passes',
+					short: result.passes + (result.passes === 1 ? ' pass' : ' passes'),
 					color: violet
 				},
 				{ label: 'Latest prediction', value: showPiece(result.last), color: green }
