@@ -1869,6 +1869,15 @@ const explainers: Explainer[] = [
 		accent: '#107c68',
 		steps: 6,
 		minutes: 12
+	},
+	{
+		slug: 'chat-templates',
+		title: 'From chat messages to tokens',
+		summary:
+			'Wrap a question in the model’s own chat template, inspect the token IDs and see what changes when the assistant cue is missing.',
+		accent: '#b6532b',
+		steps: 6,
+		minutes: 10
 	}
 ];
 

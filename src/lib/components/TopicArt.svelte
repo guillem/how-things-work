@@ -6446,6 +6446,15 @@
 				<path d="M140 {y - 6}v39" stroke-width="3" />
 			{/each}
 		</g>
+	{:else if slug === 'chat-templates'}
+		<g stroke={accent} stroke-width="2.5" stroke-linejoin="round">
+			<path d="M22 18H123V49H53L38 60V49H22Z" fill={accent} fill-opacity=".08" />
+			<path d="M79 70H178V100H168V110L151 100H79Z" fill={accent} fill-opacity=".12" />
+			{#each [39, 63, 87] as x (x)}
+				<rect {x} y="28" width="17" height="11" rx="3" fill={accent} fill-opacity=".53" />
+				<rect x={x + 57} y="80" width="17" height="11" rx="3" fill={accent} fill-opacity=".85" />
+			{/each}
+		</g>
 	{:else}
 		<circle cx="100" cy="60" r="30" fill="none" stroke={accent} stroke-width="2" />
 		<circle cx="100" cy="60" r="5" fill={accent} />

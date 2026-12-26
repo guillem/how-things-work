@@ -974,3 +974,43 @@ and 84.22 MiB in CPU_REPACK in addition to mapped data. These are allocation
 reports. They don’t measure the process’s resident size.
 The GPU placement, extra space, free memory and unified-memory scenarios
 are assumptions for exploring tradeoffs. They aren’t measurements on a particular GPU.
+
+### Chat formatting and local inference
+
+The [SmolLM2 template](https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/blob/12fd25f77366fa6b3b4b768ec3050bf629380bac/tokenizer_config.json)
+formats the example messages. See [chat templates](https://huggingface.co/docs/transformers/chat_templating)
+and the [llama.cpp server API](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md).
+The [recording script](../scripts/data/local-model/traces.py) uses the pinned small GGUF
+locally, with four CPU threads, no GPU layers, one slot, 1,024 context positions,
+temperature zero, seed 42, and up to 16 new IDs. We ran llama.cpp build 13368 on
+Apple silicon. It starts a short-lived authenticated server on the loopback interface.
+The script checks tokenization and text completion against the chat endpoint for the
+formatted requests. It also compares plain text, an omitted cue, marker handling, a
+shorter system instruction and an earlier exchange.
+
+[traces.json](../src/lib/local-model/traces.json) stores only the pieces needed here,
+the prompt and generated IDs, the stop reason and, for the two full chats, the three
+highest reported natural log probabilities per step. Values are rounded to six decimal
+places before conversion to percentages for display. We use scores **before** greedy
+selection. They need not sum to one over just three choices. Both example texts also
+matched the offline `llama-cli` invocations. Other builds, hardware or templates may
+change the result. The application does not send prompts or download models.
+
+Use the same `GGUF` and `WORK` as above with `llama-server` on your path. Keep the
+reference data when exploring another engine. The run deliberately checks the
+recorded conditions. This also verifies output caps 1–16 and the single-slot
+prefix comparison. Extra stored prompts are disabled with `--cache-ram 0` so only
+the most recent slot is available. The runtime reused 29 IDs when switching country
+and 36 when repeating the identical prompt. In that case it evaluated the last ID
+again to get the next prediction.
+
+```sh
+python3 scripts/data/local-model/traces.py "$GGUF" --verify-runs > "$WORK/traces.json"
+python3 -c 'import json, sys
+assert json.load(open(sys.argv[1])) == json.load(open(sys.argv[2]))' \
+    src/lib/local-model/traces.json "$WORK/traces.json"
+```
+
+The small context limits and timing sliders are teaching scenarios. Derive time to
+first token from the startup allowance and the prompt work. Each further sampled
+ID costs one more decode iteration in this simple, single-sequence replay.
