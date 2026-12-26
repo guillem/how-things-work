@@ -1941,6 +1941,15 @@ const explainers: Explainer[] = [
 		accent: '#0e878f',
 		steps: 7,
 		minutes: 15
+	},
+	{
+		slug: 'structured-output',
+		title: 'Structured output and JSON',
+		summary:
+			'Ask a model for a lesson ID and a quote. Watch a real token constraint at work and catch a reply that passes the format check but cites the wrong lesson.',
+		accent: '#397dbe',
+		steps: 6,
+		minutes: 12
 	}
 ];
 

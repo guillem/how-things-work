@@ -23,8 +23,10 @@ The [fixed experiment](../scripts/data/local-assistant/README.md) reserved 15
 questions before training. The instruction alone routed none correctly. Adding
 five examples routed three. The selected adapter routed nine with the original
 short instruction. All 15 tuned answers followed the format. Two offline runs
-reproduced the same records. The remaining lessons and path navigation are in
-progress on `main`. The live version above is unchanged.
+reproduced the same records. Readers can also switch the adapter off, measure
+the cost of a four-bit run, check a retrieved passage and repair a JSON
+citation. The last lesson and navigation are in progress on `main`. The live
+version above is unchanged.
 
 ### KV caches, looping and quantization · v1.3.11
 

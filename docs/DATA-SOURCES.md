@@ -1151,3 +1151,18 @@ They do not form a search benchmark.
   M1 inside the prompt. Asking for an ID first produced an ID alone. M2 gives
   a rate in KiB per token and cannot serve as a direct quotation of the total.
   The original memory lesson and all eight excerpts stay intact.
+
+### Structured output and JSON
+
+[Qwen’s 18 completions](../src/lib/local-assistant/structured.json) use the
+same checkpoint as retrieval and five full sentences from the excerpts above.
+The [recording script](../scripts/data/local-assistant/structured.py) runs six
+questions with three decoding policies. The first is unconstrained. The
+second accepts 20 specific token sequences with a fixed JSON layout. The
+third adds a way to decline. We chose the questions and wrote the answer key.
+
+The [constraint](../scripts/data/local-assistant/README.md#constrain-a-reply)
+is intentionally much narrower than a [general JSON grammar](https://github.com/ggml-org/llama.cpp/blob/master/grammars/README.md).
+The first trace includes the end marker. All six constrained replies had
+known lesson IDs, but only two matched both the intended source and answer.
+The interactive edits are separate from the recorded replies.

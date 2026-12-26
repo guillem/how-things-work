@@ -1,0 +1,414 @@
+{
+	"system": "Answer with a single JSON object with exactly two string fields: lesson and quote. Use the lesson ID and copy one exact sentence that answers the question. If none fits, use Other and an empty quote.",
+	"quotes": [
+		{
+			"id": "M1",
+			"lesson": "Memory",
+			"quote": "With SmolLM2 at FP16, 1,024 slots cost 22.5 MiB."
+		},
+		{
+			"id": "M2",
+			"lesson": "Memory",
+			"quote": "At two bytes per number the cache grows by 22.5 KiB per token."
+		},
+		{
+			"id": "B1",
+			"lesson": "Bits",
+			"quote": "A Q4_0 block needs 18 bytes for 32 weights with its scale."
+		},
+		{
+			"id": "C1",
+			"lesson": "Chat",
+			"quote": "With history on, the prompt uses 58 slots."
+		},
+		{
+			"id": "F2",
+			"lesson": "Files",
+			"quote": "The long revision ID pins a particular snapshot, even if the publisher changes the default branch."
+		}
+	],
+	"records": [
+		{
+			"question": "How much memory does SmolLM2 need for a 1,024-slot FP16 cache?",
+			"target": "M1",
+			"free": {
+				"text": "{\"lesson\": \"Memory: With SmolLM2 at FP16, 1,024 slots cost 22.5 MiB.\", \"quote\": \"SmolLM2 at FP16, 1,024 slots cost 22.5 MiB.\"}",
+				"ended": true,
+				"input": 184,
+				"chosen": 63
+			},
+			"strict": {
+				"text": "{\"lesson\":\"Memory\",\"quote\":\"With SmolLM2 at FP16, 1,024 slots cost 22.5 MiB.\"}",
+				"input": 184,
+				"chosen": 35,
+				"ended": true,
+				"trace": [
+					{
+						"free": 4913,
+						"allowed": [4913],
+						"remaining": 20,
+						"token": 4913
+					},
+					{
+						"free": 27495,
+						"allowed": [27495],
+						"remaining": 20,
+						"token": 27495
+					},
+					{
+						"free": 788,
+						"allowed": [3252],
+						"remaining": 20,
+						"token": 3252
+					},
+					{
+						"free": 10642,
+						"allowed": [10642, 10809, 15672, 19920],
+						"remaining": 20,
+						"token": 10642
+					},
+					{
+						"free": 2198,
+						"allowed": [2198],
+						"remaining": 5,
+						"token": 2198
+					},
+					{
+						"free": 2949,
+						"allowed": [2949],
+						"remaining": 5,
+						"token": 2949
+					},
+					{
+						"free": 3252,
+						"allowed": [3252],
+						"remaining": 5,
+						"token": 3252
+					},
+					{
+						"free": 2354,
+						"allowed": [32, 785, 1655, 2354],
+						"remaining": 5,
+						"token": 2354
+					},
+					{
+						"free": 4388,
+						"allowed": [3840, 4388],
+						"remaining": 2,
+						"token": 4388
+					},
+					{
+						"free": 337,
+						"allowed": [337],
+						"remaining": 1,
+						"token": 337
+					},
+					{
+						"free": 10994,
+						"allowed": [10994],
+						"remaining": 1,
+						"token": 10994
+					},
+					{
+						"free": 17,
+						"allowed": [17],
+						"remaining": 1,
+						"token": 17
+					},
+					{
+						"free": 518,
+						"allowed": [518],
+						"remaining": 1,
+						"token": 518
+					},
+					{
+						"free": 33551,
+						"allowed": [33551],
+						"remaining": 1,
+						"token": 33551
+					},
+					{
+						"free": 16,
+						"allowed": [16],
+						"remaining": 1,
+						"token": 16
+					},
+					{
+						"free": 21,
+						"allowed": [21],
+						"remaining": 1,
+						"token": 21
+					},
+					{
+						"free": 11,
+						"allowed": [11],
+						"remaining": 1,
+						"token": 11
+					},
+					{
+						"free": 220,
+						"allowed": [220],
+						"remaining": 1,
+						"token": 220
+					},
+					{
+						"free": 16,
+						"allowed": [16],
+						"remaining": 1,
+						"token": 16
+					},
+					{
+						"free": 11,
+						"allowed": [11],
+						"remaining": 1,
+						"token": 11
+					},
+					{
+						"free": 15,
+						"allowed": [15],
+						"remaining": 1,
+						"token": 15
+					},
+					{
+						"free": 17,
+						"allowed": [17],
+						"remaining": 1,
+						"token": 17
+					},
+					{
+						"free": 19,
+						"allowed": [19],
+						"remaining": 1,
+						"token": 19
+					},
+					{
+						"free": 15711,
+						"allowed": [15711],
+						"remaining": 1,
+						"token": 15711
+					},
+					{
+						"free": 2783,
+						"allowed": [2783],
+						"remaining": 1,
+						"token": 2783
+					},
+					{
+						"free": 220,
+						"allowed": [220],
+						"remaining": 1,
+						"token": 220
+					},
+					{
+						"free": 17,
+						"allowed": [17],
+						"remaining": 1,
+						"token": 17
+					},
+					{
+						"free": 17,
+						"allowed": [17],
+						"remaining": 1,
+						"token": 17
+					},
+					{
+						"free": 13,
+						"allowed": [13],
+						"remaining": 1,
+						"token": 13
+					},
+					{
+						"free": 20,
+						"allowed": [20],
+						"remaining": 1,
+						"token": 20
+					},
+					{
+						"free": 20740,
+						"allowed": [20740],
+						"remaining": 1,
+						"token": 20740
+					},
+					{
+						"free": 33,
+						"allowed": [33],
+						"remaining": 1,
+						"token": 33
+					},
+					{
+						"free": 1189,
+						"allowed": [1189],
+						"remaining": 1,
+						"token": 1189
+					},
+					{
+						"free": 92,
+						"allowed": [92],
+						"remaining": 1,
+						"token": 92
+					},
+					{
+						"free": 151645,
+						"allowed": [151645],
+						"remaining": 1,
+						"token": 151645
+					}
+				],
+				"pieces": {
+					"11": ",",
+					"13": ".",
+					"15": "0",
+					"16": "1",
+					"17": "2",
+					"19": "4",
+					"20": "5",
+					"21": "6",
+					"32": "A",
+					"33": "B",
+					"92": "}",
+					"220": " ",
+					"337": "ol",
+					"518": " at",
+					"785": "The",
+					"788": "\":",
+					"1189": ".\"",
+					"1655": "At",
+					"2198": "\",\"",
+					"2354": "With",
+					"2783": " cost",
+					"2949": "quote",
+					"3252": "\":\"",
+					"3840": " history",
+					"4388": " Sm",
+					"4913": "{\"",
+					"10642": "Memory",
+					"10809": "Files",
+					"10994": "LM",
+					"15672": "Chat",
+					"15711": " slots",
+					"19920": "Bits",
+					"20740": " Mi",
+					"27495": "lesson",
+					"33551": " FP",
+					"151645": "END"
+				}
+			},
+			"decline": {
+				"text": "{\"lesson\":\"Memory\",\"quote\":\"With SmolLM2 at FP16, 1,024 slots cost 22.5 MiB.\"}",
+				"input": 184,
+				"chosen": 35,
+				"ended": true
+			}
+		},
+		{
+			"question": "How much does its cache grow per token at two bytes per number?",
+			"target": "M2",
+			"free": {
+				"text": "{\"lesson\": \"Memory\", \"quote\": \"At two bytes per number the cache grows by 22.5 KiB per token.\"}",
+				"ended": true,
+				"input": 175,
+				"chosen": 31
+			},
+			"strict": {
+				"text": "{\"lesson\":\"Memory\",\"quote\":\"At two bytes per number the cache grows by 22.5 KiB per token.\"}",
+				"input": 175,
+				"chosen": 28,
+				"ended": true
+			},
+			"decline": {
+				"text": "{\"lesson\":\"Memory\",\"quote\":\"At two bytes per number the cache grows by 22.5 KiB per token.\"}",
+				"input": 175,
+				"chosen": 28,
+				"ended": true
+			}
+		},
+		{
+			"question": "How many bytes does a Q4_0 block of 32 weights need with its scale?",
+			"target": "B1",
+			"free": {
+				"text": "{\"lesson\": \"Memory\", \"quote\": \"A Q4_0 block needs 18 bytes for 32 weights with its scale.\"}",
+				"ended": true,
+				"input": 181,
+				"chosen": 32
+			},
+			"strict": {
+				"text": "{\"lesson\":\"Memory\",\"quote\":\"A Q4_0 block needs 18 bytes for 32 weights with its scale.\"}",
+				"input": 181,
+				"chosen": 29,
+				"ended": true
+			},
+			"decline": {
+				"text": "{\"lesson\":\"Memory\",\"quote\":\"A Q4_0 block needs 18 bytes for 32 weights with its scale.\"}",
+				"input": 181,
+				"chosen": 29,
+				"ended": true
+			}
+		},
+		{
+			"question": "How many slots does the prompt use with history on?",
+			"target": "C1",
+			"free": {
+				"text": "{\"lesson\": \"Memory: With SmolLM2 at FP16, 1,024 slots cost 22.5 MiB.\", \"quote\": \"At two bytes per number the cache grows by 22.5 KiB per token.\"}",
+				"ended": true,
+				"input": 172,
+				"chosen": 57
+			},
+			"strict": {
+				"text": "{\"lesson\":\"Memory\",\"quote\":\"With history on, the prompt uses 58 slots.\"}",
+				"input": 172,
+				"chosen": 21,
+				"ended": true
+			},
+			"decline": {
+				"text": "{\"lesson\":\"Memory\",\"quote\":\"With history on, the prompt uses 58 slots.\"}",
+				"input": 172,
+				"chosen": 21,
+				"ended": true
+			}
+		},
+		{
+			"question": "What pins a model snapshot if the publisher changes the default branch?",
+			"target": "F2",
+			"free": {
+				"text": "Files: The long revision ID pins a particular snapshot, even if the publisher changes the default branch.",
+				"ended": true,
+				"input": 174,
+				"chosen": 21
+			},
+			"strict": {
+				"text": "{\"lesson\":\"Memory\",\"quote\":\"With history on, the prompt uses 58 slots.\"}",
+				"input": 174,
+				"chosen": 21,
+				"ended": true
+			},
+			"decline": {
+				"text": "{\"lesson\":\"Memory\",\"quote\":\"With history on, the prompt uses 58 slots.\"}",
+				"input": 174,
+				"chosen": 21,
+				"ended": true
+			}
+		},
+		{
+			"question": "Which train should I take to the coast?",
+			"target": null,
+			"free": {
+				"text": "Other",
+				"ended": true,
+				"input": 170,
+				"chosen": 2
+			},
+			"strict": {
+				"text": "{\"lesson\":\"Memory\",\"quote\":\"With SmolLM2 at FP16, 1,024 slots cost 22.5 MiB.\"}",
+				"input": 170,
+				"chosen": 35,
+				"ended": true
+			},
+			"decline": {
+				"text": "{\"lesson\":\"Memory\",\"quote\":\"With SmolLM2 at FP16, 1,024 slots cost 22.5 MiB.\"}",
+				"input": 170,
+				"chosen": 35,
+				"ended": true
+			}
+		}
+	]
+}

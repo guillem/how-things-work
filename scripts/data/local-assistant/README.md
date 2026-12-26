@@ -149,3 +149,21 @@ The first system instruction requests the amount before the citation. The
 second puts the ID first. The lesson keeps the two responses separate.
 Each generation stops at the end marker or a limit of 32 new tokens.
 The edited context is a deliberate error in the experimental prompt only.
+
+## Constrain a reply
+
+Use the same Qwen snapshot and five sentences from the passages above.
+
+```sh
+python3 "$HERE/structured.py" "$Q" "$PASSAGES" "$WORK/results/structured.json"
+```
+
+The six prompts each run three times. The first run uses greedy decoding.
+For the second, we take the cartesian product of the four IDs and the five
+sentences in compact JSON, tokenize each string and append the end marker.
+After every prefix we allow only the next tokens on matching paths. The
+third run adds a single path for an empty quote and the ID Other. Each run
+has the same limit of 96 tokens. For the first constrained answer, we also
+keep the highest scoring token before masking at every prefix. That prefix
+includes earlier forced choices, so those preferences need not concatenate
+to the unconstrained reply.

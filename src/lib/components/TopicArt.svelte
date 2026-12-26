@@ -6606,6 +6606,18 @@
 				stroke-width="4"
 			/></g
 		>
+	{:else if slug === 'structured-output'}
+		<g stroke={accent} fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"
+			><path
+				d="M56 19H46Q34 19 34 31V48L21 60L34 72V89Q34 101 46 101H56M144 19H154Q166 19 166 31V48L179 60L166 72V89Q166 101 154 101H144"
+			/><path d="M58 39H132M58 58H90M58 77H79" opacity=".6" /><circle
+				cx="125"
+				cy="79"
+				r="26"
+				fill={accent}
+				fill-opacity=".08"
+			/><path d="M111 79l10 10 18-21" stroke-width="5" /></g
+		>
 	{:else}
 		<circle cx="100" cy="60" r="30" fill="none" stroke={accent} stroke-width="2" />
 		<circle cx="100" cy="60" r="5" fill={accent} />

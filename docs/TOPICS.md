@@ -1,6 +1,6 @@
 # Topic catalog
 
-Source of truth for the content of an interactive web learning tool that shows how things work. It defines 212 topics in 11 categories, each built around one interactive graphic. Readers range from curious beginners to university majors.
+Source of truth for the content of an interactive web learning tool that shows how things work. It defines 213 topics in 11 categories, each built around one interactive graphic. Readers range from curious beginners to university majors.
 
 This file covers content only. It does not choose the stack, the visual design or the project layout; take those from the repository's own instructions.
 
@@ -98,7 +98,7 @@ A topic is done when:
 | Space | `space` | 14 |
 | Computing | `computing` | 16 |
 | Information & Networks | `networks` | 17 |
-| Artificial Intelligence | `ai` | 35 |
+| Artificial Intelligence | `ai` | 36 |
 | Energy & Machines | `energy` | 19 |
 
 ## Checklist
@@ -315,6 +315,7 @@ A topic is done when:
 - [x] lora-adapters
 - [x] qlora
 - [x] retrieval-augmented-generation
+- [x] structured-output
 
 **Energy & Machines**
 - [x] heat-engines
@@ -1996,7 +1997,7 @@ A topic is done when:
 - **Interaction:** Type a small corpus and run byte-pair encoding one merge at a time: the most frequent adjacent pair fuses, the vocabulary grows by one and the token count of a sample sentence falls, plotted as a curve. Then type any text and watch GPT-2's real byte-level tokenizer apply its merges in rank order after the regex pre-split: common English words become one token, a rare word breaks into several pieces, numbers split oddly, and the same sentence in another language or script costs far more tokens.
 - **Takeaway:** Tokens are built by greedily merging the most frequent pairs in the training text, so a model sees whole words where text is common and fragments where it is rare, and cannot see the letters inside a token.
 - **Prerequisites:** language-models, compression
-- **Related:** transformers, embeddings, ngram-text-models, chat-templates
+- **Related:** transformers, embeddings, ngram-text-models, chat-templates, structured-output
 - **Needs:** GPT-2's merge list and vocabulary (OpenAI; shipped by tiktoken under MIT, the GPT-2 release under a modified MIT licence).
 - **Pitfall:** Merges apply in rank order, not by longest match, so the split is deterministic given the merge list; byte-level BPE never needs an unknown token. Do not say models never see letters (single characters are tokens too), nor that they count letters: inside a merged token the spelling is invisible to them.
 
@@ -2261,6 +2262,17 @@ A topic is done when:
 - **Related:** embeddings, local-model-memory
 - **Needs:** Exact excerpts with source links, measured embedding similarities and cross-encoder scores, unedited generations from SmolLM2 and Qwen with controlled changes to the evidence.
 - **Pitfall:** Similarity is not truth. Keep the hypothetical edit labelled, avoid treating a citation as proof, and distinguish recorded outputs from live model calls.
+
+#### structured-output
+- **Title:** Structured output and JSON
+- **Level:** 2
+- **Kind:** build
+- **Interaction:** Inspect recorded completions with and without a finite JSON constraint. Step through masked tokens, check the selected quote against the source, repair a mismatched pair and try an unanswerable question.
+- **Takeaway:** A constraint can guarantee the shape of a finished response. The application still needs to check identifiers, source text and relevance, including when there is no good answer.
+- **Prerequisites:** retrieval-augmented-generation
+- **Related:** tokenization
+- **Needs:** Actual Qwen generation with a token mask over complete JSON strings, unmasked answers to the same prompts and checked excerpts from the four lessons.
+- **Pitfall:** A finite language is narrower than all valid JSON. Distinguish syntax, required fields, known identifiers, correct sourcing and support for the question. Label any manual edits.
 
 ### Energy & Machines
 
