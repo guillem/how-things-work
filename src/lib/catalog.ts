@@ -6,14 +6,18 @@
  * that metadata from the file so the two cannot drift apart; nothing here is
  * typed by hand. Which topics are actually built lives in `topics.ts`.
  */
-import source from '../../docs/TOPICS.md?raw';
-import { parseCatalog, type CatalogCategory, type CatalogEntry } from './catalog-parse';
+import source from '../../docs/TOPICS.md?catalog';
+import type { CatalogCategory } from './catalog-parse';
 
-export * from './catalog-parse';
+export { levelNames, type CatalogCategory, type Level } from './catalog-parse';
+export type TopicMetadata = (typeof source.entries)[number];
 
-export const catalog = parseCatalog(source);
+export const catalog = {
+	...source,
+	bySlug: new Map(source.entries.map((e) => [e.slug, e]))
+};
 
-export function entry(slug: string): CatalogEntry {
+export function entry(slug: string): TopicMetadata {
 	const e = catalog.bySlug.get(slug);
 	if (!e) throw new Error(`No topic "${slug}" in docs/TOPICS.md`);
 	return e;

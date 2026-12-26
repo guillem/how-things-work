@@ -1,6 +1,6 @@
 /**
  * Parser for the topic catalogue (`docs/TOPICS.md`). Pure, so that it can run
- * both in the site build (through `catalog.ts`) and in Node for the catalogue
+ * both in the site build (through Vite) and in Node for the catalogue
  * invariants test.
  */
 
@@ -39,6 +39,23 @@ export interface Catalog {
 	bySlug: Map<string, CatalogEntry>;
 	/** Checklist slugs in order, with their ticked state. */
 	checklist: { slug: string; done: boolean; category: string }[];
+}
+
+/** Only the fields used for navigation, search and topic cards go to readers. */
+export function siteCatalog(source: string) {
+	const { categories, entries } = parseCatalog(source);
+	return {
+		categories,
+		entries: entries.map(({ slug, title, level, category, takeaway, prerequisites, related }) => ({
+			slug,
+			title,
+			level,
+			category,
+			takeaway,
+			prerequisites,
+			related
+		}))
+	};
 }
 
 export const levelNames: Record<Level, string> = {

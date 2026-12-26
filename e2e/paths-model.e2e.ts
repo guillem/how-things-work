@@ -74,6 +74,10 @@ for (const [name, input] of [
 		reading('learning-from-data').replace('- **Promise:** Learn by reading.', '')
 	],
 	['empty chapter', reading('')],
+	[
+		'a later chapter outside the list',
+		reading('learning-from-data') + '\n- Second: gradient-descent'
+	],
 	['missing chapters', reading('learning-from-data').split('- **Chapters:**')[0]],
 	['invalid slug', reading('Learning From Data')],
 	[

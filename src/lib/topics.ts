@@ -12,7 +12,7 @@
  *   2. add an entry here
  *   3. optionally add a small illustration in `components/TopicArt.svelte`
  */
-import { catalog, category, entry, type CatalogCategory, type CatalogEntry } from './catalog';
+import { catalog, category, entry, type CatalogCategory, type TopicMetadata } from './catalog';
 
 export interface Explainer {
 	/** Catalogue slug; also the route. */
@@ -29,7 +29,7 @@ export interface Explainer {
 }
 
 export interface Topic extends Explainer {
-	entry: CatalogEntry;
+	entry: TopicMetadata;
 	category: CatalogCategory;
 }
 

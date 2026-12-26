@@ -1,5 +1,5 @@
 /** Pure parser and catalogue validation for docs/PATHS.md, also used in Node tests. */
-import type { Catalog } from './catalog-parse';
+import type { CatalogEntry } from './catalog-parse';
 
 export interface PathChapter {
 	title: string;
@@ -38,7 +38,7 @@ export function parsePaths(markdown: string): TopicPath[] {
 			chapters = false;
 		} else if (line.trim() === '- **Chapters:**') {
 			chapters = true;
-		} else if (chapters && /^\s+- /.test(line)) {
+		} else if (chapters && /^\s*- /.test(line)) {
 			const chapter = line.match(/^\s+- ([^:]+):\s*(.*)$/);
 			if (!chapter || !chapter[1].trim() || !chapter[2].trim()) {
 				throw new Error(`PATHS.md: ${path.id} has an empty or malformed chapter: ${line.trim()}`);
@@ -65,7 +65,10 @@ export function parsePaths(markdown: string): TopicPath[] {
 	return paths;
 }
 
-export function assertPaths(paths: TopicPath[], catalog: Catalog): void {
+export function assertPaths(
+	paths: TopicPath[],
+	catalog: { bySlug: ReadonlyMap<string, Pick<CatalogEntry, 'prerequisites'>> }
+): void {
 	for (const path of paths) {
 		const order = stops(path);
 		const positions = new Map(order.map((slug, index) => [slug, index]));
