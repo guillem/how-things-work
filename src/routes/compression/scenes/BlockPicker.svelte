@@ -40,7 +40,8 @@
 		if (event.button !== 0) return;
 		const el = event.currentTarget as SVGGElement;
 		event.preventDefault();
-		el.focus();
+		// Moving a partially visible picture changes which block is under the finger.
+		el.focus({ preventScroll: true });
 		captureDrag(event);
 		pickAt(event, el);
 	}

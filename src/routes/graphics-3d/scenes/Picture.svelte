@@ -37,7 +37,8 @@
 		if (event.button !== 0 || !onpick) return;
 		const el = event.currentTarget as SVGGElement;
 		event.preventDefault();
-		el.focus();
+		// Keep the pixel under the pointer fixed even when the picture is partly offscreen.
+		el.focus({ preventScroll: true });
 		captureDrag(event);
 		pickAt(event, el);
 	}
