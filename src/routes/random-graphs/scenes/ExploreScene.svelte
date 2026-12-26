@@ -8,7 +8,7 @@
 	import { Axes, Label, hash, linePath, scale } from '#lib/draw/index.ts';
 	import { Readout, type StageProps } from '#lib/explainer/index.ts';
 	import { bfsLevels, componentsAt, giantShare, randomGraph } from '../model';
-	import { circles, fmt, pct } from './shared';
+	import { circles, count, fmt, pct } from './shared';
 
 	let { t, params, reduced }: StageProps = $props();
 
@@ -79,17 +79,19 @@
 	const giantText = $derived(
 		c > 1
 			? `largest component: ${pct(giant)} of the nodes · S(c) = ${pct(giantShare(c))}`
-			: `largest piece: ${fmt(uf.largest)} nodes · no giant below c = 1`
+			: `largest piece: ${count(uf.largest, 'node')} · no giant below c = 1`
 	);
 	const giantNote = $derived(
-		c > 1 ? `so ${pct(giant)} of start nodes run into it` : 'no search reaches a share of the graph'
+		c > 1 ? `so ${pct(giant)} of start nodes run into it` : 'without a giant, searches stay local'
 	);
 	const verdict = $derived(
 		!done
-			? `level ${shown - 1} · ${fmt(reached)} nodes reached so far`
-			: inLargest
-				? `reached ${fmt(reachedAll)} nodes: the largest component`
-				: `stopped after ${levels.length - 1} level${levels.length === 2 ? '' : 's'}: a piece of ${fmt(reachedAll)}`
+			? `level ${shown - 1} · ${count(reached, 'node')} reached so far`
+			: reachedAll === 1
+				? 'reached just the starting node'
+				: inLargest
+					? `reached ${count(reachedAll, 'node')}: the largest component`
+					: `stopped after ${levels.length - 1} level${levels.length === 2 ? '' : 's'}: a piece of ${fmt(reachedAll)}`
 	);
 </script>
 
@@ -180,17 +182,19 @@
 			fill={k === 0 ? 'var(--rg-giant)' : 'var(--rg-second)'}
 		/>
 	{/each}
-	<line
-		x1={650}
-		x2={680}
-		y1={508}
-		y2={508}
-		stroke="var(--stage-ink-muted)"
-		stroke-dasharray="5 4"
-	/>
-	<Label x={686} y={512} text="cᵏ: c new nodes per node" size={11} anchor="start" muted />
-	<Readout id="giant" order={3} label="Largest piece" value={giantText}>
-		<Label x={650} y={540} text={giantText} size={12} anchor="start" tabular />
+	<Readout id="expected" order={4} label="Dashed line" value="cᵏ, with c new nodes per node">
+		<line
+			x1={650}
+			x2={680}
+			y1={508}
+			y2={508}
+			stroke="var(--stage-ink-muted)"
+			stroke-dasharray="5 4"
+		/>
+		<Label x={686} y={512} text="cᵏ: c new nodes per node" size={11} anchor="start" muted />
 	</Readout>
-	<Label x={650} y={562} text={giantNote} size={11} anchor="start" muted tabular />
+	<Readout id="giant" order={3} label="Largest piece" value={giantText} note={giantNote}>
+		<Label x={650} y={540} text={giantText} size={12} anchor="start" tabular />
+		<Label x={650} y={562} text={giantNote} size={11} anchor="start" muted tabular />
+	</Readout>
 </g>

@@ -72,8 +72,9 @@
 	let frame = $state<SVGGElement>();
 	/** CSS px per drawing unit, measured on phones; ~0.37 on a 390 px screen. */
 	let unit = $state(0.37);
-	/** The stage's edges in this chart's drawing units (left, right, bottom). */
-	let edge = $state({ x0: -Infinity, x1: Infinity, y1: Infinity });
+	/** The stage's edges in this chart's drawing units. */
+	let edge = $state({ x0: -Infinity, x1: Infinity, y0: -Infinity, y1: Infinity });
+	let advance = $state<(s: string) => number>();
 	$effect(() => {
 		const g = frame;
 		const svg = g?.ownerSVGElement;
@@ -87,8 +88,17 @@
 			const inv = m.inverse();
 			const a = new DOMPoint(r.left, r.top).matrixTransform(inv);
 			const b = new DOMPoint(r.right, r.bottom).matrixTransform(inv);
-			edge = { x0: a.x, x1: b.x, y1: b.y };
+			edge = { x0: a.x, x1: b.x, y0: a.y, y1: b.y };
 		};
+		// In a narrow margin the difference between “100%” and “1,000” matters.
+		// Measure the stage font without forcing a layout for each SVG label.
+		const context = document.createElement('canvas').getContext('2d');
+		if (context) {
+			context.font = `100px ${getComputedStyle(g).fontFamily}`;
+			const update = () => (advance = (s) => context.measureText(s).width / 100);
+			update();
+			void document.fonts.ready.then(update);
+		}
 		measure();
 		const ro = new ResizeObserver(measure);
 		ro.observe(svg);
@@ -100,10 +110,22 @@
 	const fsTitle = $derived(Math.max(11, TITLE_PX / unit));
 	const width = (s: string, size: number) => s.length * EM * size;
 
+	// Preserve the anchor when there is room. At the edge condense the text a
+	// little, then move it inwards so a leading digit or minus sign cannot vanish.
+	function fit(text: string, size: number, x: number, start: boolean) {
+		if (!narrow || !advance) return { x };
+		const natural = advance(text) * size;
+		const padding = 0.25 * size;
+		const room = (start ? edge.x1 - x : x - edge.x0) - padding;
+		if (natural <= room) return { x };
+		const length = Math.min(edge.x1 - edge.x0 - 2 * padding, Math.max(room, natural * 0.8));
+		return { x: x + (start ? -1 : 1) * (length - room), textLength: length };
+	}
+
 	const xText = $derived(xs.map((v) => xFormat(v)));
 	const yText = $derived(ys.map((v) => yFormat(v)));
 	/** Baseline of the tick row on phones. */
-	const rowY = $derived(bottom + 4 + 0.95 * fs);
+	const rowY = $derived(Math.min(bottom + 4 + 0.95 * fs, edge.y1 - 0.4 * fs));
 	/** Indices of the x tick labels drawn on phones, before the title takes its place. */
 	const xKeep = $derived.by(() => {
 		if (!narrow) return [...xs.keys()];
@@ -117,7 +139,7 @@
 	/** x of each tick label on phones: an end label is kept inside the stage. */
 	const xAt = $derived(
 		xs.map((v, i) => {
-			const half = width(xText[i], fs) / 2;
+			const half = ((advance?.(xText[i]) ?? xText[i].length * EM) / 2 + 0.25) * fs;
 			return Math.max(edge.x0 + half, Math.min(edge.x1 - half, sx(v)));
 		})
 	);
@@ -191,7 +213,8 @@
 			</text>
 		{:else if yShown.has(i)}
 			<text
-				x={yRight ? axisX + 0.45 * fs : axisX - 0.45 * fs}
+				{...fit(yText[i], fs, axisX + (yRight ? 0.45 : -0.45) * fs, yRight)}
+				lengthAdjust="spacingAndGlyphs"
 				y={yBase[i]}
 				text-anchor={yRight ? 'start' : 'end'}
 				font-size={fs}
@@ -201,7 +224,8 @@
 	{/each}
 	{#if xLabel}
 		<text
-			x={right}
+			{...fit(xLabel, fsTitle, right, false)}
+			lengthAdjust="spacingAndGlyphs"
 			y={narrow ? rowY + (xTitleBelow ? 1.4 * fsTitle : 0) : bottom + 34}
 			text-anchor="end"
 			font-size={narrow ? fsTitle : 11}
@@ -210,8 +234,9 @@
 	{/if}
 	{#if yLabel}
 		<text
-			x={yRight ? right : left}
-			y={narrow ? top - 0.35 * fsTitle : top - 10}
+			{...fit(yLabel, fsTitle, yRight ? right : left, !yRight)}
+			lengthAdjust="spacingAndGlyphs"
+			y={narrow ? Math.max(top - 0.35 * fsTitle, edge.y0 + fsTitle) : top - 10}
 			text-anchor={yRight ? 'end' : 'start'}
 			font-size={narrow ? fsTitle : 11}
 			class="muted axis-title">{yLabel}</text

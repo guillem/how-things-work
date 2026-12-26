@@ -17,3 +17,8 @@ export const moveColor = (m: Move) => (m === 'C' ? 'var(--gt-coop)' : 'var(--gt-
 
 /** Points with at most `digits` decimals and no trailing zeros. */
 export const pts = (v: number, digits = 2) => String(Number(v.toFixed(digits)));
+
+export function points(v: number) {
+	const n = pts(v);
+	return n === '1' ? '1 point' : `${n} points`;
+}

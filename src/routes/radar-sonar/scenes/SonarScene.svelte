@@ -38,6 +38,7 @@
 
 	const sx = scale([2, 5], [90, 600]);
 	const sy = scale([-3, 2], [550, 340]);
+	const labelRight = $derived(sx(Math.log10(f)) < 255);
 	const curve = Array.from({ length: 61 }, (_, i) => 2 + (i * 3) / 60)
 		.map(
 			(lf, i) =>
@@ -227,12 +228,12 @@
 		value="{alpha < 0.1 ? alpha.toFixed(3) : alpha.toFixed(2)} dB/km"
 	>
 		<Label
-			x={sx(Math.log10(f)) - 12}
-			y={sy(Math.log10(alpha)) - 10}
+			x={sx(Math.log10(f)) + (labelRight ? 12 : -12)}
+			y={sy(Math.log10(alpha)) + (labelRight ? 17 : -10)}
 			text="{fText(f)}: {alpha < 0.1 ? alpha.toFixed(3) : alpha.toFixed(2)} dB/km"
 			size={12}
 			weight={600}
-			anchor="end"
+			anchor={labelRight ? 'start' : 'end'}
 			color="var(--rs-a)"
 		/>
 	</Readout>

@@ -15,6 +15,7 @@
 		text?: string;
 	}
 	let { x, y, notes, text = '▶ Hear it' }: Props = $props();
+	const descriptionId = $props.id();
 
 	const W = 120;
 	const H = 36;
@@ -34,10 +35,12 @@
 	class="he-hear"
 	role="button"
 	tabindex="0"
-	aria-label={notes.length > 1 ? 'Hear the notes' : 'Hear the note'}
+	aria-label={text.replace(/^▶\s*/, '')}
+	aria-describedby={descriptionId}
 	onclick={play}
 	onkeydown={key}
 >
+	<desc id={descriptionId}>{notes.length > 1 ? 'Hear the notes' : 'Hear the note'}</desc>
 	<rect
 		x={x - W / 2}
 		y={y - H / 2}

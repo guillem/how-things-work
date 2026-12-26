@@ -228,15 +228,17 @@
 	<line x1={sx(p)} x2={sx(p)} y1={sy(0)} y2={sy(1)} stroke="var(--stage-ink)" stroke-width="1.4" />
 	<Label x={sx(p)} y={sy(1) - 8} text="p" size={12} weight={600} anchor="middle" italic />
 	{#each SIDES as side, k (side)}
-		<line
-			x1={630 + k * 76}
-			x2={654 + k * 76}
-			y1={516}
-			y2={516}
-			stroke={sizeColor(k + 1)}
-			stroke-width="2.2"
-		/>
-		<Label x={660 + k * 76} y={520} text="{side}×{side}" size={11} anchor="start" />
+		<Readout id="size-{side}" order={4 + k} label="{side}×{side}" color={sizeColor(k + 1)}>
+			<line
+				x1={630 + k * 76}
+				x2={654 + k * 76}
+				y1={516}
+				y2={516}
+				stroke={sizeColor(k + 1)}
+				stroke-width="2.2"
+			/>
+			<Label x={660 + k * 76} y={520} text="{side}×{side}" size={11} anchor="start" />
+		</Readout>
 	{/each}
 	{#if dual}
 		<Readout
@@ -259,13 +261,15 @@
 			/>
 		</Readout>
 	{:else}
-		<Label
-			x={630}
-			y={556}
-			text="dashed: p = 1/2, the exact threshold"
-			size={11}
-			anchor="start"
-			muted
-		/>
+		<Readout id="threshold" order={3} label="Dashed line" value="p = 1/2, the exact threshold">
+			<Label
+				x={630}
+				y={556}
+				text="dashed: p = 1/2, the exact threshold"
+				size={11}
+				anchor="start"
+				muted
+			/>
+		</Readout>
 	{/if}
 </g>

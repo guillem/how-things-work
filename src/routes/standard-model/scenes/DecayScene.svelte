@@ -369,7 +369,7 @@
 			edge={kindColour(p)}
 			size={21}
 			disabled={products.length >= MAX_PRODUCTS}
-			ariaLabel="Add {p.label}"
+			action="Add"
 			onpress={() => add(k)}
 		/>
 	{/each}

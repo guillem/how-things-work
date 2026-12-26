@@ -11,7 +11,7 @@
 	import { Axes, Label, areaPath, scale } from '#lib/draw/index.ts';
 	import { Readout, type StageProps } from '#lib/explainer/index.ts';
 	import { CLASSIC, STRATEGIES, evolve, tournament, type StrategyId } from '../model';
-	import { pts, strategyColor } from './shared';
+	import { points, pts, strategyColor } from './shared';
 
 	let { step, t, params, reduced }: StageProps = $props();
 
@@ -116,7 +116,7 @@
 		<Label x={752} {y} text={name(id)} size={12} anchor="start" weight={600} />
 		<Label x={936} {y} text={pct(now[i])} size={12} anchor="end" tabular muted={now[i] < 0.0005} />
 	{/each}
-	<Readout id="mean" order={3} label="Average score" value="{pts(meanScore)} points a round">
+	<Readout id="mean" order={3} label="Average score" value="{points(meanScore)} a round">
 		<Label
 			x={730}
 			y={132 + 7 * 34 + 8}

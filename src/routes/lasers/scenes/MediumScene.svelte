@@ -8,6 +8,7 @@
 	 */
 	import { Axes, Label, Photon, clamp, cycle, hash, scale } from '#lib/draw/index.ts';
 	import { Readout, type StageProps } from '#lib/explainer/index.ts';
+	import { useReadouts } from '#lib/explainer/readouts.svelte.ts';
 	import {
 		K,
 		N_ATOMS,
@@ -137,6 +138,8 @@
 		d: curvePath(140, -4, 3, (lw) => mediumOnly(m, 10 ** lw / TAU).dn / N_ATOMS, sx, sy)
 	}));
 	const legend: Record<Medium, string> = { four: '4-level', three: '3-level', two: '2-level' };
+	const readouts = useReadouts();
+	const legendY = $derived(readouts?.out ? 222 : 262);
 	const dnFrac = $derived(st.dn / N_ATOMS);
 	const invText = $derived(sci(dnFrac, 4).replace('-', '−'));
 </script>
@@ -425,15 +428,15 @@
 		<line
 			x1={600 + i * 110}
 			x2={624 + i * 110}
-			y1="262"
-			y2="262"
+			y1={legendY}
+			y2={legendY}
 			stroke={color[m]}
 			stroke-width={m === medium ? 3 : 1.6}
 			stroke-dasharray={m === medium ? undefined : '5 4'}
 		/>
 		<Label
 			x={630 + i * 110}
-			y={266}
+			y={legendY + 4}
 			text={legend[m]}
 			size={12}
 			weight={m === medium ? 600 : 400}

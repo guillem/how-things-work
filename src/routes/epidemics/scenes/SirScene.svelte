@@ -463,10 +463,6 @@
 	});
 </script>
 
-{#snippet peakShort()}
-	<Label x={sx(run.peakDay) - 4} y={box.y0 - 8} text="peak" size={12} weight={600} anchor="start" />
-{/snippet}
-
 {#snippet tint(
 	x: number,
 	y: number,
@@ -758,7 +754,7 @@
 				stroke-width="2"
 				opacity={fChart}
 			/>
-			<Readout id="peak-label" narrow={peakShort}>
+			<Readout id="peak-label">
 				<Label
 					x={sx(run.peakDay) - 4}
 					y={box.y0 - 8}

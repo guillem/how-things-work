@@ -381,7 +381,7 @@
 	</Readout>
 
 	{#if mode === 'double'}
-		<Readout id="t-vis" order={22} label="|V| for every baseline" marker={3} at={[SX0 + 12, 446]}>
+		<Readout id="t-vis" order={22} label="|V| for every baseline" marker={3} at={[SX0 - 32, 446]}>
 			<Label
 				anchor="start"
 				x={SX0}

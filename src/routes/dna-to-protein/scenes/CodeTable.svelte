@@ -37,6 +37,7 @@
 		onpick,
 		quiet = false
 	}: Props = $props();
+	const descriptionId = $props.id();
 
 	const cw = $derived((w - margin) / 4);
 	const lh = $derived((h - margin) / 16);
@@ -124,11 +125,13 @@
 			<g
 				role="button"
 				tabindex="0"
-				aria-label="{rna(cell.c)}: {cell.a.name}"
+				aria-label="{rna(cell.c)} {cell.a.three}"
+				aria-describedby="{descriptionId}-{cell.c}"
 				aria-pressed={on}
 				onclick={() => onpick(cell.c)}
 				onkeydown={(e) => onkeydown(e, cell.c)}
 			>
+				<desc id="{descriptionId}-{cell.c}">{cell.a.name}</desc>
 				{@render body(cell, hi, on)}
 			</g>
 		{:else}

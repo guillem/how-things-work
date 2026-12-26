@@ -200,9 +200,9 @@
 			label={jar ? 'Bell → air inside' : 'Energy at the ear'}
 			value={jar ? 'Compared with a full jar' : 'Compared with one metre away'}
 			><Label
-				x={630}
-				y={jar ? 275 : 380}
-				anchor="middle"
+				x={jar ? 630 : 524}
+				y={jar ? 275 : 362}
+				anchor={jar ? 'middle' : 'end'}
 				text={jar ? 'Bell → air inside' : 'Energy at the ear (vs 1 m)'}
 				size={16}
 			/></Readout

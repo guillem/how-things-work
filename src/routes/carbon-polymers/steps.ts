@@ -249,7 +249,7 @@ export const spec: ExplainerSpec = {
 					label: 'Chain length (monomer units)',
 					min: 1.5,
 					max: 4.5,
-					step: 0.02,
+					step: 0.01,
 					default: 3.45,
 					format: (v) => `${Math.round(10 ** v).toLocaleString('en-GB')}`
 				},

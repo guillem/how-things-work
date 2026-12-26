@@ -202,21 +202,21 @@
 		/>
 	</Readout>
 
-	<rect
-		x="84"
-		y="494"
-		width="832"
-		height="84"
-		rx="10"
-		fill="var(--surface)"
-		stroke="var(--border)"
-	/>
 	<Readout
 		id="rule"
 		order={3}
 		label="Rule of thumb"
 		value="10% more CO₂ in the air → {(10 / R).toFixed(1)}% more carbon in the water"
 	>
+		<rect
+			x="84"
+			y="494"
+			width="832"
+			height="84"
+			rx="10"
+			fill="var(--surface)"
+			stroke="var(--border)"
+		/>
 		<Label
 			x={104}
 			y={526}

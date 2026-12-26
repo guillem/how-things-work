@@ -499,7 +499,7 @@
 				class="chip"
 				role="button"
 				tabindex="0"
-				aria-label="Build {c.p.name}"
+				aria-label="{c.p.formula} · Build {c.p.name}"
 				aria-pressed={on}
 				onclick={() => choose(c.p)}
 				onkeydown={(e) => onKey(e, () => choose(c.p))}

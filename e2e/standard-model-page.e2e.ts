@@ -16,10 +16,10 @@ test('building a proton, then a neutron, from quarks', { tag: '@smoke' }, async 
 	await expect(stage(page)).toContainText('+⅔ +⅔ −⅓ = +1');
 	// Swap one up quark for a down quark: a neutron, charge 0.
 	await stage(page)
-		.getByRole('button', { name: /^u \(.*\): take it out/ })
+		.getByRole('button', { name: /^u \+⅔ \(.*\): take it out/ })
 		.first()
 		.click();
-	await pad(page, 'Add quark d').click();
+	await pad(page, 'Add quark d −⅓').click();
 	await expect(stage(page)).toContainText('neutron');
 	await expect(stage(page)).toContainText('= 0');
 	// The preset control now reads "your own".
@@ -31,15 +31,15 @@ test('building a proton, then a neutron, from quarks', { tag: '@smoke' }, async 
 
 test('two quarks are not colourless; a quark and an antiquark are', async ({ page }) => {
 	await open(page, './standard-model/#colour');
-	await pad(page, 'Empty the bag').click();
-	await pad(page, 'Add quark u').click();
-	await pad(page, 'Add quark d').click();
+	await pad(page, 'Clear').click();
+	await pad(page, 'Add quark u +⅔').click();
+	await pad(page, 'Add quark d −⅓').click();
 	await expect(stage(page)).toContainText('Not colourless: cannot exist alone');
 	await expect(stage(page)).toContainText('not colourless ✗');
 	await stage(page)
-		.getByRole('button', { name: /^d \(.*\): take it out/ })
+		.getByRole('button', { name: /^d −⅓ \(.*\): take it out/ })
 		.click();
-	await pad(page, 'Add antiquark d').click();
+	await pad(page, 'Add antiquark d̄ +⅓').click();
 	await expect(stage(page)).toContainText('π⁺');
 	await expect(stage(page)).toContainText('colour + anticolour ✓');
 });
@@ -53,9 +53,9 @@ test('presets name real hadrons with PDG masses, and the top quark never binds',
 	await page.getByRole('radio', { name: 'antiproton' }).click();
 	await expect(stage(page)).toContainText('antiproton');
 	await expect(stage(page)).toContainText('= −1');
-	await pad(page, 'Empty the bag').click();
-	await pad(page, 'Add quark u').click();
-	await pad(page, 'Add antiquark t').click();
+	await pad(page, 'Clear').click();
+	await pad(page, 'Add quark u +⅔').click();
+	await pad(page, 'Add antiquark t̄ −⅔').click();
 	await expect(stage(page)).toContainText('No hadron (top quark)');
 });
 
@@ -101,15 +101,17 @@ test('proton decay is forbidden, and the search limit is shown', async ({ page }
 	// A free proton has too little mass to become a neutron.
 	await page.getByRole('button', { name: 'e⁺: take it out' }).click();
 	await stage(page).getByRole('button', { name: 'π⁰: take it out' }).click();
-	await pad(page, 'Add n').click();
-	await pad(page, 'Add e⁺').click();
-	await pad(page, 'Add νe').click();
+	await pad(page, 'Add n 0').click();
+	await pad(page, 'Add e⁺ +1').click();
+	await pad(page, 'Add νe 0').click();
 	await expect(stage(page)).toContainText('breaks: energy');
 });
 
 test('the particle table shows a particle’s PDG data when tapped', async ({ page }) => {
 	await open(page, './standard-model/#seventeen');
-	await stage(page).getByRole('button', { name: 'muon: show details' }).click();
+	const muon = stage(page).getByRole('button', { name: 'muon: show details' });
+	await expect(muon).toHaveAccessibleDescription(/Charge .+, spin .+, mass 105\.7 MeV/);
+	await muon.click();
 	await expect(stage(page)).toContainText('105.7 MeV');
 	await expect(stage(page)).toContainText('2.2 μs');
 	await stage(page).getByRole('button', { name: 'W boson: show details' }).press('Enter');

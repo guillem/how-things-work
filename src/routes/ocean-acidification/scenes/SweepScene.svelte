@@ -299,15 +299,17 @@
 		/>
 	</Readout>
 
-	<rect
-		x="92"
-		y="494"
-		width="822"
-		height="84"
-		rx="10"
-		fill="var(--surface)"
-		stroke="var(--border)"
-	/>
+	<Readout id="caption-background">
+		<rect
+			x="92"
+			y="494"
+			width="822"
+			height="84"
+			rx="10"
+			fill="var(--surface)"
+			stroke="var(--border)"
+		/>
+	</Readout>
 	{#if mode === 'today'}
 		<Readout
 			id="today"

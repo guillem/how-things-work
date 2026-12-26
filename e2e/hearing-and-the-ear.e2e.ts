@@ -13,6 +13,9 @@ test('ear: sliding the pitch changes how fast the note shakes and what it sounds
 	page
 }) => {
 	await open(page, './hearing-and-the-ear/#ear', 'A note shaking 1,000 times a second');
+	await expect(
+		stage(page).getByRole('button', { name: 'Hear it', exact: true })
+	).toHaveAccessibleDescription('Hear the note');
 	const pitch = page.locator('input[type=range][data-control=pitch]');
 	await pitch.focus();
 	await pitch.press('Home');

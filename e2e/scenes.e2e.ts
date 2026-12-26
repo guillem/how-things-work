@@ -61,6 +61,10 @@ for (const spec of specs) {
 					await expect(stage(page).locator('g').first()).toBeAttached(wait);
 					await expect(stage(page).locator('text').first()).toBeAttached();
 					await settle(page, pending, 500);
+					const overflow = await page.evaluate(
+						() => document.documentElement.scrollWidth - document.documentElement.clientWidth
+					);
+					expect(overflow, 'step should fit without horizontal scrolling').toBeLessThanOrEqual(0);
 					expect(errors).toEqual([]);
 				});
 			}

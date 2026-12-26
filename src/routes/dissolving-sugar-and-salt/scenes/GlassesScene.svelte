@@ -214,21 +214,22 @@
 		{/each}
 		{#if phase === 'full' && state.saturated && state.water > 0}
 			<!-- Equal exchange in a saturated mixture; opposite arrows have the same size. -->
+			{@const leaving = x + 19}
+			{@const joining = x + 46}
 			<path
-				d="M{x + 30} 477 L{x + 30} 401 m-7 10 l7 -10 l7 10 M{x + 60} 401 L{x +
-					60} 477 m-7 -10 l7 10 l7 -10"
+				d="M{leaving} 477 V401 m-7 10 l7 -10 l7 10 M{joining} 401 V477 m-7 -10 l7 10 l7 -10"
 				fill="none"
 				stroke="var(--ds-exchange)"
 				stroke-width="2.5"
 			/>
 			<circle
-				cx={x + 30}
+				cx={leaving}
 				cy={reduced ? 437 : 477 - ((t % 3) / 3) * 76}
 				r="4"
 				fill="var(--ds-exchange)"
 			/>
 			<circle
-				cx={x + 60}
+				cx={joining}
 				cy={reduced ? 437 : 401 + ((t % 3) / 3) * 76}
 				r="4"
 				fill="var(--ds-exchange)"

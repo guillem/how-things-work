@@ -84,13 +84,20 @@
 		yFormat={pct}
 		xFormat={(v: number) => (v === 1 ? '1 year' : v.toLocaleString('en-US'))}
 	/>
-	<Label
-		x={(L + R) / 2}
-		y={578}
-		text="years after the release (each mark ten times the last)"
-		size={12}
-		muted
-	/>
+	<Readout
+		id="time-scale"
+		order={-1}
+		label="Years after release"
+		value="Each mark is ten times the last"
+	>
+		<Label
+			x={(L + R) / 2}
+			y={578}
+			text="years after the release (each mark ten times the last)"
+			size={12}
+			muted
+		/>
+	</Readout>
 
 	<!-- a molecule's stay -->
 	<line

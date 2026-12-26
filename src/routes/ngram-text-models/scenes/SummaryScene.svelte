@@ -163,8 +163,9 @@
 				<circle cx={p.sx(n)} cy={p.sy(p.values[n - 1])} r="5.5" fill={p.color} />
 				<Readout id="{p.id}-value">
 					<Label
-						x={p.sx(n)}
+						x={p.sx(n) - (n === MAX_N ? 14 : 0)}
 						y={p.sy(p.values[n - 1]) + (p.values[n - 1] > p.top * 0.8 ? 22 : -12)}
+						anchor={n === MAX_N ? 'end' : n === 1 ? 'start' : 'middle'}
 						size={12}
 						weight={650}
 						color={p.color}

@@ -16,6 +16,7 @@
 	 */
 	import { Axes, Label, linePath, scale, smoothstep } from '#lib/draw/index.ts';
 	import { Readout, type StageProps } from '#lib/explainer/index.ts';
+	import { useReadouts } from '#lib/explainer/readouts.svelte.ts';
 	import { nuclides } from '../ame2020';
 	import {
 		FISSION_ENERGY,
@@ -33,6 +34,7 @@
 
 	const view = $derived(String(step.hints?.view ?? 'binding'));
 	const budget = $derived(view === 'budget');
+	const readouts = useReadouts();
 	const offered = $derived(new Set((step.controls ?? []).map((c) => c.id)));
 	const split = $derived(splitById(offered.has('split') ? String(params.split ?? 'bakr') : 'bakr'));
 	const time = $derived(reduced ? 30 : t);
@@ -53,7 +55,9 @@
 
 	// ---- the plot --------------------------------------------------------------
 	const box = $derived(
-		budget ? { x0: 76, x1: 470, y0: 150, y1: 470 } : { x0: 96, x1: 900, y0: 140, y1: 500 }
+		budget && !readouts?.out
+			? { x0: 76, x1: 470, y0: 150, y1: 470 }
+			: { x0: 96, x1: 900, y0: 140, y1: 500 }
 	);
 	const sx = $derived(scale([0, 250], [box.x0, box.x1]));
 	const sy = $derived(scale([0, 9.2], [box.y1, box.y0]));
@@ -202,7 +206,7 @@
 			note="iron-56: {(nuclides.Fe56.perNucleon / 1000).toFixed(3)}"
 		>
 			{#if budget}
-				<Label x={sx(top.A)} y={sy(top.b) - 14} text="iron / nickel" />
+				<Label x={sx(top.A) + 4} y={sy(top.b) - 14} text="iron / nickel" anchor="start" />
 			{:else}
 				<line
 					x1={sx(top.A)}
@@ -343,7 +347,7 @@
 				label={['total', 'nu', 'capture'].includes(r.id) ? undefined : r.label}
 				value={r.value}
 				note={r.id === 'heat'
-					? `average of all splits ${E.total.toFixed(1)}, − ${(E.neutrinos + E.pending).toFixed(1)} antineutrinos, + ${E.capture.toFixed(1)} captures`
+					? `Average over all splits (MeV) ${E.total.toFixed(2)}, −${E.neutrinos.toFixed(2)} carried away by antineutrinos, −${E.pending.toFixed(2)} in decays still to come, +${E.capture.toFixed(2)} from neutron captures.`
 					: undefined}
 				color={r.color}
 				opacity={o}

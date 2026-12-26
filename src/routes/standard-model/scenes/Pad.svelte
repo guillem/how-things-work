@@ -18,7 +18,8 @@
 		edge?: string;
 		size?: number;
 		disabled?: boolean;
-		ariaLabel: string;
+		/** Action to announce before the same symbol and charge a reader sees. */
+		action?: string;
 		onpress: () => void;
 	}
 	let {
@@ -33,7 +34,7 @@
 		edge = 'var(--border)',
 		size = 20,
 		disabled = false,
-		ariaLabel,
+		action,
 		onpress
 	}: Props = $props();
 
@@ -51,7 +52,7 @@
 	class:disabled
 	role="button"
 	tabindex="0"
-	aria-label={ariaLabel}
+	aria-label={[action, label, sub].filter(Boolean).join(' ')}
 	aria-disabled={disabled}
 	onclick={() => !disabled && onpress()}
 	onkeydown={key}

@@ -297,11 +297,12 @@
 			opacity={reduced || tc >= m.t ? 1 : 0}
 		/>
 		{#if m.label}
+			{@const nearEnd = sx(m.t) > L.PX1 - 95}
 			<Readout id="halving-{m.text}">
 				<Label
-					x={sx(m.t) + 4}
+					x={sx(m.t) + (nearEnd ? -4 : 4)}
 					y={sy(m.c) - 10}
-					anchor="start"
+					anchor={nearEnd ? 'end' : 'start'}
 					text="{m.text} after {m.t === t12 ? '' : `${Math.round(m.t / t12)} × `}t½"
 					size={11}
 					weight={600}

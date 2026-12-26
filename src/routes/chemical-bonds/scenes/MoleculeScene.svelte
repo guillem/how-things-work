@@ -782,29 +782,25 @@
 		{#each palette as p (p.sym)}
 			{@const why = refusal(molecule, p.sym)}
 			{@const cap = capacity(p.sym)}
+			{@const bonds = `${cap} bond${cap > 1 ? 's' : ''}`}
+			{@const kind = cap === 1 ? 'single' : cap === 2 ? 'double' : 'triple'}
 			<g
 				class="token"
 				class:refused={why !== null}
 				role="button"
 				tabindex="0"
-				aria-label="Add {p.sym}"
+				aria-label="Add {p.sym} {bonds} {kind}"
 				onpointerdown={(e) => grab(e, p.sym)}
 				onkeydown={(e) => onKey(e, () => add(p.sym))}
 			>
 				<rect x={p.x - 40} y={p.y - 28} width="112" height="56" rx="12" fill="transparent" />
 				{@render ball(p.x, p.y, 21, p.sym, why !== null)}
-				{@render txt(p.x + 30, p.y - 2, `${cap} bond${cap > 1 ? 's' : ''}`, 12, {
+				{@render txt(p.x + 30, p.y - 2, bonds, 12, {
 					weight: 600,
 					muted: why !== null
 				})}
 				<Readout id="palette-{p.sym}">
-					{@render txt(
-						p.x + 30,
-						p.y + 13,
-						cap === 1 ? 'single' : cap === 2 ? 'double' : 'triple',
-						11,
-						{ muted: true }
-					)}
+					{@render txt(p.x + 30, p.y + 13, kind, 11, { muted: true })}
 				</Readout>
 			</g>
 		{/each}

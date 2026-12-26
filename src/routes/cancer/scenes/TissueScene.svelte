@@ -10,6 +10,7 @@
 	 */
 	import { Axes, Label, scale } from '#lib/draw/index.ts';
 	import { Readout, type StageProps } from '#lib/explainer/index.ts';
+	import { useReadouts } from '#lib/explainer/readouts.svelte.ts';
 	import {
 		H,
 		KINDS,
@@ -114,7 +115,9 @@
 	const DRAWN = [Kind.Normal, Kind.Kras, Kind.P53, Kind.Cancer, Kind.Resistant];
 
 	// ---- the chart ----------------------------------------------------------------------
-	const CX0 = 640;
+	const readouts = useReadouts();
+	// Leave room for the enlarged “1,000” tick between the cells and the chart.
+	const CX0 = $derived(readouts?.out ? 680 : 640);
 	const CX1 = 932;
 	const CY0 = 250;
 	const CY1 = 500;

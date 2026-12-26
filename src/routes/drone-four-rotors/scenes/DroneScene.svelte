@@ -986,7 +986,7 @@
 				x={652}
 				y={406 + i * 52}
 				text={row.value}
-				size={15}
+				size={row.value.length > 35 ? 12.5 : 15}
 				weight={600}
 				halo={false}
 				anchor="start"

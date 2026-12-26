@@ -15,6 +15,7 @@
 	import { untrack } from 'svelte';
 	import { Axes, Label, scale, wave } from '#lib/draw/index.ts';
 	import { Readout, type StageProps } from '#lib/explainer/index.ts';
+	import { useReadouts } from '#lib/explainer/readouts.svelte.ts';
 	import { KB } from '../leps';
 	import { REACTIONS, reactantBond, type ReactionId } from '../trajectory';
 	import {
@@ -27,6 +28,7 @@
 	} from '../rate';
 
 	let { step, t, params, reduced }: StageProps = $props();
+	const readouts = useReadouts();
 
 	const isotope = $derived(step.hints?.isotope === true);
 	const rid = $derived(
@@ -152,12 +154,14 @@
 	</defs>
 
 	<!-- ===== the profile with its zero-point levels ===== -->
-	<Label
-		x={PROF.x + PROF.w / 2}
-		y={PROF.y - 26}
-		text="Energy along the path of least energy"
-		weight={600}
-	/>
+	{#if !readouts?.out}
+		<Label
+			x={PROF.x + PROF.w / 2}
+			y={PROF.y - 26}
+			text="Energy along the path of least energy"
+			weight={600}
+		/>
+	{/if}
 	<Axes sx={px} sy={py} xLabel="along the path (Å)" yLabel="energy (eV)" xTicks={[]} />
 	<g clip-path="url(#tst-rate-clip)">
 		<path d={profD} fill="none" stroke="var(--tst-path)" stroke-width="2.2" />
@@ -262,18 +266,20 @@
 	</Readout>
 
 	<!-- ===== the rate against temperature ===== -->
-	<Label
-		x={PLOT.x + PLOT.w / 2}
-		y={PLOT.y - 26}
-		text="Energy-only Eyring factor (kT/h)·e^(−E₀/kT)"
-		weight={600}
-		size={12}
-	/>
+	{#if !readouts?.out}
+		<Label
+			x={PLOT.x + PLOT.w / 2}
+			y={PLOT.y - 26}
+			text="Energy-only Eyring factor (kT/h)·e^(−E₀/kT)"
+			weight={600}
+			size={12}
+		/>
+	{/if}
 	<Axes
 		sx={ax}
 		sy={ay}
 		xLabel="1000 / T (1/K)"
-		yLabel="factor (s⁻¹), partition functions left out"
+		yLabel={readouts?.out ? 'Eyring factor (s⁻¹)' : 'factor (s⁻¹), partition functions left out'}
 		yTicks={[4, 6, 8, 10, 12, 14]}
 		yFormat={tickFmt}
 	/>
@@ -343,7 +349,13 @@
 			tabular
 		/>
 	</Readout>
-	<Readout id="rate" order={5} label="Energy-only factor" value="{sci(heavy ? kD : kH)} s⁻¹">
+	<Readout
+		id="rate"
+		order={5}
+		label="Energy-only factor"
+		value="{sci(heavy ? kD : kH)} s⁻¹"
+		note="(kT/h)·e^(−E₀/kT), without partition functions"
+	>
 		<Label
 			x={560}
 			y={448}

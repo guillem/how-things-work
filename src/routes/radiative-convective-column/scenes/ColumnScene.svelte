@@ -13,6 +13,7 @@
 	import { cubicInOut } from 'svelte/easing';
 	import { Axes, Label, cycle, scale, smoothstep } from '#lib/draw/index.ts';
 	import { Readout, type StageProps } from '#lib/explainer/index.ts';
+	import { useReadouts } from '#lib/explainer/readouts.svelte.ts';
 	import { TAU_REF, absorbedSolar, emissionTemp, temperatureAt } from '../model';
 	import { C, dK, fmtK, fmtKm, fmtW, settingsOf, solve } from './shared';
 
@@ -30,6 +31,8 @@
 	// ---- geometry ------------------------------------------------------------
 	const Z_MAX = 40;
 	const Y0 = 494;
+	const readouts = useReadouts();
+	const groundY = $derived(Y0 + (readouts?.out ? 58 : 24));
 	const Y1 = 84;
 	const sy = scale([0, Z_MAX], [Y0, Y1]);
 	const T_HI = 380;
@@ -399,7 +402,7 @@
 	<!-- from the ground: window and band -->
 	<rect
 		x={P.x0}
-		y={Y0 + 24}
+		y={groundY}
 		width={Math.max(0, sxS(now.d.shareWindow) - P.x0)}
 		height="12"
 		rx="2"
@@ -407,7 +410,7 @@
 	/>
 	<rect
 		x={sxS(now.d.shareWindow)}
-		y={Y0 + 24}
+		y={groundY}
 		width={Math.max(0, sxS(now.d.shareWindow + now.d.shareSurfaceBand) - sxS(now.d.shareWindow))}
 		height="12"
 		rx="2"
@@ -514,15 +517,17 @@
 	</Readout>
 
 	<!-- ---------------------------------------------------------------- caption -->
-	<rect
-		x="96"
-		y="544"
-		width="464"
-		height="44"
-		rx="10"
-		fill="var(--surface)"
-		stroke="var(--border)"
-	/>
+	{#if !readouts?.out}
+		<rect
+			x="96"
+			y="544"
+			width="464"
+			height="44"
+			rx="10"
+			fill="var(--surface)"
+			stroke="var(--border)"
+		/>
+	{/if}
 	{#if focus === 'radiative'}
 		<Readout
 			id="cap"

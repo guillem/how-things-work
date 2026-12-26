@@ -20,7 +20,7 @@
 		poisson,
 		randomGraph
 	} from '../model';
-	import { PIECE, circles, fmt, pct, springLayout } from './shared';
+	import { PIECE, circles, count, fmt, pct, springLayout } from './shared';
 
 	let { step, params }: StageProps = $props();
 
@@ -75,7 +75,7 @@
 		return { nodes: xs.map((x, k) => circles(x, ys[k], r)), edges };
 	});
 	const largest = $derived(uf.size[ranked[0]]);
-	const second = $derived(ranked.length > 1 ? uf.size[ranked[1]] : 0);
+	const second = $derived(ranked.length > 1 ? count(uf.size[ranked[1]], 'node') : 'none');
 	const p = $derived(c / (n - 1));
 
 	// ---- panel: the ten largest pieces ------------------------------------------------------------
@@ -146,7 +146,10 @@
 		<Label
 			x={24}
 			y={56}
-			text="{fmt(m)} links (about cn/2 = {fmt(Math.round((c * n) / 2))}) · {fmt(uf.count)} pieces"
+			text="{count(m, 'link')} (about cn/2 = {fmt(Math.round((c * n) / 2))}) · {count(
+				uf.count,
+				'piece'
+			)}"
 			size={12}
 			anchor="start"
 			muted
@@ -197,7 +200,7 @@
 			id="largest"
 			order={3}
 			label="Largest piece"
-			value="{fmt(largest)} nodes, {pct(largest / n)}"
+			value="{count(largest, 'node')}, {pct(largest / n)}"
 		>
 			<Label
 				x={650}
@@ -209,11 +212,11 @@
 				tabular
 			/>
 		</Readout>
-		<Readout id="second" order={4} label="Second largest" value="{fmt(second)} nodes">
+		<Readout id="second" order={4} label="Second largest" value={second}>
 			<Label
 				x={650}
 				y={462}
-				text="second largest: {fmt(second)} nodes"
+				text="second largest: {second}"
 				size={12}
 				anchor="start"
 				muted
@@ -242,10 +245,18 @@
 			/>
 			<circle cx={dx(d.k)} cy={dy(poisson(d.k, c))} r="4.5" fill="var(--stage-ink)" />
 		{/each}
-		<rect x={650} y={516} width="14" height="12" rx="2" fill="var(--rg-second)" opacity="0.8" />
-		<Label x={670} y={526} text="this graph" size={11} anchor="start" />
-		<circle cx={767} cy={522} r="4.5" fill="var(--stage-ink)" />
-		<Label x={777} y={526} text="Poisson, mean c" size={11} anchor="start" />
+		<Readout
+			id="degree-key"
+			order={4}
+			label="Bars"
+			value="This graph"
+			note="Dots show the Poisson distribution with mean c"
+		>
+			<rect x={650} y={516} width="14" height="12" rx="2" fill="var(--rg-second)" opacity="0.8" />
+			<Label x={670} y={526} text="this graph" size={11} anchor="start" />
+			<circle cx={767} cy={522} r="4.5" fill="var(--stage-ink)" />
+			<Label x={777} y={526} text="Poisson, mean c" size={11} anchor="start" />
+		</Readout>
 		<Readout
 			id="isolated"
 			order={3}
@@ -294,15 +305,17 @@
 			stroke="var(--stage-bg)"
 			stroke-width="1.5"
 		/>
-		<line
-			x1={660}
-			x2={690}
-			y1={500}
-			y2={500}
-			stroke="var(--stage-ink-muted)"
-			stroke-dasharray="5 4"
-		/>
-		<Label x={696} y={504} text="an infinitely large graph" size={11} anchor="start" muted />
+		<Readout id="infinite" order={4} label="Dashed line" value="An infinitely large graph">
+			<line
+				x1={660}
+				x2={690}
+				y1={500}
+				y2={500}
+				stroke="var(--stage-ink-muted)"
+				stroke-dasharray="5 4"
+			/>
+			<Label x={696} y={504} text="an infinitely large graph" size={11} anchor="start" muted />
+		</Readout>
 		<Readout id="share" order={3} label="Largest piece" value="{pct(largest / n)} of the nodes">
 			<Label
 				x={660}

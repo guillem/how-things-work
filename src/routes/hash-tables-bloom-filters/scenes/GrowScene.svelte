@@ -10,6 +10,7 @@
 	 */
 	import { Axes, Label, clamp, linePath, scale } from '#lib/draw/index.ts';
 	import { Readout, type StageProps } from '#lib/explainer/index.ts';
+	import { useReadouts } from '#lib/explainer/readouts.svelte.ts';
 	import { INSERTABLE, buildTable, expectedProbes, growRun, type Scheme } from '../model';
 	import { C, group, memo } from './shared';
 
@@ -72,9 +73,12 @@
 	});
 
 	// ---- charts --------------------------------------------------------------------------
-	const A = { x0: 96, x1: 560, y0: 222, y1: 330 };
-	const P = { x0: 96, x1: 560, y0: 392, y1: 548 };
-	const sxN = scale([0, N], [A.x0, A.x1]);
+	const readouts = useReadouts();
+	const A = { x0: 96, y0: 222, y1: 330 };
+	const P = { x0: 96, y0: 392, y1: 548 };
+	// On phones the key moves below the stage, freeing its column for both plots.
+	const right = $derived(readouts?.out ? X0 + W : 560);
+	const sxN = $derived(scale([0, N], [A.x0, right]));
 	const syA = scale([0, 1], [A.y1, A.y0]);
 	const pMax = $derived(scheme === 'linear' ? 6 : 2);
 	const syP = $derived(scale([0, pMax], [P.y1, P.y0]));
@@ -108,6 +112,8 @@
 		)
 	);
 	const f2 = (x: number) => x.toFixed(2);
+	const words = $derived(`${group(n)} ${n === 1 ? 'word' : 'words'}`);
+	const doublings = $derived(`${resizesSoFar} ${resizesSoFar === 1 ? 'doubling' : 'doublings'}`);
 </script>
 
 <g>
@@ -115,13 +121,14 @@
 		id="gr-title"
 		order={1}
 		label="Table"
-		value="{group(n)} words in {group(m)} slots, α = {f2(n / m)}"
+		value="{words} in {group(m)} slots, α = {f2(n / m)}"
+		note="The dashed line marks the load limit of {f2(maxLoad)}."
 	>
 		<Label
 			x={40}
 			y={44}
 			anchor="start"
-			text="{scheme === 'linear' ? 'linear probing' : 'chaining'}: {n} words in {m} slots, α = {f2(
+			text="{scheme === 'linear' ? 'linear probing' : 'chaining'}: {words} in {m} slots, α = {f2(
 				n / m
 			)}"
 			size={15}
@@ -176,7 +183,7 @@
 			<Label
 				x={480}
 				y={SY + SH + 26}
-				text="full: doubled to {recent.m} slots and rehashed all {recent.moved} words"
+				text="Doubled to {recent.m} slots and rehashed all {recent.moved} words to stay within the load limit"
 				size={13}
 				weight={700}
 				color={C.probeText}
@@ -185,37 +192,55 @@
 	{/if}
 
 	<!-- load factor -->
-	<Label x={A.x0 - 56} y={A.y0 - 18} anchor="start" text="load factor α" size={13} weight={700} />
-	<Axes sx={sxN} sy={syA} yTicks={[0, 0.5, 1]} xTicks={[0, 50, 100, 150, 200]} />
+	<Readout id="load-title">
+		<Label x={A.x0 - 56} y={A.y0 - 18} anchor="start" text="load factor α" size={13} weight={700} />
+	</Readout>
+	<Axes
+		sx={sxN}
+		sy={syA}
+		yTicks={[0, 0.5, 1]}
+		xTicks={readouts?.out ? [] : [0, 50, 100, 150, 200]}
+		yLabel={readouts?.out ? 'load factor α' : undefined}
+	/>
 	<line
 		x1={A.x0}
-		x2={A.x1}
+		x2={right}
 		y1={syA(maxLoad)}
 		y2={syA(maxLoad)}
 		stroke={C.miss}
 		stroke-width="1.2"
 		stroke-dasharray="5 4"
 	/>
-	<Label
-		x={A.x1 - 4}
-		y={syA(maxLoad) - 6}
-		anchor="end"
-		text="maximum {f2(maxLoad)}"
-		size={11}
-		color={C.missText}
-	/>
+	<Readout id="load-limit">
+		<Label
+			x={right - 4}
+			y={syA(maxLoad) - 6}
+			anchor="end"
+			text="maximum {f2(maxLoad)}"
+			size={11}
+			color={C.missText}
+		/>
+	</Readout>
 	<path d={alphaLine} fill="none" stroke={C.probe} stroke-width="2.2" stroke-linejoin="round" />
 
 	<!-- probes -->
-	<Label
-		x={P.x0 - 56}
-		y={P.y0 - 18}
-		anchor="start"
-		text="mean probes to find a word"
-		size={13}
-		weight={700}
+	<Readout id="probes-title">
+		<Label
+			x={P.x0 - 56}
+			y={P.y0 - 18}
+			anchor="start"
+			text="mean probes to find a word"
+			size={13}
+			weight={700}
+		/>
+	</Readout>
+	<Axes
+		sx={sxN}
+		sy={syP}
+		xLabel="words inserted"
+		xTicks={[0, 50, 100, 150, 200]}
+		yLabel={readouts?.out ? 'mean probes' : undefined}
 	/>
-	<Axes sx={sxN} sy={syP} xLabel="words inserted" xTicks={[0, 50, 100, 150, 200]} />
 	<path d={expLine} fill="none" stroke={C.hit} stroke-width="1.3" opacity="0.7" />
 	<path d={hitLine} fill="none" stroke={C.hit} stroke-width="3" stroke-linejoin="round" />
 	{#if n > 0}
@@ -261,13 +286,13 @@
 		id="gr-moves"
 		order={4}
 		label="Rehashing so far"
-		value="{resizesSoFar} doublings, {group(now.moved)} words reinserted"
+		value="{doublings}, {group(now.moved)} words reinserted"
 	>
 		<Label
 			x={610}
 			y={318}
 			anchor="start"
-			text="{resizesSoFar} doublings so far"
+			text="{doublings} so far"
 			size={13}
 			weight={600}
 			tabular

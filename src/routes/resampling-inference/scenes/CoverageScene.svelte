@@ -74,14 +74,14 @@
 	const P_BOT = 124;
 	const I_TOP = 196;
 	const GAP = 3.3;
-	const lo = Tween.of(() => Math.floor((pop.min - 2) / 10) * 10, {
-		duration: 600,
+	const transition = {
+		get duration() {
+			return reduced ? 0 : 600;
+		},
 		easing: cubicInOut
-	});
-	const hi = Tween.of(() => Math.ceil((pop.max + 2) / 10) * 10, {
-		duration: 600,
-		easing: cubicInOut
-	});
+	};
+	const lo = Tween.of(() => Math.floor((pop.min - 2) / 10) * 10, transition);
+	const hi = Tween.of(() => Math.ceil((pop.max + 2) / 10) * 10, transition);
 	const sx = $derived(scale([lo.current, hi.current], [X0, X1]));
 
 	const PBINS = 64;
@@ -106,8 +106,8 @@
 		const pad = 0.1 * Math.max(b - a, 0.5);
 		return [a - pad, b + pad] as const;
 	});
-	const zlo = Tween.of(() => zoom[0], { duration: 600, easing: cubicInOut });
-	const zhi = Tween.of(() => zoom[1], { duration: 600, easing: cubicInOut });
+	const zlo = Tween.of(() => zoom[0], transition);
+	const zhi = Tween.of(() => zoom[1], transition);
 	const zx = $derived(scale([zlo.current, zhi.current], [X0, X1]));
 	const FUNNEL = I_TOP - 10;
 	const I_BOT = I_TOP + ROWS * GAP;

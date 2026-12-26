@@ -1,5 +1,6 @@
 import type { Control, ExplainerSpec } from '#lib/explainer/index.ts';
 import { STRATEGIES } from './model';
+import { points } from './scenes/shared';
 
 const payoffControl = (id: 'T' | 'R' | 'P' | 'S', label: string, value: number): Control => ({
 	type: 'range',
@@ -9,7 +10,7 @@ const payoffControl = (id: 'T' | 'R' | 'P' | 'S', label: string, value: number):
 	max: 10,
 	step: 1,
 	default: value,
-	format: (v) => `${v} points`
+	format: points
 });
 
 const payoffs: Control[] = [

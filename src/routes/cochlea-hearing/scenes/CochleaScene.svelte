@@ -15,6 +15,7 @@
 	import { untrack } from 'svelte';
 	import { Axes, Label, linePath, scale } from '#lib/draw/index.ts';
 	import { Readout, type StageProps } from '#lib/explainer/index.ts';
+	import { useReadouts } from '#lib/explainer/readouts.svelte.ts';
 	import {
 		HEALTHY,
 		LENGTH_MM,
@@ -37,6 +38,7 @@
 	import { DRAWN, X0, X1, hz, membraneWidth, xAt } from './geometry';
 
 	let { step, t, params }: StageProps = $props();
+	const readouts = useReadouts();
 
 	const focus = $derived(String(step.hints?.focus ?? 'wave'));
 	const f = $derived(pitchHz(Number(params.pitch ?? 3)));
@@ -236,7 +238,7 @@
 		<Label anchor="start" x={24} y={34} text={title} size={15} weight={600} />
 	</Readout>
 
-	<Duct top={TOP} bottom={BOTTOM} {push} />
+	<Duct top={TOP} bottom={BOTTOM} {push} ticks={!readouts?.out} />
 
 	<!-- the basilar membrane -->
 	<path d={membrane} fill="var(--co-membrane)" stroke="var(--co-membrane-edge)" stroke-width="1" />

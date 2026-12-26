@@ -20,6 +20,9 @@ export const pct = (v: number, digits = 0) => `${Number((v * 100).toFixed(digits
 /** n with thousands separators. */
 export const fmt = (n: number) => n.toLocaleString('en-US');
 
+export const count = (n: number, unit: 'node' | 'link' | 'piece') =>
+	`${fmt(n)} ${unit}${n === 1 ? '' : 's'}`;
+
 /** An SVG path of full circles of radius r centred on the points (one node per circle). */
 export function circles(xs: readonly number[], ys: readonly number[], r: number): string {
 	let d = '';

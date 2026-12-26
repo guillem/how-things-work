@@ -110,14 +110,22 @@
 		size={18}
 		weight={600}
 	/>
-	<Label
-		anchor="start"
-		x={24}
-		y={68}
-		text="Each grid line is 1,000 times the one below. Times at a billion operations a second."
-		size={13}
-		muted
-	/>
+	<Readout
+		id="scale"
+		order={5}
+		label="Scale"
+		value="Each grid line is 1,000 times the one below"
+		note="Times assume a billion operations a second"
+	>
+		<Label
+			anchor="start"
+			x={24}
+			y={68}
+			text="Each grid line is 1,000 times the one below. Times at a billion operations a second."
+			size={13}
+			muted
+		/>
+	</Readout>
 
 	<Axes
 		{sx}

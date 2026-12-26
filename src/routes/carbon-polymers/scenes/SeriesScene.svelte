@@ -245,7 +245,12 @@
 	{/if}
 
 	<g transform="translate({RX} 0)">
-		<Readout id="formula" order={0} label="Chain" value={`${n.toLocaleString('en-GB')} carbons`}>
+		<Readout
+			id="formula"
+			order={0}
+			label="Chain"
+			value={n === 1 ? '1 carbon' : `${n.toLocaleString('en-GB')} carbons`}
+		>
 			<text x="0" y="96" class="halo" font-weight="700" font-size={n > 99 ? 18 : 24}
 				>{formulaN}</text
 			>

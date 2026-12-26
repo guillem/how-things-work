@@ -662,8 +662,8 @@
 
 			<!-- energy axis -->
 			<line
-				x1="14"
-				x2="14"
+				x1="22"
+				x2="22"
 				y1="566"
 				y2="140"
 				stroke="var(--stage-ink-muted)"
@@ -676,7 +676,7 @@
 					y="0"
 					class="muted"
 					text-anchor="middle"
-					transform="translate(9 350) rotate(-90)"
+					transform="translate(15 350) rotate(-90)"
 					font-size="11">filling order (roughly, energy)</text
 				>
 			</Readout>

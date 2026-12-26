@@ -43,6 +43,7 @@ test('more nodes: the drawn graph and its count of links follow', async ({ page 
 	await control(page, 'c').press('Home');
 	await expect(stage(page)).toContainText('0 links');
 	await expect(stage(page)).toContainText('500 pieces');
+	await expect(stage(page).getByText('second largest: 1 node', { exact: true })).toBeVisible();
 	expect(await read(page, 'largest:')).toBe(1);
 });
 

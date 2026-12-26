@@ -33,6 +33,7 @@
 	import Card from './Card.svelte';
 
 	let { step, params, setParam, reduced }: StageProps = $props();
+	const descriptionId = $props.id();
 
 	const view = $derived(step.hints?.view === 'forces' ? 'forces' : 'browse');
 	const forceSel = $derived(String(params.force ?? 'all') as Force | 'gravity' | 'all');
@@ -309,7 +310,8 @@
 				opacity={opacityOf(c.p.key)}
 				role="button"
 				tabindex="0"
-				aria-label="{c.p.name}: show details"
+				aria-label="{c.p.symbol} {c.p.name}: show details"
+				aria-describedby="{descriptionId}-{c.p.key}"
 				onclick={() => select(c.p.key)}
 				onkeydown={(e) => {
 					if (e.key !== 'Enter' && e.key !== ' ') return;
@@ -318,6 +320,9 @@
 					select(c.p.key);
 				}}
 			>
+				<desc id="{descriptionId}-{c.p.key}"
+					>Charge {thirds(c.p.charge3)}, spin {spinText(c.p.spin)}, mass {massLine(c.p)}</desc
+				>
 				{@render cellBody(c)}
 			</g>
 		{:else}

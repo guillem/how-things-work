@@ -17,10 +17,9 @@ test(
 	async ({ page }) => {
 		await page.goto('./rlhf-alignment/#compare');
 		await expect(stage(page)).toContainText('100 by the rater');
-		await page
-			.getByRole('button', { name: /^Prefer answer #/ })
-			.first()
-			.click();
+		const first = page.getByRole('button', { name: /^Prefer answer #/ }).first();
+		await expect(first).toHaveAccessibleDescription(/This is a common problem with any baby/);
+		await first.click();
 		await expect(stage(page)).toContainText('100 by the rater, 1 by you');
 		await expect(stage(page)).toContainText(/You preferred #\d+ to #\d+; the rater would pick it/);
 		// the keyboard works too

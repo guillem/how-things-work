@@ -1526,6 +1526,103 @@ test.describe('chart axes on a phone', () => {
 	}
 });
 
+test.describe('at the narrowest phone width', () => {
+	test.use({ viewport: { width: 320, height: 720 }, hasTouch: true, reducedMotion: 'reduce' });
+
+	test('hash tables: the limit under the plot tracks when the table grows', async ({ page }) => {
+		await page.goto('./hash-tables-bloom-filters/#resize');
+		await expect(readouts(page)).toContainText('load limit of 0.75');
+		await expect(readouts(page)).toContainText('200 words in 512 slots');
+		await range(page, 'maxLoad').press('End');
+		await expect(readouts(page)).toContainText('load limit of 0.95');
+		await expect(readouts(page)).toContainText('200 words in 256 slots');
+		await expect(drawing(page)).toContainText('words inserted');
+	});
+
+	test('nuclear-fission: the full mass scale and both energy losses are visible', async ({
+		page
+	}) => {
+		await page.goto('./nuclear-fission/#energy');
+		await expect(readouts(page)).toContainText('202.4 MeV');
+		await expect(readouts(page)).toContainText('−9.06 carried away by antineutrinos');
+		await expect(readouts(page)).toContainText('−0.35 in decays still to come');
+		await expect(drawing(page).getByText('250', { exact: true })).toBeVisible();
+	});
+
+	test('exoplanets: the census keeps the date of the partial year with the total', async ({
+		page
+	}) => {
+		await page.goto('./exoplanets/#census');
+		await expect(readouts(page)).toContainText('NASA Exoplanet Archive through 2026-10-14');
+		await expect(readouts(page)).toContainText('Known exoplanets');
+		await expect(drawing(page)).toContainText('Kepler');
+	});
+
+	for (const [url, title, caption] of [
+		['./ocean-acidification/#revelle', 'CO₂ in the air (ppm)', 'Rule of thumb'],
+		['./radiative-convective-column/#unstable', 'temperature (K)', 'Unstable layers']
+	] as const) {
+		test(`${url}: the caption under the stage leaves the horizontal axis uncovered`, async ({
+			page
+		}) => {
+			await page.goto(url);
+			await expect(readouts(page)).toContainText(caption);
+			// Axes ignore pointers. Hit-test the painted title and card backgrounds
+			// without moving them. A blank card painted on top used to hide the title.
+			await page.addStyleTag({
+				content:
+					'.stage svg :is(text.axis-title, rect) { pointer-events: visiblePainted !important }'
+			});
+			await drawing(page).getByText(title, { exact: true }).click({ trial: true });
+		});
+	}
+
+	for (const [url, label] of [
+		['./epidemics/#threshold', '100%'],
+		['./immune-system/#standoff', 'free virus'],
+		['./solar-cells/#voc', '50,000'],
+		['./cancer/#balance', '300']
+	] as const) {
+		test(`${url}: complete chart labels stay inside the drawing`, async ({ page }) => {
+			await page.goto(url);
+			if (url === './solar-cells/#voc') await range(page, 'suns').press('End');
+			const labels = drawing(page).locator('text.tick, text.axis-title');
+			await expect(labels.filter({ hasText: label }).first()).toBeVisible();
+			await page.evaluate(() => document.fonts.ready.then(() => undefined));
+			await expect
+				.poll(() =>
+					labels.evaluateAll((items) =>
+						items.flatMap((item) => {
+							const stage = item.closest('svg')!.getBoundingClientRect();
+							const box = item.getBoundingClientRect();
+							return box.left < stage.left ||
+								box.right > stage.right ||
+								box.top < stage.top ||
+								box.bottom > stage.bottom
+								? [item.textContent]
+								: [];
+						})
+					)
+				)
+				.toEqual([]);
+		});
+	}
+
+	test('photosynthesis: the marker for sugar is fully visible', async ({ page }) => {
+		await page.goto('./photosynthesis/#equation');
+		await expect(readouts(page)).toContainText('sugar to the rest of the plant');
+		const marker = drawing(page).getByText('4', { exact: true }).locator('..').locator('circle');
+		await expect(marker).toBeVisible();
+		expect(
+			await marker.evaluate(
+				(circle) =>
+					circle.getBoundingClientRect().bottom <=
+					circle.closest('svg')!.getBoundingClientRect().bottom
+			)
+		).toBe(true);
+	});
+});
+
 test.describe('on a wide screen', () => {
 	test.use({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
 

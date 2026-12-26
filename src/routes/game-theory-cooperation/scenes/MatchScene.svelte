@@ -11,7 +11,7 @@
 	import { Axes, Label, linePath, scale } from '#lib/draw/index.ts';
 	import { Readout, type StageProps } from '#lib/explainer/index.ts';
 	import { CLASSIC, playMatch, strategy, tournament, type StrategyId } from '../model';
-	import { moveColor, pts } from './shared';
+	import { moveColor, points, pts } from './shared';
 
 	let { step, t, params, reduced }: StageProps = $props();
 
@@ -207,7 +207,7 @@
 			stroke-linejoin="round"
 		/>
 	{/if}
-	<Readout id="a" order={2} label={nameA} value="{sa} points" color="var(--gt-a)">
+	<Readout id="a" order={2} label={nameA} value={points(sa)} color="var(--gt-a)">
 		<Label
 			x={sx(shown) + 10}
 			y={labelY.ya}
@@ -219,7 +219,7 @@
 			tabular
 		/>
 	</Readout>
-	<Readout id="b" order={3} label={nameB} value="{sb} points" color="var(--gt-b)">
+	<Readout id="b" order={3} label={nameB} value={points(sb)} color="var(--gt-b)">
 		<Label
 			x={sx(shown) + 10}
 			y={labelY.yb}

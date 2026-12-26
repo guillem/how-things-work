@@ -12,7 +12,7 @@
 	import { Label, cycle } from '#lib/draw/index.ts';
 	import { Readout, type StageProps } from '#lib/explainer/index.ts';
 	import { CLASSIC, payoff, playMatch, rng, strategy, type Move, type StrategyId } from '../model';
-	import { moveColor } from './shared';
+	import { moveColor, points } from './shared';
 
 	let { t, params, reduced, setParam }: StageProps = $props();
 
@@ -186,7 +186,7 @@
 	{/each}
 
 	<!-- totals -->
-	<Readout id="you" order={2} label="You" value="{sum(mine)} points" color="var(--gt-you)">
+	<Readout id="you" order={2} label="You" value={points(sum(mine))} color="var(--gt-you)">
 		<Label
 			x={936}
 			y={YOU + 8}
@@ -198,7 +198,7 @@
 			tabular
 		/>
 	</Readout>
-	<Readout id="them" order={3} label={opp.name} value="{sum(yours)} points" color="var(--gt-them)">
+	<Readout id="them" order={3} label={opp.name} value={points(sum(yours))} color="var(--gt-them)">
 		<Label
 			x={936}
 			y={THEM + 8}
@@ -246,7 +246,7 @@
 					<Label
 						x={210 + (560 * row.v) / Math.max(1, best)}
 						y={82 + i * 32}
-						text="{row.v} points"
+						text={points(row.v)}
 						size={13}
 						weight={600}
 						anchor="start"

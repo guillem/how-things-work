@@ -144,10 +144,14 @@ test('clicking a codon in the table names its amino acid and its other codons', 
 	page
 }) => {
 	await page.goto('./dna-to-protein/#code-table');
-	await page.getByRole('button', { name: 'UGG: tryptophan' }).click();
+	const trp = page.getByRole('button', { name: 'UGG Trp', exact: true });
+	await expect(trp).toHaveAccessibleDescription('tryptophan');
+	await trp.click();
 	await expect(stage(page)).toContainText('Trp · tryptophan');
 	await expect(stage(page)).toContainText('its only codon');
-	await page.getByRole('button', { name: 'CUA: leucine' }).click();
+	const leu = page.getByRole('button', { name: 'CUA Leu', exact: true });
+	await expect(leu).toHaveAccessibleDescription('leucine');
+	await leu.click();
 	await expect(stage(page)).toContainText('6 codons for it:');
 	await expect(stage(page)).toContainText('UUA UUG CUU CUC CUA CUG');
 });

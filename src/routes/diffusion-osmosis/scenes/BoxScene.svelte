@@ -16,6 +16,7 @@
 	 */
 	import { Axes, Label, clamp, linePath, scale } from '#lib/draw/index.ts';
 	import { Readout, type StageProps } from '#lib/explainer/index.ts';
+	import { useReadouts } from '#lib/explainer/readouts.svelte.ts';
 	import { BOX, Walkers, dyeBox, dyeD, profile, rmsFromCorner, spreadTime } from '../model';
 
 	let { step, t, params, reduced }: StageProps = $props();
@@ -29,11 +30,14 @@
 	const STILL = 8;
 
 	// ---- geometry ----------------------------------------------------------------------------
-	const S = 2.6;
-	const BX = 40;
+	// Leave room for the percentage labels while keeping the bars aligned
+	// with their slices of the water above.
+	const readouts = useReadouts();
+	const S = $derived(readouts?.out ? 2.35 : 2.6);
+	const BX = $derived(readouts?.out ? 90 : 40);
 	const BY = 52;
-	const BW = BOX.w * S;
-	const BH = BOX.h * S;
+	const BW = $derived(BOX.w * S);
+	const BH = $derived(BOX.h * S);
 	const px = (x: number) => BX + x * S;
 	const py = (y: number) => BY + y * S;
 

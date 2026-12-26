@@ -259,7 +259,10 @@
 			class="ball"
 			role="button"
 			tabindex="0"
-			aria-label="{symbolOf(b.tk)} ({colourName(b.colour, b.anti)}): take it out"
+			aria-label="{symbolOf(b.tk)} {frac(charge3Of(b.tk))} ({colourName(
+				b.colour,
+				b.anti
+			)}): take it out"
 			onclick={() => remove(b.i)}
 			onkeydown={(e) => {
 				if (e.key !== 'Enter' && e.key !== ' ') return;
@@ -328,7 +331,7 @@
 			edge="var(--sm-quark)"
 			size={24}
 			disabled={full}
-			ariaLabel="Add quark {f}"
+			action="Add quark"
 			onpress={() => add(f)}
 		/>
 		<Pad
@@ -342,7 +345,7 @@
 			edge="var(--sm-quark)"
 			size={24}
 			disabled={full}
-			ariaLabel="Add antiquark {f}"
+			action="Add antiquark"
 			onpress={() => add(`~${f}`)}
 		/>
 	{/each}
@@ -354,7 +357,6 @@
 		label="Clear"
 		size={14}
 		disabled={tokens.length === 0}
-		ariaLabel="Empty the bag"
 		onpress={() => save([])}
 	/>
 

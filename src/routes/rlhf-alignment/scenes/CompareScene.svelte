@@ -18,6 +18,7 @@
 	import { num, pct, promptOf, scoreColor, wrap } from './shared';
 
 	let { step, params, reduced }: StageProps = $props();
+	const descriptionId = $props.id();
 
 	const prompt = $derived(promptOf(params));
 	const id = $derived(prompt.id);
@@ -139,11 +140,13 @@
 				class="card"
 				role="button"
 				tabindex="0"
-				aria-label="Prefer answer #{c.i + 1}: {prompt.answers[c.i].text}"
+				aria-label="Prefer answer #{c.i + 1} · This one"
+				aria-describedby="{descriptionId}-{c.k}"
 				transform="translate({c.x} 60)"
 				onclick={() => pick(c.i)}
 				onkeydown={(e) => onkey(e, () => pick(c.i))}
 			>
+				<desc id="{descriptionId}-{c.k}">{prompt.answers[c.i].text}</desc>
 				<rect class="ring" x="-4" y="-4" width="452" height="232" rx="14" />
 				<rect width="444" height="224" rx="10" fill="var(--surface)" stroke="var(--border)" />
 				<Label
@@ -183,7 +186,7 @@
 			class="card"
 			role="button"
 			tabindex="0"
-			aria-label="Skip this pair"
+			aria-label="Skip pair"
 			onclick={() => skip(id)}
 			onkeydown={(e) => onkey(e, () => skip(id))}
 		>

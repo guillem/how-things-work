@@ -369,7 +369,12 @@
 			{#if !off}
 				<circle cx={sx(gInt)} cy={sy(nNow)} r="4" fill={stateColour} />
 			{:else}
-				<Label x={sx(gInt)} y={PY0 - 8} text="off the chart ↑" color="var(--fi-super)" />
+				<Label
+					x={Math.min(sx(gInt), PX1 - 20)}
+					y={PY0 - 8}
+					text="off the chart ↑"
+					color="var(--fi-super)"
+				/>
 			{/if}
 			<Readout id="legend" label="dashed: 1,000 × kᵍ, the average">
 				<line

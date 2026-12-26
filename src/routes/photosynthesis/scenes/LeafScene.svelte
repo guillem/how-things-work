@@ -732,7 +732,7 @@
 				order={4}
 				label="sugar to the rest of the plant"
 				marker={4}
-				at={[232, 590]}
+				at={[168, 564]}
 				opacity={settled}
 			>
 				<Label

@@ -32,7 +32,12 @@
 		Math.max(2.2, ...mol.atoms.map((a) => Math.hypot(a.pos[0], a.pos[1], a.pos[2])))
 	);
 	const pxTarget = $derived(clamp(270 / extent, 40, 150));
-	const px = Tween.of(() => pxTarget, { duration: 700, easing: cubicInOut });
+	const px = Tween.of(() => pxTarget, {
+		get duration() {
+			return reduced ? 0 : 700;
+		},
+		easing: cubicInOut
+	});
 	const project = $derived(projector(yaw, pitch, CX, CY));
 	const k = $derived(px.current / 60);
 

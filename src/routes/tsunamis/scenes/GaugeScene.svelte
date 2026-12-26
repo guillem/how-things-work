@@ -101,15 +101,6 @@
 
 <g class="gauge-scene">
 	<!-- Crescent City -->
-	<Label
-		x={80}
-		y={20}
-		text="Crescent City tide gauge, 11–12 March 2011 (real record)"
-		size={14}
-		weight={600}
-		halo={false}
-		anchor="start"
-	/>
 	<Axes
 		{sx}
 		{sy}
@@ -203,7 +194,17 @@
 		order={1}
 		label="Crescent City"
 		value="{nf(ccNow.v - ccNow.tide)} m above the tide at {hoursMinutes((fromMin + ccNow.k) * 60)}"
+		note="Tide gauge, 11–12 March 2011"
 	>
+		<Label
+			x={80}
+			y={20}
+			text="Crescent City tide gauge, 11–12 March 2011 (real record)"
+			size={14}
+			weight={600}
+			halo={false}
+			anchor="start"
+		/>
 		<Label
 			x={920}
 			y={20}

@@ -414,7 +414,7 @@
 			class:refused={!ok}
 			role="button"
 			tabindex="0"
-			aria-label={on ? `Remove the ${KIND[p.f]}` : `Add ${LABEL[p.f]} (${KIND[p.f]})`}
+			aria-label="{on ? 'Remove' : 'Add'} {LABEL[p.f]} {KIND[p.f]}"
 			aria-pressed={on}
 			onpointerdown={(e) => grab(e, p.f)}
 			onkeydown={(e) => onKey(e, () => place(p.f))}

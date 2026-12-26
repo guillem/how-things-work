@@ -208,11 +208,11 @@
 	{/each}
 	<Readout id="truth">
 		<Label
-			x={sx(r2) + 10}
-			y={syOut(-5) + 13}
+			x={sx((r1 + r2) / 2)}
+			y={syOut(-5) + 34}
 			text="the two targets, {Math.round(gap)} m apart"
 			size={11}
-			anchor="start"
+			anchor="middle"
 			muted
 		/>
 	</Readout>
