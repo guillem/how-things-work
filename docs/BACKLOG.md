@@ -1,58 +1,172 @@
 # Backlog
 
-What to build next, and in what order. The list of topics itself lives in
-[`TOPICS.md`](TOPICS.md) (the catalogue — content only, never edited except to tick the
-checklist); this file is about **order and open work**. Where we are right now is in
-[`STATUS.md`](STATUS.md); how long things took is in [`TIMELOG.md`](TIMELOG.md).
+## Roadmap after v1.3.5
 
-## Rules for picking the next topic
+Reviewed 25–26 December 2026. The [catalogue](TOPICS.md) is complete. Its 200 explainers span
+11 subjects and 1,950 steps. The [release history](STATUS.md) distinguishes live work from
+local fixes. [Paths](PATHS.md) currently offers one 16-stop introduction to language models.
 
-1. A topic is ready to build once all its prerequisites are built (catalogue rule).
-2. **Wave 1: one topic per category first**, preferring topics with no prerequisites and no
-   `Needs` (external data), so each category gets a first page and the shared components appear
-   early. Within that, prefer topics that introduce a new interaction kind (`manipulate`,
-   `simulate`, `step`, `build`, `explore`) — the first topic of each kind builds the shared
-   components that later topics reuse.
-3. After wave 1, build whatever has become ready, favouring topics that unlock many others.
-4. A topic with a `Needs` field cannot start until the data source is chosen and documented;
-   if it is not available, ask the user (catalogue rule: never invent data).
+### Recommended order
 
-## Wave 1 — one topic per category
+1. **Try a short beginner path.** “Start here” offers 39 choices. The only guided reading
+   takes an estimated 4 hours 57 minutes and starts at level 1. Offer **A day outdoors**
+   alongside the beginner list, keeping `?level=0` intact. Its 33 steps follow sunlight
+   from a shadow to the breeze at the shore. All four lessons are level 0 and have no
+   prerequisites. Test whether a reader can start on a phone, leave midway, resume from
+   the right step and reach the last stop. Keep the existing language-model path working.
+2. **Close the most consequential source gaps.** The original [Unconfirmed table](DATA-SOURCES.md#unconfirmed)
+   still has 15 rows. Some need a source comparison, others need permission information.
+   Start with the NIST extracts used across five topics, especially the steam tables and
+   tissue coefficients. Then check terms for the deep-time oxygen workbook.
+   Keep the [non-commercial terms](DATA-SOURCES.md#non-commercial) with their files.
+   For each dataset, record the version, source, terms, changes and on-page credit.
+   Check generated values against the primary source when available. Resolve the specific
+   question before changing a dataset.
+3. **Add a climate path** once the short path has proved easy to use. Its 55 steps connect
+   a cell to the whole atmosphere. All four lessons are level 1. Keep the existing climate
+   scenarios separate from the simpler carbon-cycle model, and verify that the notes
+   explain why their future CO₂ estimates differ.
+4. **Keep the new interaction checks fast.** Every step now has a desktop width check.
+   Extend the 320 px examples when a lesson adds an unusual chart, long equation or
+   control that changes another slider’s limits. Exercise the full set of widths and
+   endpoints when shared controls change. Check that the diagram, thumb, label and
+   accessible value agree after both shrinking and expanding a scale.
+5. **Catch dashboard drift.** Check the dashboard’s topic lists and totals against the
+   catalogue during roadmap edits. Keep the live test counts tied to the last successful
+   release, even when a later tag fails its checks.
+6. **Try the interactive diagrams with VoiceOver and Voice Control.** Start with the
+   codon table, bridge comparison, particle chart and answer preferences. Check whether a
+   reader can name a visible choice, hear the relevant details and confirm the selection.
+   In a separate scan at 320 and 1,280 px, axe flagged 19 distinct steps for a possible
+   mismatch between the visible label and the accessible name. The rule sometimes joins
+   separate SVG labels into one word (for example, “Beam129%”). Other buttons put detail
+   in the description. At 1,280 px Chrome exposed the expected names for all 179
+   flagged button appearances. A sample button in each of the 19 steps responded to
+   both Enter and Space. Check the spoken experience before changing the names.
+7. **Try the densest diagrams by touch.** Start by placing a component between two
+   pegs in `electric-circuits/#build` and joining two points in `bridges-structures/#build`.
+   Try again after a mistaken tap. Compare with `transformers/#explore`, where the
+   reader can also choose a token with a slider. For any task that still needs a
+   precise tap, try larger targets or an equivalent list below the diagram.
 
-| Category                | Topic                  | Kind       | Level | Why this one                                                            | State |
-| ----------------------- | ---------------------- | ---------- | ----- | ----------------------------------------------------------------------- | ----- |
-| Biology                 | `photosynthesis`       | simulate   | 1     | Already built — the quality reference                                   | done  |
-| Body & Medicine         | `epidemics`            | simulate   | 1     | No prerequisites, no data; first agent-based model and live plot        | done  |
-| Mathematics             | `unit-circle`          | manipulate | 1     | No prerequisites; first draggable handle + linked graph; unlocks 3      | done  |
-| Computing               | `sorting`              | step       | 1     | No prerequisites; first algorithm-stepping topic; unlocks Turing m.     | done  |
-| Physics                 | `newtons-laws`         | simulate   | 1     | No prerequisites; unlocks 6 topics in Physics, Space and Energy         | done  |
-| Space                   | `sun-earth-moon`       | manipulate | 1     | No prerequisites, no data                                               | done  |
-| Information & Networks  | `pagerank`             | build      | 2     | The only topic in the category without prerequisites; first `build`     | done  |
-| Artificial Intelligence | `learning-from-data`   | manipulate | 1     | No prerequisites; unlocks gradient descent and reinforcement learning   | done  |
-| Earth & Climate         | `atmosphere-weather`   | simulate   | 2     | The only topic in the category with neither prerequisites nor `Needs`   | done  |
-| Chemistry & Materials   | `atoms-periodic-table` | build      | 1     | The root of the category; element data from mendeleev (PubChem blocked) | done  |
-| Energy & Machines       | `bridges-structures`   | build      | 1     | Every topic here has a prerequisite; this one needs only Newton         | done  |
+   Of 526 steps with interactive drawings, 87 at 320 px and 80 at 390 px had two
+   small controls with centres less than 24 CSS pixels apart. Each control measured
+   less than 24 px in at least one dimension. These counts guide hands-on testing.
+   The scan cannot tell how snapping, overlapping shapes or equivalent controls affect
+   a task. See the [W3C guidance on target size](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html).
 
-Batch 2 also takes `electric-circuits` (unlocks 4) and `binary` (unlocks 7), per rule 3.
+| Proposed reading            | Order using existing slugs                                                   | Estimated time |
+| --------------------------- | ---------------------------------------------------------------------------- | -------------- |
+| A day outdoors              | `shadows-and-pinholes` → `blue-sky-red-sunset` → `cloud-base` → `sea-breeze` | 39 min         |
+| How carbon warms the planet | `the-cell` → `photosynthesis` → `carbon-cycle` → `greenhouse-effect`         | 80 min         |
 
-Batch 3 took `graph-search` and `chaos-fractals` (the first `explore` topic). Other candidates:
-`ecosystems`, `electric-circuits` (unlocks 4 topics),
-`binary` (unlocks 7 topics in Computing and Networks).
+Times are sums of the current topic cards. Both proposed orders passed the existing path
+validator and include every listed prerequisite before it is needed. The short climate path
+introduces the subject before the more advanced [earlier suggestions](grok_paths.md#later-paths).
+Implement selected readings in [PATHS.md](PATHS.md) and update the path tests.
 
-## Open after the backlog round (2026-10-17)
+**Make the long path easier to start.** Show an estimated time beside each chapter,
+calculated from its cards. Counting takes 28 minutes, The network 62, The model 99,
+and Training and serving 108. The first two lessons form a self-contained introduction.
+Offer a stopping point after Counting and a way to resume at The network. Seven
+prerequisites appear outside the path in the later chapters. Keep their “Read first”
+links separate so a detour for calculus does not change the 16-stop progress count.
 
-All 100 topics are built and ticked. The backlog round of 2026-10-17 (one agent per package in a
-local worktree, merged into `main`) cleared almost everything that was open; what it did is in
-`docs/STATUS.md` and the git log. Data licences are listed in [`DATA-SOURCES.md`](DATA-SOURCES.md).
+**Sharing a path.** A link with `?path=` opens the right list but serves the homepage's
+title, description and image to link previews. If readers share the short path, give
+each path a static page with its own title, estimated time, first stop and preview.
+Keep existing query links working. Check the generated HTML before JavaScript runs
+and try opening a shared link halfway through a reading.
 
-**Still open (not decided, or waiting on someone else)**
+### Open work and decisions
+
+- **Visual design.** Choose how to show the fusion field line winding around the plasma.
+  The earlier attempts are described [below](#open-choices-from-the-original-catalogue).
+- **Model fidelity.** The cochlea model compresses loud sounds less than measurements of the
+  basal cochlea suggest. Any change needs a shared check with `cochlea-hearing`.
+  The CO₂ isobars in `heat-pumps-refrigeration` are coarse near the critical point.
+  Keep the combined-cycle default at 1,650 K for now. Interleaving the economizers would be a
+  separate modelling change.
+- **Editorial follow-up.** Review the contraction fragments in the `secret-codes` word list.
+  Three catalogue notes need the author's decision. The `ant-trails` pitfall says the ants
+  stayed, `secret-codes` lacks a “leads to” entry, and `gas-turbines-combined-cycle` names
+  NASA Glenn data while the page uses GRI-Mech coefficients.
+- **Expansion.** The five possible moves from level 2 to 3 are `black-holes`, `big-bang`,
+  `medical-imaging`, `gps` and `standard-model`. The five Reserve entries and the
+  [runners-up](proposals/topics-200/README.md) remain candidates. Defer new topics and
+  level changes until the author chooses them.
+- **Maintenance.** The October list of 61 unused names covered the first 100 topics.
+  The December scan found **183 candidates in 122 files** (164 exports, 19 types).
+  Reproduce with Knip 6.58.0, `--include exports,types` and a copy of
+  [knip.json](../knip.json) with `"ignoreExportsUsedInFile": true`. Review in the context
+  of each lesson. Some symbols document model inputs or are generated. Do not delete the
+  list wholesale.
+
+### Closed or corrected in this review
+
+- v1.3.1 released the last six topics' polish. The [earlier audit](status-history.md)
+  covered 101–155 and v1.3.2 released the fixes for 156–200 on 2026-10-30.
+- At 320 px, **145 of 1,950 steps** extended beyond the viewport before the review.
+  Opening the notes raised the count to 149. After the fixes both counts were zero
+  for the same steps. The check compares the document’s scroll width with the viewport
+  after each step change. It also passed at 390, 640, 641, 768 and 1,280 px.
+- In the **unreleased** changes, the combined-cycle lesson now lets the reader cross 60%
+  at 1,600 K. At an 18:1 pressure ratio, 12 MPa and a 10 K pinch, one, two and three
+  levels yield 59.4%, 60.5% and 61.1%. The desktop and phone heat bars use the same basis.
+- Deep time shows the time unit on a phone, the metal lesson points to the temperature
+  reading on both screen sizes, and the Turing-patterns test checks that a flat dish
+  develops a new pattern when the diffusion ratio rises.
+- The exchange arrows now clear the salt pile in `dissolving-sugar-and-salt/#full`.
+  The energy label sits beside its bar, clear of the particle caption, in
+  `vibrations-and-sound/#distance`.
+- The [December checks](DATA-SOURCES.md#primary-source-checks-2026-12-25) resolve the
+  RCMIP and PhanDA licence entries and verify all 275 annual rows against the Global
+  Carbon Project workbook. All five food pH ranges match the archived FDA table. The checks
+  confirm terms for three non-commercial sources and record the solar,
+  tissue, star and NIST findings. The Arrhenius note now converts
+  the slope to an activation energy and distinguishes nearby calibration temperatures.
+- The solar-cell graph now distinguishes a conducting cell at 0.875 V from the open
+  circuit at about 0.877 V. Linked sliders follow changes to their limits in seven lessons.
+- Switching from a periodic wave to the unit circle turns −30° into 330° and keeps a
+  complete 360° turn. The wing applies each step’s angle limits and remembers the
+  stall setting when the reader returns. Outgoing diagrams and phone fields stop
+  accepting input as the next step appears.
+- In a 390 px phone test, a page pan could interrupt a drag. A bridge pier reached 5 m
+  into a 12.5 m gap, the angle stopped at 42° on its way to 90°, and the picture
+  picker stopped at row 6 of 12. The [touch tests](../e2e/touch.e2e.ts) check all
+  three destinations and verify that a swipe beside a handle still scrolls the page.
+  The [landscape checks](../e2e/picture-picking.e2e.ts) cover a separate problem.
+  A tap used to move the picture before the selected pixel or block was calculated.
+- Two lift coefficients now match NASA's printed wind-tunnel tables. Three ice-core
+  averages include previously skipped temperatures. The rocket model uses the published
+  atmosphere table up to and including its last sample at 500 km.
+- The colour lesson uses the CIE's licensed tables. It now distinguishes a weak
+  short-wave response from zero and checks all 1,030,301 slider combinations for a
+  closest match. For the light bulb that is red 0.76, green 0.51 and blue 0.16.
+- **Word vectors on a slow connection.** The first comparison uses ten exact rows.
+  The full vocabulary of 3,292 words loads with the first diagram that needs it.
+  The median time to the first complete word comparison fell from **3.89 to 1.91 s**.
+  JavaScript transferred on that visit fell from 514 to 147 kB. Opening search directly
+  took 3.96 s before and 3.88 s after. These were three cold Chrome runs per page and
+  version on localhost with gzip, reduced motion, 150 ms latency and a simulated
+  1.6 Mbit/s download. The timer ended when the diagram contained the requested data.
+  The half-megabyte build warning still applies to full search.
+- The same lesson now lists all ten neighbours and all five analogy results on phones.
+  Repeated words show how the expression simplifies. Across the site, a failed diagram
+  download leaves the narrative available and offers to reload the current step.
+- In the three text lessons, the phone editor now uses 16 px text and a 38 px example
+  picker. An eight-step check at six widths covered empty text, line breaks, long runs of
+  punctuation, Chinese characters and emoji. The default desktop example now shows
+  every merge it promises.
+
+## Open choices from the original catalogue
 
 - nuclear-fusion: the redrawn q = 3 field line on the confinement step still reads like stacked
   loops. The plasma is drawn as a flat band, not a tube, so a winding line has no surface to read
   against; it needs a real torus outline or a cross-section inset (a design decision; two
   attempts reverted).
-- solar-cells: re-run `scripts/data/solar-cells/build-records.mjs` when NLR adds LONGi's newer
-  records (re-checked 2026-10-17: the chart is still the 2026-08-14 one).
+- solar-cells: re-run the record builder when NLR updates its workbook. All eight records
+  matched on 2026-12-25. See the [source checks](DATA-SOURCES.md#primary-source-checks-2026-12-25).
 - photosynthesis: the pigment curves stay smooth Gaussian approximations; PhotochemCAD's measured
   spectra carry only a copyright notice (no permission to redistribute). Ask the authors, or find
   an openly licensed set.
@@ -97,70 +211,41 @@ local worktree, merged into `main`) cleared almost everything that was open; wha
   gravitational-waves: the leading-order chirp fit gives about 36 suns against the published 30.
   transistors-chipmaking: three of Rupp's unnamed points named by year and count.
 
-**Process note**: the Anthropic API credit for `make review` ran out on 2026-10-15 (none until
-November); the last ten fact-checks were done in-house by an agent that reviews with web search
-and then applies the fixes.
+## Historical build order
 
-## After v1.3.0 (2026-10-24): the roadmap
+The first 100 topics were complete by 2026-10-15. All 100 additions in the
+[proposal](TOPICS-PROPOSAL.md) followed by v1.3.0. See the [time log](TIMELOG.md) for estimates.
 
-All 200 catalogue topics are live (the original 100 and all 100 additions from
-[`TOPICS-PROPOSAL.md`](TOPICS-PROPOSAL.md)). Nothing is left to build in the catalogue. What is
-left, in the suggested order:
+### How the first wave was chosen
 
-1. ~~**Polish the last six topics (Codex-built).**~~ Done 2026-10-24, released as v1.3.1:
-   a Claude code review of `f81f896d..v1.3.0` found no wrong physics and no number in the text
-   that disagrees with the models; its scene, audio, colour and test findings were fixed in
-   three worktrees (see STATUS). Left, minor: dissolving's exchange arrows sit close to the salt
-   pile on `full`; metal's skin-temperature dial is hidden on phones; on the sound topic's
-   distance step the energy-bar label sits close to the caption.
-2. ~~**Content audit of the proposal's 100.**~~ Done 2026-10-30 (not yet released): every topic
-   156–200 reviewed (`scripts/local-review.mjs`, Claude), and the fixes checked and committed
-   (`43f026be..2b9974f8`, one commit per topic for the last 15). Left, needing a decision or a
-   download: gas-turbines' one-level plant already reaches 60.5%, so the catalogue's "climb past
-   60 percent" isn't shown (a 1,600 K default would show 59.4 → 61.1% but changes every quoted
-   number; or interleave the HRSG economizers); hearing's shared cochlea model squeezes loud
-   sounds less than measured basal cochleas (disclosed on the page; retuning touches
-   cochlea-hearing); secret-codes' word list keeps contraction fragments (DON, LL, VE, RE:
-   regenerate from Gutenberg #11); heat-pumps' CO₂ isobars are coarse near the critical point;
-   catalogue wording (ant-trails' Pitfall says the ants stayed, secret-codes has no "leads
-   to", gas-turbines names NASA Glenn data while the page uses GRI-Mech).
-3. **Paths.** One path ships (language models). Candidates now that level 0 exists: a "Start
-   here" path through level 0, and a climate path (needs carbon-cycle before
-   greenhouse-effect).
-4. **Small leftovers:** a regression test for turing-patterns' flat-dish restart (a builder's
-   follow-up, still missing); the 61 unused exports below; deep-time's axis unit on phones.
-5. **Decisions for the user** (the proposal's open questions not yet answered): the re-levelling
-   footnote (move black-holes, big-bang, medical-imaging, gps or standard-model from level 2 to
-   3?), the Reserve (five candidates left in `TOPICS.md`), and the runners-up in
-   [`proposals/topics-200/README.md`](proposals/topics-200/README.md) (the LLM ladder's second
-   wave, the water cycle). Any new topic needs the user's go-ahead first. Also the six choices
-   under "For the user to decide" above.
+1. A topic is ready to build once all its prerequisites are built (catalogue rule).
+2. **Wave 1: one topic per category first**, preferring topics with no prerequisites and no
+   `Needs` (external data), so each category gets a first page and the shared components appear
+   early. Within that, prefer topics that introduce a new interaction kind (`manipulate`,
+   `simulate`, `step`, `build`, `explore`) — the first topic of each kind builds the shared
+   components that later topics reuse.
+3. After wave 1, build whatever has become ready, favouring topics that unlock many others.
+4. A topic with a `Needs` field cannot start until the data source is chosen and documented;
+   if it is not available, ask the user (catalogue rule: never invent data).
 
-## Site and framework work
+### Wave 1 — one topic per category
 
-- **Index search and filters — done (2026-10-17).** Adding a reader level later (elementary,
-  postgraduate...): add its row to the Levels table in `docs/TOPICS.md` (the user's call), then
-  widen `Level` and `levelNames` in `src/lib/catalog-parse.ts` and the parser's level check; the
-  index's Level filter and the cards pick it up from there. If levels stop being numbers that sort
-  from easiest to hardest, the filter's ordering (numeric) needs a look too. With ~200 topics the
-  Area chips take five rows on a phone; collapse them into a menu there if that feels heavy.
+| Category                | Topic                  | Kind       | Level | Why this one                                                            | State |
+| ----------------------- | ---------------------- | ---------- | ----- | ----------------------------------------------------------------------- | ----- |
+| Biology                 | `photosynthesis`       | simulate   | 1     | Already built — the quality reference                                   | done  |
+| Body & Medicine         | `epidemics`            | simulate   | 1     | No prerequisites, no data; first agent-based model and live plot        | done  |
+| Mathematics             | `unit-circle`          | manipulate | 1     | No prerequisites; first draggable handle + linked graph; unlocks 3      | done  |
+| Computing               | `sorting`              | step       | 1     | No prerequisites; first algorithm-stepping topic; unlocks Turing m.     | done  |
+| Physics                 | `newtons-laws`         | simulate   | 1     | No prerequisites; unlocks 6 topics in Physics, Space and Energy         | done  |
+| Space                   | `sun-earth-moon`       | manipulate | 1     | No prerequisites, no data                                               | done  |
+| Information & Networks  | `pagerank`             | build      | 2     | The only topic in the category without prerequisites; first `build`     | done  |
+| Artificial Intelligence | `learning-from-data`   | manipulate | 1     | No prerequisites; unlocks gradient descent and reinforcement learning   | done  |
+| Earth & Climate         | `atmosphere-weather`   | simulate   | 2     | The only topic in the category with neither prerequisites nor `Needs`   | done  |
+| Chemistry & Materials   | `atoms-periodic-table` | build      | 1     | The root of the category; element data from mendeleev (PubChem blocked) | done  |
+| Energy & Machines       | `bridges-structures`   | build      | 1     | Every topic here has a prerequisite; this one needs only Newton         | done  |
 
-- **Stage text on phones — done in all 100 topics (2026-10-17).** On viewports ≤ 640 px a scene's
-  `<Readout>`s leave the drawing and are listed in an HTML panel under the stage; the drawing keeps
-  numbered badges or short labels, minor labels hide; wider screens render pixel-identically
-  (`src/lib/explainer/Readout.svelte`, how-to in `docs/scene-guide.md`, "Phone readouts"). The
-  tallest panels: photosynthesis' membrane, epidemics' crowd, the graph-search race and
-  waves-interference's path-difference step (4 rows and 6 chips). The shared `<Axes>` adapts too:
-  on phones its tick labels and titles render at ~10 px real size, labels that would collide are
-  thinned (`spacedLabels` in `chart.ts`), and the x title shares the tick row; desktop is
-  pixel-identical. Fourteen topics got per-topic fixes for it
-  (margins, shorter titles, the three scenes that draw their own ticks). Left: deep-time's axis
-  unit ("million years ago") stays hidden on phones, for lack of a second row.
+Batch 2 also took `electric-circuits` (unlocks 4) and `binary` (unlocks 7), per rule 3.
 
-- **Unused exports — mostly done (2026-10-17).** `knip.json` configures knip with the tests and
-  scripts as entry points (`npx knip --include exports,types`). Exports only used inside their own
-  file are now private. Left exported, for someone to delete with judgement: 61 symbols used nowhere
-  (some are documented constants or helpers kept for a future step): big-bang/cosmology.ts: `redshiftOf`; carbon-cycle/data.ts: `FOSSIL_RESOURCES`; carbon-polymers/structures.ts: `structureMass`; chemical-bonds/model.ts: `fullShell`; consensus-blockchains/consensus.ts: `RaftRun`; cpu/cpu.ts: `MEANINGS`; cryptography/crypto.ts: `DIGESTS_LOG10`; dark-matter/galaxies.ts: `MILKY_WAY`, `haloDensity`, `massForSpeed`; deep-time/deeptime.ts: `ZoomId`; diffusion-models/ddpm.ts: `noiseGuess`, `signalLeft`; earthquakes/earth.ts: `MOHO_DEPTH`, `grazingCore`, `pathXY`; ecosystems/eco.ts: `webMatrix`, `webRates`; entropy/gas.ts: `positionWays`; feedback-control/control.ts: `roadHeight`; gravitational-waves/gw.ts: `LIGO_BASELINE`, `nearbyRedshift`, `orbitalSpeed`; greenhouse-effect/climate.ts: `T_SURFACE`, `mixedLayerWarming`; heart-circulation/scenes/heart.ts: `HEART_H`, `HEART_W`; heat-engines/steam.ts: `T_COND_MAX`, `T_COND_MIN`, `T_STEAM_MAX`, `T_STEAM_MIN`; homeostasis/model.ts: `basalUnitsPerDay`; immune-system/model.ts: `firstAbove`; language-models/steps.ts: `PromptId`; light-optics/optics.ts: `convexThickness`, `wavelengthIn`; light-optics/scenes/ui.ts: `mainPaths`; meiosis-inheritance/model.ts: `haldaneInverse`; motors-generators/machine.ts: `MAINS_HZ`; nuclear-fission/model.ts: `U235_FAST_FISSION`, `meanDelay`; nuclear-fusion/model.ts: `Q_FISSION_PROMPT`; oscillations-resonance/oscillator.ts: `phaseLag`; power-grid/grid.ts: `NUCLEAR_CAPACITY`, `VOLTAGES`, `dayKinetic`, `inverterShareAt`; protein-folding/hp.ts: `Residue`; protein-folding/structure.ts: `BAND_LABEL`; reaction-rates-equilibrium/look.ts: `fmtLapse`; reaction-rates-equilibrium/model.ts: `energyDensity`; reinforcement-learning/qlearning.ts: `worldRows`; semiconductors/model.ts: `NI_GE`; standard-model/scenes/shared.ts: `tokenColour`; stars/star.ts: `TRACK_MASSES`; states-of-matter/phase.ts: `toKelvin`; the-cell/frames.ts: `Branch`; the-cell/liver.ts: `RibosomeOnER`; transformers/attention.ts: `headName`; transistors-chipmaking/model.ts: `TOX_NM`, `vdsSat`. Generated data
-  files and the shared `src/lib` types were not touched.
-- ~~A short "how to use the controls" note shared by all pages~~ — done: the `?` keyboard
-  shortcuts overlay in the explainer shell.
+Batch 3 took `graph-search` and `chaos-fractals` (the first `explore` topic). Other candidates:
+`ecosystems`, `electric-circuits` (unlocks 4 topics),
+`binary` (unlocks 7 topics in Computing and Networks).

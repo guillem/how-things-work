@@ -30,9 +30,9 @@ npm run build        # static site in ./build
 
 Browser tests and screenshots use **Google Chrome Stable**, updated independently of Playwright.
 Install Chrome if it is absent (`npx playwright install chrome`), and keep it updated.
-The browser preflight rejects versions older than **156.0.8078.79**, the security floor checked
-on 2026-11-03; this floor must be reviewed when new Chrome security updates arrive.
-Playwright 1.64.1's bundled Chromium 156.0.8078.4 predates those fixes, so it is not used.
+The browser preflight rejects versions older than **159.0.8154.112**, checked on 2026-12-25
+against the [Chrome Stable desktop release](https://chromereleases.googleblog.com/2026/12/stable-channel-update-for-desktop_01147941507.html).
+Review the minimum version when new Chrome security updates arrive.
 No fallback to the Playwright cache or an older cloud browser is allowed. CI installs current
 Chrome Stable on each run. This is a dated security baseline, not a guarantee of no future CVEs.
 Traces are recorded only in CI (they cost about a quarter of the run); add `--trace on` to record
@@ -53,18 +53,36 @@ simultaneous worktree. Model, targeted and full browser runs keep their artifact
 folders under `test-results/`. Local runs print one dot per test (failures in full); add
 `--reporter=list` to see names.
 
+### Local storage
+
+Keep the checkout, including `node_modules`, `build`, `.svelte-kit`, `.cache` and test reports, on the
+working drive. On macOS, Make, the validation hooks, screenshots and local reviews use
+`TMPDIR` when it is on the checkout volume. Otherwise they use the ignored `.cache/tmp`
+in this checkout. This covers browser profiles and test caches even when an editor skips
+the login shell. For direct Playwright commands, set the temporary directory first.
+The second command checks the checkout, scratch space and npm’s separate download cache.
+
+```sh
+export TMPDIR="$(node scripts/project-temp.mjs)"
+df -h . "$TMPDIR" "$(npm config get cache)"
+```
+
+Use a scratch directory outside the repository on the same drive for screenshots.
+This setup leaves system settings and readers’ saved progress and theme preferences alone.
+
 To look at a scene the way a visitor sees it, run the dev server and take screenshots of the stage
 with the helper (every step, both themes, at two different animation times):
 
 ```sh
-CLIP=stage WAIT=1500 node scripts/shot.mjs shots "http://localhost:5173/photosynthesis/#atp" light
-CLIP=stage WAIT=5000 node scripts/shot.mjs shots "http://localhost:5173/photosynthesis/#atp" dark
-SET=light:0 CLIP=stage node scripts/shot.mjs shots "http://localhost:5173/photosynthesis/#atp" dark
+shots=$(mktemp -d ../htw-shots.XXXXXXXX)
+CLIP=stage WAIT=1500 node scripts/shot.mjs "$shots" "http://localhost:5173/photosynthesis/#atp" light
+CLIP=stage WAIT=5000 node scripts/shot.mjs "$shots" "http://localhost:5173/photosynthesis/#atp" dark
+SET=light:0 CLIP=stage node scripts/shot.mjs "$shots" "http://localhost:5173/photosynthesis/#atp" dark
 ```
 
-The header of `scripts/shot.mjs` lists all options (`SET=` to preset controls, `GOTO=` to move to
-another step afterwards, `REDUCED=1` for the reduced-motion frame). It prints the PNG path and any
-console errors.
+See the header of `scripts/shot.mjs` for all options. Use `SET=` to preset controls,
+`FILL=` for text fields by accessible name, `GOTO=` to move to another step and
+`REDUCED=1` for the reduced-motion frame. It prints the PNG path and any console errors.
 
 ## Deploy
 
@@ -93,8 +111,8 @@ src/
   app.css                  design tokens (light + dark), base styles, stage palette
   lib/
     site.ts                site name, tagline, repository URL
-    catalog.ts             the topic catalogue, parsed from docs/TOPICS.md at build time
-    catalog-parse.ts       the pure parser behind it (also run in Node by the catalogue test)
+    catalog.ts             navigation and search metadata from docs/TOPICS.md?catalog
+    catalog-parse.ts       full parser for Node tests and the build-time selection of public fields
     topics.ts              registry of the built explainers (index page, cross-links)
     theme.svelte.ts        theme state (light / dark / follows the OS)
     progress.svelte.ts     reading progress per explainer, saved in the browser's localStorage
@@ -120,6 +138,7 @@ docs/DATA-SOURCES.md       every external dataset the site ships, with its licen
 docs/reviews/              fact-check reports from `make review-fetch` (applied, then deleted)
 scripts/shot.mjs           screenshot helper for checking scenes in both themes
 scripts/serve-pages.mjs    serves ./build like GitHub Pages, for the browser tests
+scripts/project-temp.mjs   keeps macOS validation and browser scratch files on the checkout drive
 scripts/release.sh         `make release`; rollback.sh: `make rollback`; verify-live.mjs: live smoke test
 scripts/batch-review.ts    `make review` / `make review-fetch`: fact-checks through the Batch API
 scripts/validate.mjs      cached checks and conservative affected-topic validation
@@ -133,6 +152,10 @@ CLAUDE.md                  entry point for Claude Code (references AGENTS.md)
 e2e/                       Playwright tests (navigation, controls, theme, a render check of every step)
 ```
 
+The `topic-catalog` plugin in `vite.config.ts` watches `docs/TOPICS.md` and runs the same parser
+as the catalogue tests. Only the fields used for search, navigation and cards go to readers.
+The full checklist and author notes stay in the source file.
+
 ## How an explainer works
 
 An explainer is a list of **steps** (`ExplainerSpec` in `src/lib/explainer/types.ts`) plus a
@@ -141,7 +164,9 @@ An explainer is a list of **steps** (`ExplainerSpec` in `src/lib/explainer/types
 - the layout (stage on the left, narrative on the right, stacked on small screens),
 - step navigation with keyboard shortcuts (`←`/`→`, `Space`, `R`, `A`, `F`, `Home`/`End`, `?`),
 - a pausable animation clock with 0.5×/1×/2× speed and optional auto-advance,
-- deep links (`/photosynthesis/#atp`), a contents list, full screen, reduced-motion support,
+- deep links (`/photosynthesis/#atp`), a contents list, full screen and glossary definitions
+  that open on hover, focus or tap, including inside the notes,
+- a still frame for readers who prefer reduced motion, with the option to press Play,
 - per-step interactive controls (`range`, `toggle`, `select`, `action`) whose values reach the
   stage as `params`. A scene moves a control with `setParam(id, value)`, and a control's
   `disabled: (params) => boolean` greys it out while, say, a "play" toggle drives it.
@@ -150,6 +175,13 @@ The stage is a Svelte snippet that receives `StageProps` on every frame: the cur
 elapsed time `t` in seconds, `playing`, `reduced` (prefers-reduced-motion), `dark` and `params`.
 Scenes draw everything as a pure function of `t`, so pausing, scrubbing speed and reduced motion
 come for free.
+
+`SceneStage` loads each diagram on demand and prefetches the next component. If a download
+fails, the text and navigation remain available and **Reload this step** preserves the link.
+For large datasets, pass a `prepare(scene)` function that returns the data promise only for
+scenes that need it. The first two steps of `embeddings` use just ten words. After editing
+their choices, run `node scripts/data/embeddings/build-examples.mjs` to copy those rows from
+the checked-in vocabulary. The full data builder also runs this step.
 
 ### Adding a new explainer
 

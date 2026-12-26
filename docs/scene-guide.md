@@ -70,6 +70,11 @@ Run the dev server with `npm run dev` (http://localhost:5173, hot reload).
   `startDrag`/`toSvg` from `pointer.ts` for other drag targets. Write values back with
   `setParam(id, value)` from `StageProps` — never assign to `params` (it belongs to the explainer;
   Svelte warns) — so the matching slider follows. Reference: `unit-circle/scenes/CircleScene.svelte`.
+- For a custom drag target, set `touch-action: none` on the SVG element or group only
+  while dragging is available. Use [startDrag](../src/lib/draw/pointer.ts) or, for a
+  scene that tracks pointer movement itself, `captureDrag` on pointer down. Check that
+  the stroke reaches its endpoint and that swiping elsewhere still scrolls the page.
+  See [touch tests](../e2e/touch.e2e.ts).
 - Prefer `$derived` for geometry that depends on `t`; keep per-frame work small: fewer than
   ~400 SVG nodes, no large array allocations per frame, `{#each ... (key)}` with keys everywhere.
 
@@ -152,6 +157,14 @@ SVG and the text is listed in an HTML panel under the stage, in real 12–15 px 
   so a long part name becomes "1" in the drawing and "1 Photosystem II" in the panel.
 - No `label`: the content just hides on phones (a minor label). `narrow` is an optional snippet
   drawn instead of the children on phones (a shorter label).
+- For inputs that would shrink inside the SVG, pass a `panel` snippet and a `label` to
+  `Readout`. The snippet renders as an HTML group above the phone readouts. Keep the wide
+  controls in the children and bind both to the same parameters. Check typing, focus and a
+  change of width. See the [word map](../src/routes/embeddings/scenes/MapScene.svelte).
+- For a passage with preset examples, use [TextExamples](../src/lib/draw/TextExamples.svelte).
+  It counts Unicode code points and keeps the editor below the drawing on phones.
+  Try two lines, an empty field and a long run of wide characters at 320 px. Show the
+  full count and tell readers when the preview leaves out part of the text.
 - `opacity` follows the scene's own fade: a row under 0.05 leaves the panel, so readouts of
   other steps in a shared scene don't take room. Ids are unique within the scene. Key chips (no
   `value`) stay listed whatever their opacity: render them only while their part is drawn.
@@ -174,18 +187,21 @@ were.
    `npx svelte-check --tsconfig ./tsconfig.json 2>&1 | grep -E "ERROR|WARNING" | grep <YourScene>`
    must print nothing.
 2. `npx prettier --write src/routes/<explainer>/scenes/<YourScene>.svelte && npx eslint src/routes/<explainer>/scenes/<YourScene>.svelte`
-3. Screenshots with the helper, with the dev server running (the explainer deep-links to a step
-   with `#<stepId>`). Write them somewhere outside the repository (`shots/` is not ignored):
+3. With the dev server running, capture deep links to `#<stepId>` in a scratch directory outside
+   the repository on the project drive. The system temporary directory can be on another disk.
 
    ```sh
-   CLIP=stage WAIT=1500 node scripts/shot.mjs /tmp/shots "http://localhost:5173/photosynthesis/#atp" light 1280 800 0 atp
-   CLIP=stage WAIT=5000 node scripts/shot.mjs /tmp/shots "http://localhost:5173/photosynthesis/#atp" dark 1280 800 0 atp-t5
-   SET=light:0 CLIP=stage WAIT=5000 node scripts/shot.mjs /tmp/shots "http://localhost:5173/photosynthesis/#atp" dark 1280 800 0 atp-dark
-   SET=carbons:false GOTO=reduction CLIP=stage node scripts/shot.mjs /tmp/shots "http://localhost:5173/photosynthesis/#rubisco" light 1280 800 0 reduction-compact
-   REDUCED=1 CLIP=stage node scripts/shot.mjs /tmp/shots "http://localhost:5173/photosynthesis/#atp" light 1280 800 0 atp-reduced
+   shots=$(mktemp -d ../htw-shots.XXXXXXXX)
+   CLIP=stage WAIT=1500 node scripts/shot.mjs "$shots" "http://localhost:5173/photosynthesis/#atp" light 1280 800 0 atp
+   CLIP=stage WAIT=5000 node scripts/shot.mjs "$shots" "http://localhost:5173/photosynthesis/#atp" dark 1280 800 0 atp-t5
+   SET=light:0 CLIP=stage WAIT=5000 node scripts/shot.mjs "$shots" "http://localhost:5173/photosynthesis/#atp" dark 1280 800 0 atp-dark
+   SET=carbons:false GOTO=reduction CLIP=stage node scripts/shot.mjs "$shots" "http://localhost:5173/photosynthesis/#rubisco" light 1280 800 0 reduction-compact
+   REDUCED=1 CLIP=stage node scripts/shot.mjs "$shots" "http://localhost:5173/photosynthesis/#atp" light 1280 800 0 atp-reduced
+   FILL='{"Word to search":"cat"}' CLIP=stage node scripts/shot.mjs "$shots" "http://localhost:5173/embeddings/#search" dark 320 844 0 cat
    ```
 
-   `SET=` presets controls, `GOTO=` moves to another step afterwards (controls keep their values
+   `FILL=` sets text fields by accessible name. `SET=` presets controls, `GOTO=` moves
+   to another step afterwards (controls keep their values
    across steps, so a control that exists on one step can be tested on the others), `REDUCED=1`
    emulates prefers-reduced-motion. `WAIT` is roughly the animation time in milliseconds (it runs
    a few hundred milliseconds ahead under load). The script prints the PNG path and any console

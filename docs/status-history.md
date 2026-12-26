@@ -1,6 +1,65 @@
-# Development history through 2026-10-24
+# Development history through 2026-11-03
 
 Historical record only. Current workflow: [AGENTS.md](../AGENTS.md).
+
+Dependency security repair (2026-11-03), released in v1.3.5: override minimatch to 11.0.4
+(CVE-2026-118764). At the time, deepmerge had no published fix for CVE-2026-93753, so Svelte's dependency
+uses our documented, MIT-licensed local patch in `vendor/deepmerge`. It defines own data
+properties instead of invoking inherited setters. All three reproduced attacks poison the
+original 4.3.1 result; the patched implementation blocks them. Six added model tests cover
+those attacks and configuration compatibility. A clean `npm ci` verifies that Svelte uses
+the same patched copy. Vendor edits invalidate all validation caches. The npm audit reports
+zero findings; audit databases do not independently certify the local patch.
+
+[The v1.3.5 release](https://github.com/guillem/how-things-work/actions/runs/41719055904)
+passed formatting, lint, types (zero warnings), 14 workflow tests, all 2,281 model tests and
+all 3,920 browser tests, then deployed the exact tested build (`1793740159525`). Live checks
+passed for the home page, all 200 topics and 453 assets. Chrome 156.0.8078.80 also verified
+search, scene navigation and theme persistence at desktop and phone widths, plus the real
+touch drawing interaction, with no JavaScript errors.
+
+The v1.3.3 and v1.3.4 gates blocked deployment; neither failed tag was deployed or moved.
+Their failures led to explicitly paused clocks for precise animation tests and 250 ms
+sampling of the short PCR state. Touch drawing now protects the HTML stage container while
+Draw is armed, preventing Chrome from cancelling the stroke for native navigation, and
+restores scrolling afterward. Original assertions remain, with mode/restoration checks
+added. The affected suites also passed repeated local runs without retries.
+
+Browser security update (2026-11-03): Playwright upgraded to 1.64.1; production browser tests,
+screenshots and cloud/CI setup use current Chrome Stable instead of the bundled Chromium.
+A preflight rejects Chrome older than 156.0.8078.79 (the security baseline checked today).
+Local Chrome was 156.0.8078.80. OSV reports no known advisories for @playwright/test, playwright
+or playwright-core 1.64.1. `make changed` passed formatting, lint, types (no warnings),
+14 workflow tests, 2,275 model tests and all 3,920 production browser tests on Node 26.
+The screenshot helper also passed on Chrome 156.0.8078.80. Regenerating Svelte's generated
+types resolved the initial stale-type lint failure. The 17 wider dependency findings found
+at that checkpoint are resolved by the repair above. This browser update is included in v1.3.5.
+
+Content audit 156–200 (2026-10-30): all 45 topics reviewed and their fixes released in v1.3.2
+(CI: 2,275 model and 3,920 browser tests, deploy and live smoke green); the open items are in [the backlog](BACKLOG.md#open-work-and-decisions). The full suite passed after
+the shared CSS change (3,920 browser tests); each later topic passed its targeted checks.
+
+Development workflow optimization (2026-10-25): affected-topic checks (`make changed`), a
+shared validation cache, hooks on everything not yet pushed, and one full mandatory deployment
+gate that deploys the build it tested.
+
+Second review (same day) changed the targeted browser runs: they use the production build (13 s)
+through `playwright.changed.config.ts`, because Vite failed 20 of 3,917 tests that pass in
+production (hydration races, the 404 page); the Vite test server is gone. Test files covering
+many topics run only the selected topics (a sorting change: 30 browser tests, not 341). The
+Stop hook now also checks commits made during a turn. Tooling outside the site no longer forces
+the full suite. Node 26 everywhere (`.nvmrc`, so CI), with npm 11's lockfile (the old `yaml`
+drift is gone) and `upload-artifact@v7` (the Node 20 deprecation warning). Validated on Node 26:
+formatting, lint, types (no warnings), 14 workflow tests, 2,271 model tests and all 3,919
+production browser tests. No deployment.
+
+CI speed-up (2026-10-30): v1.3.2's build job took 22 min (checks 7.8 min in series, eslint alone
+4 min; browser suite 13.7 min on 4 workers). The workflow now builds once and runs `make check`
+in parallel with four browser shards (6 workers each) on that build; eslint uses 4 workers and
+the model tests 6. The npm cache is off: caches made by a tag's run are scoped to that tag, so
+none was ever restored. Tested by redeploying v1.3.2 (whose own code still lints serially): 8 min
+end to end, shards 2.9–3.4 min each, `check` the longest at 6.9 min; all green, no cache saved. Known flaky under full-suite load (passed 20/20 alone and in the last full run):
+`be-the-bird-camouflage.e2e.ts`, "the twelve-second hunt expires on the pausable stage clock".
 
 **Review fixes to the six Codex-built topics (2026-10-24, released as v1.3.1).** A Claude
 code review of `f81f896d..v1.3.0` found no science errors; the fixes ran in three worktrees,
