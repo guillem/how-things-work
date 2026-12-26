@@ -7,7 +7,7 @@
 	 * minute of simulated time.
 	 */
 	import { untrack } from 'svelte';
-	import { Label } from '#lib/draw/index.ts';
+	import { captureDrag, Label } from '#lib/draw/index.ts';
 	import { Readout, type StageProps } from '#lib/explainer/index.ts';
 	import {
 		advance,
@@ -105,7 +105,7 @@
 	function down(e: PointerEvent) {
 		if (phase !== 'scramble') return;
 		dragging = true;
-		(e.currentTarget as Element).setPointerCapture?.(e.pointerId);
+		captureDrag(e);
 		move(e);
 	}
 	function move(e: PointerEvent) {

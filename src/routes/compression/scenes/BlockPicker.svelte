@@ -4,6 +4,7 @@
 	 * or drag over the picture, or focus it (Tab) and move with the arrow keys (Home / End for
 	 * the first and last block). Draws the picked block's outline.
 	 */
+	import { captureDrag } from '#lib/draw/index.ts';
 	import { BLOCKS } from './shared';
 
 	interface Props {
@@ -40,7 +41,7 @@
 		const el = event.currentTarget as SVGGElement;
 		event.preventDefault();
 		el.focus();
-		el.setPointerCapture?.(event.pointerId);
+		captureDrag(event);
 		pickAt(event, el);
 	}
 

@@ -5,6 +5,36 @@
  */
 import type { Point } from './math';
 
+/**
+ * Capture a drag without giving up the stroke to page scrolling. In Chrome,
+ * touch-action on an SVG shape alone can still lead to pointercancel on a pan.
+ * Only intercept single-finger movement on the captured target, for this stroke.
+ * Taps, a second finger and swipes outside the target keep their usual behaviour.
+ */
+export function captureDrag(event: PointerEvent) {
+	const el = event.currentTarget as SVGElement;
+	const { pointerId } = event;
+	el.setPointerCapture?.(pointerId);
+	if (event.pointerType !== 'touch') return;
+
+	const controller = new AbortController();
+	const { signal } = controller;
+	function release(e: PointerEvent) {
+		if (e.pointerId === pointerId) controller.abort();
+	}
+	el.addEventListener(
+		'touchmove',
+		(e) => {
+			if (e.touches.length === 1 && e.cancelable) e.preventDefault();
+		},
+		{ passive: false, signal }
+	);
+	el.addEventListener('pointerup', release, { signal });
+	el.addEventListener('pointercancel', release, { signal });
+	el.addEventListener('lostpointercapture', release, { signal });
+	return controller;
+}
+
 /** The event's position in the coordinate system of the `<svg>` that contains `el`. */
 export function toSvg(event: PointerEvent | MouseEvent, el: Element): Point {
 	const svg = el instanceof SVGSVGElement ? el : (el as SVGElement).ownerSVGElement;
@@ -33,7 +63,7 @@ export function startDrag(
 	if (event.button !== 0) return () => {};
 	const el = event.currentTarget as Element;
 	event.preventDefault();
-	el.setPointerCapture?.(event.pointerId);
+	const touch = captureDrag(event);
 	move(toSvg(event, el));
 	let done = false;
 	const onMove = (e: PointerEvent) => {
@@ -42,6 +72,7 @@ export function startDrag(
 	const finish = () => {
 		if (done) return;
 		done = true;
+		touch?.abort();
 		el.removeEventListener('pointermove', onMove as EventListener);
 		el.removeEventListener('pointerup', onUp as EventListener);
 		el.removeEventListener('pointercancel', onUp as EventListener);

@@ -5,6 +5,7 @@
 	 * pixels); the picked pixel gets a ring. `reveal` (0…1) hides the rows not drawn yet, for the
 	 * row-by-row ray tracer, with a scan line on the row being drawn.
 	 */
+	import { captureDrag } from '#lib/draw/index.ts';
 	import { IMG_H, IMG_W } from './shared';
 
 	interface Props {
@@ -37,7 +38,7 @@
 		const el = event.currentTarget as SVGGElement;
 		event.preventDefault();
 		el.focus();
-		el.setPointerCapture?.(event.pointerId);
+		captureDrag(event);
 		pickAt(event, el);
 	}
 	function onpointermove(event: PointerEvent) {
