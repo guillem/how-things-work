@@ -1,24 +1,40 @@
 # Status
 
-Last updated 2026-12-26. **[v1.3.10](https://github.com/guillem/how-things-work/actions/runs/51952630635)
+Last updated 2026-12-26. **[v1.3.11](https://github.com/guillem/how-things-work/actions/runs/51956340372)
 is live.** The next suggested work is in the
 [backlog](BACKLOG.md#recommended-order). Open the [dashboard](full-picture.html) for an overview.
 
 ## Current development
-
-**On main, awaiting release.** Searching for “K-V caches” now finds the
-language-model lesson. “Looping” leads to a GPT-2 run that repeats a phrase.
-Follow the links from four-bit weights to cache memory and from the normal
-decode loop to the repeated words. The diagram shows which tokens already have
-keys and values in the cache. The newest prediction joins on the next pass.
-All 4,074 local production browser tests passed. After the final label edits,
-the four affected model tests and 21 browser tests passed again.
 
 **Published on GitHub Pages.** The catalogue has 206 explainers, 1,986 steps and
 29 AI topics. The [language-model path](https://guillem.github.io/how-things-work/?path=language-models)
 keeps the first 16 stops in order and adds six. Its 186 steps take an estimated
 6 h 5 min. Each chapter button shows the time from the cards and moves keyboard
 focus to the chapter.
+
+### KV caches, looping and quantization · v1.3.11
+
+- **Finding the lessons.** A search for [K-V caches](https://guillem.github.io/how-things-work/?q=k-v+caches)
+  finds the language-model cache. A search for [looping](https://guillem.github.io/how-things-work/?q=looping)
+  leads to GPT-2 repeating a phrase. The [decode loop](https://guillem.github.io/how-things-work/local-inference/#decode)
+  shows how the newest prediction gains a cache entry when the model processes
+  it on the next pass. Follow a [four-bit weight](https://guillem.github.io/how-things-work/weight-quantization/#cost)
+  to the separate memory cost of keys and values.
+- **Live checks.** All 29 path and lesson tests passed. Chrome Stable checked
+  11 search terms, seven new links and six states of the diagram on phone and desktop.
+  The [three experiments](AI-WALKTHROUGH.md) reproduced the local results in 44
+  cases across two widths. All 36 steps opened directly, played and paused.
+  All 144 automated accessibility scans passed. The two chapter shortcuts landed
+  below the site header at 320, 390, 768 and 1,280 px.
+- **Returning readers.** A phone profile from v1.3.10 reopened the decode loop
+  in dark mode with 21 of 22 lessons complete. Finishing the lesson and reloading
+  the page preserved all 22 completions.
+- **Coverage.** The release passed fresh formatting, lint, type checks, 15 workflow
+  tests, 2,312 model tests and 4,074 production browser tests. The live desktop
+  walkthrough covered all 186 path steps. The phone walkthrough covered all
+  1,986 steps, 844 related links and 551 links in lesson text and notes.
+  Chrome checked 264 control changes across the two widths. All 32 commands
+  matched the tested offline examples.
 
 ### From Hugging Face to a local reply · v1.3.10
 
@@ -221,6 +237,13 @@ beginner path.
 
 ## Published site
 
+- The [v1.3.11 release](https://github.com/guillem/how-things-work/actions/runs/51956340372)
+  deployed build `1798292750799` from `74876515` on 2026-12-26. The [live smoke test](https://github.com/guillem/how-things-work/actions/runs/51956340372/job/160641344359)
+  checked the home page, 206 topics and 468 assets. The archive matched GitHub’s
+  SHA-256 digest. Its 6,476 internal references resolved, and the sitemap listed
+  all 207 pages. All 1,675 public files matched the tested build. This included
+  24 cached files that returned HTTP 304. Fresh requests for those files returned
+  HTTP 200 and the expected contents.
 - The [v1.3.10 release](https://github.com/guillem/how-things-work/actions/runs/51952630635)
   deployed build `1798290763400` from `29562bcd` on 2026-12-26. The [live smoke test](https://github.com/guillem/how-things-work/actions/runs/51952630635/job/160629829861)
   verified the home page, all 206 topics and 468 assets on the first attempt.

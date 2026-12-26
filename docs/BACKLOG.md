@@ -1,6 +1,6 @@
 # Backlog
 
-## Roadmap after v1.3.10
+## Roadmap after v1.3.11
 
 Reviewed 25–26 December 2026. The [live release](STATUS.md#published-site) has 206
 explainers in 11 subjects and 1,986 steps. Six new lessons extend the
@@ -167,6 +167,8 @@ and try opening a shared link halfway through a reading.
 
 ### Closed or corrected in this review
 
+- v1.3.11 fixed searches for “K-V caches” and “looping”. The [three experiments](AI-WALKTHROUGH.md)
+  connect quantization, cache memory and the decode loop to recorded model replies.
 - v1.3.10 added six lessons on downloading and running a model. Readers can
   jump to either practical chapter, see its estimated duration and return
   to a saved step. A test reader kept all 16 earlier completions across the update.

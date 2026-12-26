@@ -504,9 +504,9 @@
 				<a href="DATA-SOURCES.md">Data sources</a> · <a href="#releases">Releases</a>
 			</nav>
 			<div class="badges">
-				<span class="badge"><span class="dot green"></span>v1.3.10 live since 26 December</span>
+				<span class="badge"><span class="dot green"></span>v1.3.11 live since 26 December</span>
 				<span class="badge"
-					><span class="dot green"></span>Release tests · 2,312 model · 4,072 browser</span
+					><span class="dot green"></span>Release tests · 2,312 model · 4,074 browser</span
 				>
 				<span class="badge"><span class="dot green"></span>All 1,675 live files verified</span>
 				<span class="badge">6 new AI lessons · 68 min</span>
@@ -1011,14 +1011,14 @@
 						<ul class="tight">
 							<li class="done">
 								Chrome Stable opened all 36 new step links on the live site. Every animation moved,
-								paused and resumed. All 27 path and lesson tests passed.
+								paused and resumed. All 29 path and lesson tests passed.
 							</li>
 							<li class="done">
 								All 264 control changes passed on phone and desktop. The 32 commands on the final
 								page matched the tested offline examples.
 							</li>
 							<li class="done">
-								A returning reader kept all 16 previous completions, resumed a saved step and
+								A returning reader kept 21 completions and dark mode, resumed the decode loop and
 								reached 22 of 22 after the release.
 							</li>
 						</ul>
@@ -1045,6 +1045,16 @@
 				<h2>Releases</h2>
 				<div class="releases">
 					<div class="rel latest">
+						<span class="tag">v1.3.11</span><span class="date">2026-12-26</span>
+						<span
+							>Fixed searches for “K-V caches” and “looping”. The updated diagram shows when a
+							predicted token joins the KV cache. Compare the decode loop with a repeated phrase.
+							<a href="https://github.com/guillem/how-things-work/actions/runs/51956340372"
+								>Release checks and deployment</a
+							></span
+						>
+					</div>
+					<div class="rel">
 						<span class="tag">v1.3.10</span><span class="date">2026-12-26</span>
 						<span
 							>Added six lessons that follow a Hugging Face download to an offline reply. Readers
