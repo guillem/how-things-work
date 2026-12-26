@@ -9,10 +9,11 @@
 	import { untrack } from 'svelte';
 	import { Readout, type StageProps } from '#lib/explainer/index.ts';
 	import { Label } from '#lib/draw/index.ts';
+	import { useReadouts } from '#lib/explainer/readouts.svelte.ts';
 	import { trained } from '../bpe-train';
 	import { corpusOf, DEFAULT_CORPUS, MAX_CORPUS } from '../steps';
-	import TextBox from './TextBox.svelte';
-	import { chipWidth, clip, FILLS, fmt, show } from './shared';
+	import TextExamples from '#lib/draw/TextExamples.svelte';
+	import { chipWidth, clip, FILLS, fit, fmt, show } from './shared';
 
 	let { step, t, params, setParam }: StageProps = $props();
 
@@ -56,13 +57,16 @@
 	const chipText = (id: number) => clip(show(tr.text(id)), 30);
 
 	// ---- left: the most frequent pieces
+	const readouts = useReadouts();
+	const narrow = $derived(readouts?.out ?? false);
 	const LX = 24;
-	const LW = 540;
-	const ROW = 34;
-	const TOP = 186;
-	const ROWS = 9;
-	const F = 14;
-	const CH = 24;
+	const LW = $derived(narrow ? 496 : 540);
+	const ROW = $derived(narrow ? 54 : 34);
+	const TOP = $derived(narrow ? 106 : 186);
+	const ROWS = $derived(narrow ? 8 : 9);
+	const F = $derived(narrow ? 28 : 14);
+	const CH = $derived(narrow ? 42 : 24);
+	const indent = $derived(narrow ? 99 : 52);
 	const rows = $derived.by(() => {
 		const words = tr.words
 			.map((w, i) => ({ w, i }))
@@ -70,13 +74,13 @@
 			.slice(0, ROWS);
 		return words.map(({ w, i }, r) => {
 			const toks = tr.tokensOf(w, k);
-			let x = LX + 52;
+			let x = LX + indent;
 			let cut = false;
 			const chips: { j: number; x: number; w: number; text: string; id: number }[] = [];
 			for (let j = 0; j < toks.length; j++) {
-				const text = chipText(toks[j]);
+				const text = fit(chipText(toks[j]), F, LW - indent - 50);
 				const cw = chipWidth(text, F, 18);
-				if (x + cw > LX + LW - 14) {
+				if (x + cw > LX + LW - (narrow ? 34 : 14)) {
 					cut = true;
 					break;
 				}
@@ -97,8 +101,8 @@
 	const hidden = $derived(tr.words.length - rows.length);
 
 	// ---- right: pairs and vocabulary
-	const RX = 600;
-	const RW = 336;
+	const RX = $derived(narrow ? 552 : 600);
+	const RW = $derived(936 - RX);
 	const maxPair = $derived(Math.max(1, ...pairs.map((p) => p.count)));
 	const recent = $derived(tr.merges.slice(Math.max(0, k - 6), k).reverse());
 	const tokens = $derived(tr.total[k]);
@@ -127,7 +131,8 @@
 </script>
 
 <g>
-	<TextBox
+	<TextExamples
+		heading={phase === 'pairs' ? 'Pieces and frequent pairs' : 'After each merge'}
 		id="corpus"
 		x={24}
 		y={16}
@@ -152,7 +157,15 @@
 		/>
 	</Readout>
 	{#each rows as row (row.key)}
-		<Label x={LX + 40} y={row.y + 17} anchor="end" size={12} muted tabular text="×{row.count}" />
+		<Label
+			x={LX + indent - 12}
+			y={row.y + CH * 0.7}
+			anchor="end"
+			size={narrow ? 26 : 12}
+			muted
+			tabular
+			text="×{row.count}"
+		/>
 		{#each row.chips as c (c.j)}
 			{@const hot = latest !== null && c.id === latest.id}
 			<rect
@@ -183,20 +196,18 @@
 			/>
 		{/each}
 		{#if row.cut}
-			<Label anchor="start" x={row.end + 2} y={row.y + 17} size={13} muted text="…" />
+			<Label anchor="start" x={row.end + 2} y={row.y + CH * 0.7} size={F} muted text="…" />
 		{/if}
 	{/each}
 	{#if hidden > 0}
-		<Readout id="hidden">
-			<Label
-				anchor="start"
-				x={LX + 52}
-				y={TOP + rows.length * ROW + 14}
-				size={11}
-				muted
-				text="and {hidden} other piece{hidden === 1 ? '' : 's'} · ␣ is a space"
-			/>
-		</Readout>
+		<Label
+			anchor="start"
+			x={LX + (narrow ? 0 : indent)}
+			y={TOP + rows.length * ROW + (narrow ? 26 : 14)}
+			size={narrow ? 26 : 11}
+			muted
+			text="and {hidden} other piece{hidden === 1 ? '' : 's'}{narrow ? '' : ' · ␣ is a space'}"
+		/>
 	{/if}
 
 	<!-- right: the pairs -->
@@ -211,32 +222,34 @@
 		/>
 	</Readout>
 	{#each pairs as p, i (p.a * 65536 + p.b)}
-		{@const y = TOP + i * 26}
+		{@const y = TOP + i * (narrow ? 77 : 26)}
 		{@const top = i === 0 && p.count >= 2}
+		{@const bar = Math.max(2, (p.count / maxPair) * (narrow ? RW : RW - 170))}
+		{@const pair = `${tok(p.a)} + ${tok(p.b)}`}
 		<Label
-			x={RX + 118}
-			y={y + 13}
-			anchor="end"
-			size={13}
+			x={narrow ? RX : RX + 118}
+			y={y + (narrow ? 25 : 13)}
+			anchor={narrow ? 'start' : 'end'}
+			size={narrow ? 28 : 13}
 			mono
 			weight={top ? 650 : 500}
 			color={top ? 'var(--tk-next)' : undefined}
-			text="{tok(p.a)} + {tok(p.b)}"
+			text={narrow ? fit(pair, 28, RW - 96) : pair}
 		/>
 		<rect
-			x={RX + 128}
-			y={y + 3}
-			width={Math.max(2, (p.count / maxPair) * (RW - 170))}
-			height="14"
+			x={narrow ? RX : RX + 128}
+			y={y + (narrow ? 36 : 3)}
+			width={bar}
+			height={narrow ? 18 : 14}
 			rx="3"
 			fill={top ? 'var(--tk-next)' : 'var(--stage-ink-muted)'}
 			opacity={top ? 0.85 : 0.35}
 		/>
 		<Label
-			anchor="start"
-			x={RX + 134 + Math.max(2, (p.count / maxPair) * (RW - 170))}
-			y={y + 13}
-			size={12}
+			anchor={narrow ? 'end' : 'start'}
+			x={narrow ? RX + RW : RX + 134 + bar}
+			y={y + (narrow ? 25 : 13)}
+			size={narrow ? 28 : 12}
 			tabular
 			muted={!top}
 			text={String(p.count)}
@@ -304,7 +317,7 @@
 				/>
 			</Readout>
 		{/each}
-		{#if k === 0}
+		{#if k === 0 && !narrow}
 			<Label anchor="start" x={RX} y={384} size={12} muted text="No merge yet: move the slider." />
 		{/if}
 	{/if}

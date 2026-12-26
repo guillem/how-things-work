@@ -1,5 +1,6 @@
 /** Small helpers shared by the tokenization scenes. */
 import { gpt2, type Gpt2 } from '../gpt2';
+import { monoWidth as textWidth } from '#lib/draw/mono.ts';
 import mergesUrl from '../../language-models/gpt2-merges.bin?url';
 
 /** GPT-2's tokenizer; its merges (the same file as the language-models page) are fetched once. */
@@ -12,14 +13,6 @@ export const show = (t: string) =>
 		.replace(/\n/g, '↵')
 		.replace(/\t/g, '⇥')
 		.replace(/ (?= |$)/g, '␣');
-
-/** Is this a wide (full-width) character: Chinese, Japanese, Korean? */
-const wide = (c: string) =>
-	/[\u1100-\u115f\u2e80-\ua4cf\uac00-\ud7a3\uf900-\ufaff\uff00-\uff60]/.test(c);
-
-/** Rough width of monospace text at `size` px: CJK characters are about twice as wide. */
-export const textWidth = (text: string, size: number) =>
-	[...text].reduce((a, c) => a + (wide(c) ? 1.0 : 0.6) * size, 0);
 
 /** Width of a chip for `text` at `size` px (monospace; ⟨ ⟩ of byte tokens come from a wider font). */
 export const chipWidth = (text: string, size = 13, min = 20) =>

@@ -1,11 +1,12 @@
 <script lang="ts">
 	/**
-	 * A monospace text block, word-wrapped so widths are exact, with characters styled by kind:
+	 * A monospace text block, word-wrapped with characters styled by kind:
 	 * runs of the same kind share one `<tspan>` (and one background rectangle for marked runs),
 	 * to keep the node count low. With `tail`, the last `maxLines` lines are shown (text that
 	 * grows scrolls up); otherwise the first ones.
 	 */
 	import { wrap, type Kind } from './shared';
+	import { monoAdvance } from '#lib/draw/mono.ts';
 
 	interface Props {
 		x: number;
@@ -36,8 +37,8 @@
 		focus = -1
 	}: Props = $props();
 
-	const cw = $derived(size * 0.602);
-	const all = $derived(wrap(chars, Math.max(8, Math.floor(w / cw))));
+	const widths = $derived(chars.map((c) => monoAdvance(c) * size));
+	const all = $derived(wrap(chars, widths, w));
 	const first = $derived.by(() => {
 		if (tail) return Math.max(0, all.length - maxLines);
 		if (focus < 0) return 0;
@@ -64,21 +65,26 @@
 
 	interface Run {
 		kind: Kind;
-		col: number;
+		left: number;
+		width: number;
 		text: string;
 	}
 	const rows = $derived.by(() => {
 		let yy = y;
 		return shown.map((line, li) => {
 			const runs: Run[] = [];
-			line.idx.forEach((ci, col) => {
+			let end = x;
+			for (const ci of line.idx) {
 				const k = kind(ci);
 				const c = chars[ci];
 				const last = runs[runs.length - 1];
-				if (last && last.kind === k) last.text += c;
-				else runs.push({ kind: k, col, text: c });
-			});
-			const row = { key: li, y: yy, runs, blank: line.blank, end: line.idx.length };
+				if (last && last.kind === k) {
+					last.text += c;
+					last.width += widths[ci];
+				} else runs.push({ kind: k, left: end, text: c, width: widths[ci] });
+				end += widths[ci];
+			}
+			const row = { key: li, y: yy, runs, blank: line.blank, end };
 			yy += line.blank ? lineH * 0.5 : lineH;
 			return row;
 		});
@@ -86,15 +92,15 @@
 	const lastRow = $derived(rows.findLast((r) => !r.blank));
 </script>
 
-<g style:font-family="var(--font-mono)" font-size={size}>
+<g style:font-family="var(--font-mono)" style:tab-size="4" font-size={size}>
 	{#each rows as r (r.key)}
-		{#each r.runs as run (run.col)}
+		{#each r.runs as run (run.left)}
 			{@const bg = BG[run.kind]}
 			{#if bg}
 				<rect
-					x={x + run.col * cw - 1}
+					x={run.left - 1}
 					y={r.y - size * 0.95}
-					width={[...run.text].length * cw + 2}
+					width={run.width + 2}
 					height={size * 1.3}
 					rx="3"
 					fill={bg}
@@ -102,8 +108,8 @@
 			{/if}
 		{/each}
 		<text {x} y={r.y} style:white-space="pre">
-			{#each r.runs as run (run.col)}<tspan
-					x={x + run.col * cw}
+			{#each r.runs as run (run.left)}<tspan
+					x={run.left}
 					style:fill={FILL[run.kind]}
 					font-weight={run.kind === 'hot' || run.kind === 'next' ? 700 : 500}>{run.text}</tspan
 				>{/each}
@@ -111,7 +117,7 @@
 	{/each}
 	{#if cursor && lastRow}
 		<rect
-			x={x + lastRow.end * cw + 1}
+			x={lastRow.end + 1}
 			y={lastRow.y - size * 0.85}
 			width="2"
 			height={size * 1.1}

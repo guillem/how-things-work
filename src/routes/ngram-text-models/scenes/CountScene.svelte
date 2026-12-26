@@ -7,12 +7,29 @@
 	 */
 	import { Readout, type StageProps } from '#lib/explainer/index.ts';
 	import { Label } from '#lib/draw/index.ts';
+	import { monoWidth } from '#lib/draw/mono.ts';
+	import { useReadouts } from '#lib/explainer/readouts.svelte.ts';
 	import { chars, countTable, tally } from '../ngram';
 	import TextBlock from './TextBlock.svelte';
-	import TextBox from './TextBox.svelte';
-	import { num, ownText, visible, type Kind } from './shared';
+	import { DEFAULT_TEXT } from '../steps';
+	import TextExamples from '#lib/draw/TextExamples.svelte';
+	import { MAX_LENGTH, num, ownText, visible, type Kind } from './shared';
 
 	let { t, params, reduced, setParam }: StageProps = $props();
+
+	const PRESETS = [
+		{ label: 'Hamlet', value: DEFAULT_TEXT },
+		{
+			label: 'Twinkle, twinkle',
+			value:
+				'Twinkle, twinkle, little star, how I wonder what you are! Up above the world so high, like a diamond in the sky. Twinkle, twinkle, little star, how I wonder what you are!'
+		},
+		{
+			label: 'tongue twister',
+			value:
+				'she sells sea shells by the sea shore, and the shells she sells are sea shells for sure'
+		}
+	];
 
 	const msg = $derived(ownText(params));
 	const cs = $derived(chars(msg));
@@ -47,20 +64,25 @@
 	};
 
 	// ---- table layout
-	const T = { x: 40, y: 290, rowH: 38, chipX: 160, right: 920 };
-	const CW = 13 * 0.602;
-	const chipW = (s: string) => s.length * CW + 14;
+	const readouts = useReadouts();
+	const narrow = $derived(readouts?.out ?? false);
+	const T = $derived(
+		narrow
+			? { x: 40, y: 106, rowH: 63, chipX: 280, right: 920, size: 31, height: 48, baseline: 34 }
+			: { x: 40, y: 290, rowH: 38, chipX: 160, right: 920, size: 13, height: 24, baseline: 17 }
+	);
+	const chipW = (s: string) => monoWidth(s, T.size) + 14;
 	const rows = $derived(
 		top.map((r, ri) => {
 			const seen = r.occ.filter((o) => o.pos < done);
 			const order = tally(r, done);
-			let x = T.chipX;
+			let x = Math.max(T.chipX, T.x + chipW(visible(r.window)) + (narrow ? 128 : 64));
 			const chips: { key: string; text: string; x: number; w: number; count: number }[] = [];
 			let hidden = 0;
 			for (const { char, count } of order) {
 				const text = `${visible(char)} ×${count}`;
 				const w = chipW(text);
-				if (x + w > T.right - 70) {
+				if (x + w > T.right - (narrow ? 146 : 70)) {
 					hidden++;
 					continue;
 				}
@@ -78,18 +100,45 @@
 			};
 		})
 	);
-	const status = $derived(
-		finished
-			? `${table.length} different windows of ${n}; ${once} of them came up only once`
-			: `window “${visible(cs.slice(at, at + n).join(''))}” → next letter “${visible(cs[at + n] ?? '')}”`
-	);
+	const status = $derived.by(() => {
+		if (!positions)
+			return `Enter at least ${n + 1} characters for a window of ${n} and a next letter.`;
+		if (!finished)
+			return `window “${visible(cs.slice(at, at + n).join(''))}” → next letter “${visible(cs[at + n] ?? '')}”`;
+		if (table.length === 1)
+			return `1 window of ${n}, seen ${positions === 1 ? 'once' : positions + ' times'}`;
+		return `${table.length} different windows of ${n}; ${once} of them came up only once`;
+	});
 </script>
 
 <g>
-	<TextBox x={40} y={18} w={880} value={msg} {setParam} />
+	<TextExamples
+		id="msg"
+		x={40}
+		y={18}
+		w={880}
+		size={15}
+		value={msg}
+		{setParam}
+		name="Text for the machine to count"
+		buttonPrefix="Use the text "
+		presets={PRESETS}
+		max={MAX_LENGTH}
+		heading="What follows each window"
+	/>
 
-	<Readout id="text" order={1} label="Your text" value={msg}>
-		<TextBlock x={44} y={152} w={872} chars={cs} {kind} size={16} lineH={26} maxLines={5} />
+	<Readout id="text">
+		<TextBlock
+			x={44}
+			y={152}
+			w={872}
+			chars={cs}
+			{kind}
+			size={16}
+			lineH={26}
+			maxLines={4}
+			focus={at}
+		/>
 	</Readout>
 
 	<Readout id="status" order={2} label="Counting" value={status}>
@@ -112,7 +161,7 @@
 				x={T.x}
 				y={r.y}
 				width={chipW(visible(r.window))}
-				height="24"
+				height={T.height}
 				rx="6"
 				fill="var(--surface)"
 				stroke="var(--ng-window)"
@@ -120,8 +169,8 @@
 			/>
 			<text
 				x={T.x + 7}
-				y={r.y + 17}
-				font-size="13"
+				y={r.y + T.baseline}
+				font-size={T.size}
 				style:font-family="var(--font-mono)"
 				style:white-space="pre"
 				font-weight="650">{visible(r.window)}</text
@@ -130,8 +179,8 @@
 				anchor="start"
 				tabular
 				x={T.x + chipW(visible(r.window)) + 10}
-				y={r.y + 17}
-				size={12}
+				y={r.y + T.baseline}
+				size={narrow ? 26 : 12}
 				muted
 				text="×{r.seen} →"
 				halo={false}
@@ -142,7 +191,7 @@
 						x={c.x}
 						y={r.y}
 						width={c.w}
-						height="24"
+						height={T.height}
 						rx="12"
 						fill="var(--ng-next-bg)"
 						stroke="var(--ng-hot)"
@@ -150,8 +199,8 @@
 					/>
 					<text
 						x={c.x + 7}
-						y={r.y + 17}
-						font-size="13"
+						y={r.y + T.baseline}
+						font-size={T.size}
 						style:font-family="var(--font-mono)"
 						style:white-space="pre">{c.text}</text
 					>
@@ -161,8 +210,8 @@
 				<Label
 					anchor="start"
 					x={r.endX + 4}
-					y={r.y + 17}
-					size={11}
+					y={r.y + T.baseline}
+					size={narrow ? 24 : 11}
 					muted
 					text="+{r.hidden} more"
 					halo={false}
@@ -171,15 +220,13 @@
 		</g>
 	{/each}
 	{#if table.length > MAX_ROWS}
-		<Readout id="more">
-			<Label
-				anchor="start"
-				x={T.x}
-				y={T.y + MAX_ROWS * T.rowH + 8}
-				size={11}
-				muted
-				text="the {MAX_ROWS} windows that came up most often, of {table.length}"
-			/>
-		</Readout>
+		<Label
+			anchor="start"
+			x={T.x}
+			y={T.y + MAX_ROWS * T.rowH + 8}
+			size={narrow ? 26 : 11}
+			muted
+			text="the {MAX_ROWS} windows that came up most often, of {table.length}"
+		/>
 	{/if}
 </g>

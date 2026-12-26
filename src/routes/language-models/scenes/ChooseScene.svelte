@@ -105,7 +105,7 @@
 			class="lm-btn"
 			role="button"
 			tabindex="0"
-			aria-label="Undo the last token"
+			aria-label="Undo last token"
 			onclick={undo}
 			onkeydown={(e) => onkey(e, undo)}
 		>
@@ -206,7 +206,7 @@
 				class="lm-btn"
 				role="button"
 				tabindex="0"
-				aria-label="Add the token {label(lm.token(id))}"
+				aria-label="Add the token {label(lm.token(id))} {percent(d.p[i])}"
 				onclick={() => choose(i)}
 				onkeydown={(e) => onkey(e, () => choose(i))}
 			>

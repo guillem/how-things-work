@@ -8,10 +8,11 @@
 	 */
 	import { Readout, type StageProps } from '#lib/explainer/index.ts';
 	import { Label } from '#lib/draw/index.ts';
+	import { useReadouts } from '#lib/explainer/readouts.svelte.ts';
 	import type { Piece } from '../../language-models/bpe';
 	import type { Gpt2 } from '../gpt2';
 	import { DEFAULT_MESSAGE, MAX_MESSAGE, messageOf, SAMPLE } from '../steps';
-	import TextBox from './TextBox.svelte';
+	import TextExamples from '#lib/draw/TextExamples.svelte';
 	import { chipWidth, clip, FILLS, fit, flow, fmt, show, tokenizer } from './shared';
 
 	let { step, t, params, reduced, setParam }: StageProps = $props();
@@ -59,10 +60,17 @@
 	const tok = (id: number) => (g ? show(g.bpe.text(id)) : '');
 	const ids = $derived(pieces.flatMap((p) => p.ids));
 	const chars = $derived([...msg].length);
+	const characters = $derived(`${chars} character${chars === 1 ? '' : 's'}`);
+	const tokens = (n: number) => `${n} token${n === 1 ? '' : 's'}`;
+	const splitCount = $derived(
+		`${pieces.length} piece${pieces.length === 1 ? '' : 's'} → ${tokens(ids.length)}`
+	);
+	const readouts = useReadouts();
+	const narrow = $derived(readouts?.out ?? false);
 
 	const X0 = 24;
 	const W = 912;
-	const TOP = 150;
+	const TOP = $derived(narrow ? 112 : 150);
 
 	// ---- split: the pattern's alternatives
 	const KINDS = [
@@ -80,12 +88,18 @@
 	 * One chip per piece, and under it the piece's tokens, wrapped inside the piece's width when a
 	 * piece is wider than the stage. Pieces flow left to right; each row is as tall as its tallest.
 	 */
-	const SPLIT_SIZES = [
+	const SPLIT_SIZES = $derived([
+		...(narrow
+			? [
+					{ f: 38, tf: 31, ph: 64, th: 52 },
+					{ f: 30, tf: 26, ph: 51, th: 42 }
+				]
+			: []),
 		{ f: 20, tf: 16, ph: 36, th: 28 },
 		{ f: 15, tf: 13, ph: 28, th: 22 },
 		{ f: 12, tf: 11, ph: 22, th: 18 },
 		{ f: 10, tf: 9, ph: 18, th: 15 }
-	];
+	]);
 	const SPLIT_BOTTOM = 500;
 	const splitLayout = $derived.by(() => {
 		let out = { z: SPLIT_SIZES[0], items: [] as SplitItem[], bottom: TOP };
@@ -96,11 +110,10 @@
 			let rowH = 0;
 			for (const [pi, p] of pieces.entries()) {
 				const text = fit(show(p.text), z.f, W - 14);
-				const chips = p.ids.map((id, j) => ({
-					j,
-					text: tok(id),
-					w: chipWidth(tok(id), z.tf, z.tf + 4)
-				}));
+				const chips = p.ids.map((id, j) => {
+					const part = fit(tok(id), z.tf, W - 14);
+					return { j, text: part, w: chipWidth(part, z.tf, z.tf + 4) };
+				});
 				const natural = chips.reduce((a, c) => a + c.w + 2, -2);
 				const w = Math.min(W, Math.max(chipWidth(text, z.f, z.f + 6), natural));
 				const lay = flow(chips, 0, w, 2, z.th + 3);
@@ -151,17 +164,25 @@
 	);
 	const lmCount = $derived(compare.reduce((s, c) => s + c.lm.length, 0));
 	const differ = $derived(compare.filter((c) => !c.same).length);
-	const RANK_SIZES = [
-		{ f: 15, h: 28, lh: 36 },
-		{ f: 12, h: 22, lh: 28 },
-		{ f: 10, h: 18, lh: 22 }
-	];
+	const RANK_SIZES = $derived(
+		narrow
+			? [
+					{ f: 29, h: 48, lh: 56 },
+					{ f: 24, h: 40, lh: 48 },
+					{ f: 20, h: 32, lh: 40 }
+				]
+			: [
+					{ f: 15, h: 28, lh: 36 },
+					{ f: 12, h: 22, lh: 28 },
+					{ f: 10, h: 18, lh: 22 }
+				]
+	);
 	const rowChips = (key: 'bpe' | 'lm', z: { f: number; lh: number }) => {
 		const items = compare.flatMap((c) =>
 			c[key].map((id, j) => ({
 				key: `${c.pi}-${j}`,
-				text: tok(id),
-				w: chipWidth(tok(id), z.f, z.f + 3) + (j === 0 && c.pi > 0 ? 8 : 0),
+				text: fit(tok(id), z.f, W - 174),
+				w: Math.min(W - 158, chipWidth(tok(id), z.f, z.f + 3)) + (j === 0 && c.pi > 0 ? 8 : 0),
 				gap: j === 0 && c.pi > 0,
 				same: c.same
 			}))
@@ -198,7 +219,8 @@
 		return pieces.reduce((a, p) => (p.merges.length > a.merges.length ? p : a), pieces[0]);
 	});
 	const LY = $derived(lmY + rowsOf(lmRow) * rz.lh + 58);
-	const RH = 30;
+	const RH = $derived(narrow ? 38 : 30);
+	const ladderFont = $derived(narrow ? 22 : 15);
 	/**
 	 * The states of the featured piece, each wrapped to the width (a long piece takes several
 	 * lines): the first two, then as many of the last ones as fit, with "…" between.
@@ -211,7 +233,10 @@
 			...p.merges.map((m) => ({ rank: m.rank, toks: m.tokens }))
 		].map((r) => {
 			const lay = flow(
-				r.toks.map((id, j) => ({ j, text: tok(id), w: chipWidth(tok(id), 15, 18) })),
+				r.toks.map((id, j) => {
+					const text = fit(tok(id), ladderFont, W - 164);
+					return { j, text, w: chipWidth(text, ladderFont, 18) };
+				}),
 				X0 + 150,
 				W - 150,
 				2,
@@ -257,23 +282,30 @@
 	] as const;
 	const bucketOf = (id: number) => BUCKETS.find((b) => b.test(id)) ?? BUCKETS[3];
 	const commonLayout = $derived.by(() => {
-		for (const s of [
-			{ f: 24, h: 44, lh: 80 },
-			{ f: 18, h: 34, lh: 66 },
-			{ f: 15, h: 28, lh: 54 },
-			{ f: 12, h: 22, lh: 44 },
-			{ f: 10, h: 18, lh: 36 }
-		]) {
+		const sizes = narrow
+			? [
+					{ f: 36, h: 62, lh: 109 },
+					{ f: 30, h: 50, lh: 96 },
+					{ f: 24, h: 40, lh: 80 }
+				]
+			: [
+					{ f: 24, h: 44, lh: 80 },
+					{ f: 18, h: 34, lh: 66 },
+					{ f: 15, h: 28, lh: 54 },
+					{ f: 12, h: 22, lh: 44 },
+					{ f: 10, h: 18, lh: 36 }
+				];
+		for (const s of sizes) {
 			const lay = flow(
 				ids.map((id, i) => {
-					const text = tok(id);
+					const text = fit(tok(id), s.f, W - 14);
 					const rank = id >= 256 ? `no. ${fmt(id - 255)}` : 'byte';
 					return {
 						i,
 						id,
 						text,
 						rank,
-						w: Math.max(chipWidth(text, s.f, s.f + 6), rank.length * 6.6 + 8)
+						w: Math.max(chipWidth(text, s.f, s.f + 6), rank.length * (narrow ? 14 : 6.6) + 8)
 					};
 				}),
 				X0,
@@ -282,15 +314,21 @@
 				s.lh
 			);
 			const rows = lay.length ? lay[lay.length - 1].row + 1 : 1;
-			if (TOP + 10 + rows * s.lh <= 520 || s.f === 10)
-				return { s, lay: lay.filter((c) => TOP + c.y + s.lh <= 530), cut: lay.length };
+			const limit = narrow ? 550 : 520;
+			if (TOP + rows * s.lh <= limit || s === sizes.at(-1))
+				return { s, lay: lay.filter((c) => TOP + c.y + s.lh <= limit), cut: lay.length };
 		}
 		return { s: { f: 10, h: 18, lh: 36 }, lay: [], cut: 0 };
 	});
 </script>
 
 <g>
-	<TextBox
+	<TextExamples
+		heading={phase === 'split'
+			? 'Pieces and tokens'
+			: phase === 'ranks'
+				? 'Two ways to split the text'
+				: 'How early each token forms'}
 		id="msg"
 		x={24}
 		y={16}
@@ -312,12 +350,7 @@
 			text={failed ? 'GPT-2’s tokenizer could not be loaded.' : 'Loading GPT-2’s tokenizer…'}
 		/>
 	{:else if phase === 'split'}
-		<Readout
-			id="split-count"
-			order={1}
-			label="Pre-split"
-			value="{pieces.length} pieces → {ids.length} tokens"
-		>
+		<Readout id="split-count" order={1} label="Pre-split" value={splitCount}>
 			<Label
 				anchor="start"
 				x={X0}
@@ -325,9 +358,7 @@
 				size={14}
 				weight={650}
 				tabular
-				text="{chars} characters → {pieces.length} piece{pieces.length === 1
-					? ''
-					: 's'} → {ids.length} tokens"
+				text="{characters} → {splitCount}"
 			/>
 		</Readout>
 		{#each splitShown as c (c.pi)}
@@ -413,18 +444,13 @@
 			id="bpe-count"
 			order={1}
 			label="Merges in rank order (GPT-2)"
-			value="{ids.length} tokens"
+			value={tokens(ids.length)}
 		>
+			{#snippet narrow()}
+				<Label anchor="start" x={X0} y={TOP + 26} size={27} weight={650} text="GPT-2" />
+			{/snippet}
 			<Label anchor="start" x={X0} y={TOP + 17} size={13} weight={650} text="GPT-2: rank order" />
-			<Label
-				anchor="start"
-				x={X0}
-				y={TOP + 34}
-				size={11}
-				muted
-				tabular
-				text="{ids.length} tokens"
-			/>
+			<Label anchor="start" x={X0} y={TOP + 34} size={11} muted tabular text={tokens(ids.length)} />
 		</Readout>
 		{#each bpeRow as c (c.key)}
 			<rect
@@ -451,18 +477,21 @@
 				x={X0}
 				y={TOP + 52}
 				anchor="start"
-				size={11}
+				size={narrow ? 22 : 11}
 				muted
 				tabular
-				text="({bpeCut} more not shown)"
+				text={narrow ? `+${bpeCut} more` : `(${bpeCut} more not shown)`}
 			/>
 		{/if}
 		<Readout
 			id="lm-count"
 			order={2}
 			label="Longest token first (not GPT-2)"
-			value="{lmCount} tokens · {differ} piece{differ === 1 ? '' : 's'} cut differently"
+			value="{tokens(lmCount)} · {differ} piece{differ === 1 ? '' : 's'} cut differently"
 		>
+			{#snippet narrow()}
+				<Label anchor="start" x={X0} y={lmY + 26} size={27} weight={650} text="Longest" />
+			{/snippet}
 			<Label anchor="start" x={X0} y={lmY + 17} size={13} weight={650} muted text="longest first" />
 			<Label
 				anchor="start"
@@ -471,7 +500,7 @@
 				size={11}
 				muted
 				tabular
-				text="{lmCount} tokens · not GPT-2"
+				text="{tokens(lmCount)} · not GPT-2"
 			/>
 		</Readout>
 		{#each lmRow as c (c.key)}
@@ -500,10 +529,10 @@
 				x={X0}
 				y={lmY + 52}
 				anchor="start"
-				size={11}
+				size={narrow ? 22 : 11}
 				muted
 				tabular
-				text="({lmCut} more not shown)"
+				text={narrow ? `+${lmCut} more` : `(${lmCut} more not shown)`}
 			/>
 		{/if}
 		{#if featured}
@@ -533,20 +562,20 @@
 					<g opacity={on ? 1 : 0.15}>
 						<Label
 							x={X0 + 136}
-							y={y + 17}
+							y={y + (narrow ? 23 : 17)}
 							anchor="end"
-							size={11.5}
+							size={narrow ? 22 : 11.5}
 							tabular
 							muted={!now}
 							weight={now ? 650 : 500}
-							text={r.rank < 0 ? 'bytes' : `merge no. ${fmt(r.rank + 1)}`}
+							text={r.rank < 0 ? 'bytes' : `${narrow ? '#' : 'merge no. '}${fmt(r.rank + 1)}`}
 						/>
 						{#each r.lay as c (c.j)}
 							<rect
 								x={c.x}
 								y={y + c.y}
 								width={c.w}
-								height="25"
+								height={narrow ? 32 : 25}
 								rx="4"
 								fill={now
 									? 'color-mix(in oklab, var(--tk-next) 22%, var(--surface))'
@@ -555,9 +584,9 @@
 							/>
 							<text
 								x={c.x + c.w / 2}
-								y={y + c.y + 17.5}
+								y={y + c.y + (narrow ? 23 : 17.5)}
 								text-anchor="middle"
-								font-size="15"
+								font-size={ladderFont}
 								style:font-family="var(--font-mono)"
 								style:fill="var(--stage-ink)">{c.text}</text
 							>
@@ -574,7 +603,7 @@
 			id="common-count"
 			order={1}
 			label="GPT-2 tokens"
-			value="{chars} characters → {ids.length} tokens"
+			value="{characters} → {tokens(ids.length)}"
 		>
 			<Label
 				anchor="start"
@@ -583,18 +612,18 @@
 				size={14}
 				weight={650}
 				tabular
-				text="{chars} characters → {ids.length} tokens · under each, the merge that made it"
+				text="{characters} → {tokens(ids.length)} · under each, the merge that made it"
 			/>
 		</Readout>
 		{#if commonLayout.lay.length < commonLayout.cut}
 			<Label
 				anchor="start"
 				x={X0}
-				y={530}
-				size={11}
+				y={narrow ? 576 : 530}
+				size={narrow ? 27 : 11}
 				muted
 				tabular
-				text="({commonLayout.cut - commonLayout.lay.length} more tokens not shown)"
+				text="({tokens(commonLayout.cut - commonLayout.lay.length)} not shown)"
 			/>
 		{/if}
 		{#each commonLayout.lay as c (c.i)}
@@ -619,9 +648,9 @@
 			>
 			<text
 				x={c.x + c.w / 2}
-				y={TOP + c.y + s.h + 14}
+				y={TOP + c.y + s.h + (narrow ? 30 : 14)}
 				text-anchor="middle"
-				font-size="11"
+				font-size={narrow ? 24 : 11}
 				style:fill="var(--stage-ink-muted)"
 				style:font-variant-numeric="tabular-nums">{c.rank}</text
 			>

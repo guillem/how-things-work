@@ -28,7 +28,11 @@ test(
 		// r·a·f·j is cut into GPT-2's pieces; ␣paris is two tokens, ␣par + is
 		await expect(stage(page)).toContainText('10 characters →');
 		await expect(stage(page)).toContainText('␣par');
-		await page.getByRole('button', { name: /^Use the text Paris, in Paris/ }).click();
+		const paris = page.getByRole('button', { name: 'Paris paris', exact: true });
+		await expect(paris).toHaveAccessibleDescription(
+			'Use the text Paris, in Paris, paris and PARIS'
+		);
+		await paris.click();
 		await expect(stage(page)).toContainText('40313'); // Paris
 		await expect(stage(page)).toContainText('6342'); // ␣Paris
 	}
@@ -37,6 +41,8 @@ test(
 test('the merges step replays the merges of the text, in rank order', async ({ page }) => {
 	await page.goto('./language-models/#merges');
 	await expect(stage(page)).toContainText('All the merges of “␣unbelievably”, in order');
+	// Thirteen bytes become a single token in twelve pair merges.
+	await expect(stage(page).getByText(/^merge [\d,]+$/)).toHaveCount(12);
 	// reduced motion: every merge applied, the last one named
 	await expect(stage(page)).toContainText(/merge no\. [\d,]+ of 50,000: .+ → .+/);
 	await expect(stage(page)).toContainText('merge 48,688');
@@ -80,7 +86,7 @@ test('choosing tokens yourself: add, undo and start again', async ({ page }) => 
 	await stage(page).getByRole('button', { name: 'Add the token ␣woman' }).click();
 	await expect(stage(page)).toContainText('Your choice 2 of 3');
 	await expect(stage(page)).toContainText('woman');
-	await stage(page).getByRole('button', { name: 'Undo the last token' }).click();
+	await stage(page).getByRole('button', { name: 'Undo last token', exact: true }).click();
 	await expect(stage(page)).toContainText('Your choice 1 of 3');
 	for (let i = 0; i < 3; i++)
 		await stage(page)

@@ -105,17 +105,19 @@ export interface Line {
 }
 
 /**
- * Word-wraps `cs` (one string per character) at `perLine` columns. A line break starts a new
+ * Word-wraps `cs` using each character's advance. A line break starts a new
  * line; runs of blank lines collapse into one half-height gap.
  */
-export function wrap(cs: readonly string[], perLine: number): Line[] {
+export function wrap(cs: readonly string[], widths: readonly number[], width: number): Line[] {
 	const lines: Line[] = [];
 	let cur: number[] = [];
+	let used = 0;
 	const push = () => {
 		const blank = cur.length === 0;
 		if (blank && (lines.length === 0 || lines[lines.length - 1].blank)) return;
 		lines.push({ idx: cur, blank });
 		cur = [];
+		used = 0;
 	};
 	for (let i = 0; i < cs.length; i++) {
 		const c = cs[i];
@@ -123,20 +125,24 @@ export function wrap(cs: readonly string[], perLine: number): Line[] {
 			push();
 			continue;
 		}
-		if (cur.length >= perLine) {
-			// break after the last space of the line if there is one
+		if (cur.length && used + widths[i] > width) {
+			// Break after the last space in the second half of a line.
 			let cut = cur.length;
-			for (let k = cur.length - 1; k > perLine / 2; k--)
+			for (let k = cur.length - 1, x = used; k >= 0 && x > width / 2; k--) {
+				x -= widths[cur[k]];
 				if (cs[cur[k]] === ' ') {
 					cut = k + 1;
 					break;
 				}
+			}
 			const rest = cur.slice(cut);
 			cur = cur.slice(0, cut);
 			push();
 			cur = rest;
+			used = rest.reduce((sum, j) => sum + widths[j], 0);
 		}
 		cur.push(i);
+		used += widths[i];
 	}
 	if (cur.length) lines.push({ idx: cur, blank: false });
 	return lines;

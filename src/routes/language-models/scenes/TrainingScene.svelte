@@ -59,7 +59,7 @@
 			class="lm-btn"
 			role="button"
 			tabindex="0"
-			aria-label="Position {c.i}: {c.text}"
+			aria-label="Position {c.i}: {c.text} {percent(p)}"
 			aria-pressed={sel}
 			onclick={() => pick(c.i)}
 			onkeydown={(e) => onkey(e, () => pick(c.i))}
