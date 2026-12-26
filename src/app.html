@@ -9,19 +9,26 @@
 		<script>
 			// Apply the saved (or system) theme before the first paint to avoid a flash.
 			(function () {
+				var saved;
 				try {
-					var saved = localStorage.getItem('theme');
-					var dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-					var theme = saved === 'light' || saved === 'dark' ? saved : dark ? 'dark' : 'light';
-					document.documentElement.dataset.theme = theme;
+					saved = localStorage.getItem('theme');
 				} catch (e) {
-					/* ignore */
+					/* Storage may be disabled. Still use the system preference. */
 				}
+				var dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+				document.documentElement.dataset.theme =
+					saved === 'light' || saved === 'dark' ? saved : dark ? 'dark' : 'light';
 			})();
 		</script>
 		%sveltekit.head%
 	</head>
 	<body data-sveltekit-preload-data="hover">
+		<noscript>
+			<p>
+				Enable JavaScript to search, play animations and move between steps. You can still browse
+				the catalogue and read the first step of each lesson.
+			</p>
+		</noscript>
 		<div style="display: contents">%sveltekit.body%</div>
 	</body>
 </html>

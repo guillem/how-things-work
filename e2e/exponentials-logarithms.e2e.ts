@@ -51,7 +51,7 @@ test('the doubling time against the rules of 72 and 70', async ({ page }) => {
 test('dragging the sample age by keyboard reads off the carbon-14 left', async ({ page }) => {
 	await page.goto('./exponentials-logarithms/#decay');
 	await expect(stage(page)).toContainText('25.0 %');
-	await page.getByRole('slider', { name: 'Age of the sample' }).focus();
+	await stage(page).getByRole('slider', { name: 'Age of the sample' }).focus();
 	await page.keyboard.press('End');
 	await expect(stage(page)).toContainText('10.53 half-lives');
 	await expect(stage(page)).toContainText('0.068 %');

@@ -40,7 +40,7 @@
 	import Portrait from './Portrait.svelte';
 	import TraceDet from './TraceDet.svelte';
 
-	let { step, t, params, setParam }: StageProps = $props();
+	let { step, t, params, setParam, reduced }: StageProps = $props();
 
 	const phase = $derived(String(step.hints?.phase ?? 'plane'));
 	const suffix = $derived(String(step.hints?.m ?? ''));
@@ -116,10 +116,15 @@
 	});
 
 	// ---- layout of the panel's charts ---------------------------------------------------
-	const k = new Tween(0, { duration: 700, easing: cubicInOut });
+	const split = $derived(phase === 'kinds' ? 1 : 0);
+	const k = new Tween(
+		untrack(() => split),
+		{ duration: 700, easing: cubicInOut }
+	);
 	$effect(() => {
-		const v = phase === 'kinds' ? 1 : 0;
-		untrack(() => k.set(v));
+		const v = split;
+		const instant = reduced ? { duration: 0 } : undefined;
+		untrack(() => k.set(v, instant));
 	});
 	const lerp = (a: Rect, b: Rect, u: number): Rect => ({
 		left: a.left + (b.left - a.left) * u,
@@ -130,7 +135,7 @@
 	const CHART_BIG: Rect = { left: 652, right: 930, top: 232, bottom: 524 };
 	const CHART_SMALL: Rect = { left: 652, right: 930, top: 420, bottom: 550 };
 	const chartRect = $derived(lerp(CHART_BIG, CHART_SMALL, k.current));
-	const EIG: Rect = { left: 652, right: 930, top: 212, bottom: 366 };
+	const EIG: Rect = { left: 652, right: 930, top: 212, bottom: 354 };
 	const eigSc = scales(EIG, { x: [-2.5, 2.5], y: [-1.45, 1.45] });
 
 	// ---- eigenvalue handles --------------------------------------------------------------
@@ -308,25 +313,26 @@
 	{/if}
 
 	{#if phase === 'kinds'}
-		<g opacity={k.current}>
+		<!-- Let the trace chart move down before revealing a second set of axes. -->
+		<g opacity={Math.max(0, 5 * k.current - 4)}>
 			<EigenPlane rect={EIG} re={[-2.5, 2.5]} im={[-1.45, 1.45]} eigen={eig} {color} />
+			{#each handles as hd (hd.which)}
+				<VectorHandle
+					x={eigSc.sx(hd.re)}
+					y={eigSc.sy(hd.im)}
+					label="Eigenvalue λ{hd.which === 1 ? '₁' : '₂'}"
+					value={hd.re}
+					valuetext="λ = {fixed(hd.re)}{hd.im !== 0
+						? ` ${hd.im > 0 ? '+' : '−'} ${fixed(Math.abs(hd.im))}i`
+						: ''}"
+					{color}
+					r={9}
+					onmove={(p: Point) => moveEigen(hd.which, eigSc.sx.invert(p.x), eigSc.sy.invert(p.y))}
+					onkey={(dx: number, dy: number) =>
+						moveEigen(hd.which, hd.re + dx * 0.05, hd.im + dy * 0.05)}
+				/>
+			{/each}
 		</g>
-		{#each handles as hd (hd.which)}
-			<VectorHandle
-				x={eigSc.sx(hd.re)}
-				y={eigSc.sy(hd.im)}
-				label="Eigenvalue λ{hd.which === 1 ? '₁' : '₂'}"
-				value={hd.re}
-				valuetext="λ = {fixed(hd.re)}{hd.im !== 0
-					? ` ${hd.im > 0 ? '+' : '−'} ${fixed(Math.abs(hd.im))}i`
-					: ''}"
-				{color}
-				r={9}
-				onmove={(p: Point) => moveEigen(hd.which, eigSc.sx.invert(p.x), eigSc.sy.invert(p.y))}
-				onkey={(dx: number, dy: number) =>
-					moveEigen(hd.which, hd.re + dx * 0.05, hd.im + dy * 0.05)}
-			/>
-		{/each}
 	{/if}
-	<TraceDet rect={chartRect} {tau} {delta} {color} names={phase !== 'kinds' || k.current < 0.5} />
+	<TraceDet rect={chartRect} {tau} {delta} {color} names={phase !== 'kinds'} />
 </g>

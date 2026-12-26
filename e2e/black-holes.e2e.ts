@@ -97,7 +97,7 @@ test('a clock lowered towards the horizon ticks slower and its light arrives red
 	await expect(stage(page)).toContainText(/Ticks per 100 far ticks\s*71/);
 	await expect(stage(page)).toContainText('750 nm, red');
 	// Dragging by keyboard: End raises it to 6 r_s.
-	await page.getByRole('slider', { name: 'Height of the lowered clock' }).first().focus();
+	await stage(page).getByRole('slider', { name: 'Height of the lowered clock' }).focus();
 	await page.keyboard.press('End');
 	await expect(range(page, 'clockR')).toHaveValue('6');
 	await expect(stage(page)).toContainText(/Ticks per 100 far ticks\s*91/);

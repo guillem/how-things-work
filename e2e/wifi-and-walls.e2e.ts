@@ -12,7 +12,7 @@ async function open(page: Page, url: string, text: string | RegExp) {
 test('radio: with no inside walls the laptop keeps full speed all the way', async ({ page }) => {
 	await open(page, './wifi-and-walls/#radio', 'laptop’s speed');
 	await expect(stage(page)).toContainText('130 Mbit/s');
-	await page.getByRole('slider', { name: 'Laptop' }).press('End');
+	await stage(page).getByRole('slider', { name: 'Laptop' }).press('End');
 	await expect(stage(page)).toContainText('130 Mbit/s');
 });
 
@@ -21,7 +21,7 @@ test('walls: walking the laptop behind three brick walls slows it to 39, without
 }) => {
 	await open(page, './wifi-and-walls/#walls', '130 Mbit/s');
 	await expect(stage(page)).toContainText('walls and things in the way: none');
-	await page.getByRole('slider', { name: 'Laptop' }).press('End');
+	await stage(page).getByRole('slider', { name: 'Laptop' }).press('End');
 	await expect(stage(page)).toContainText('39 Mbit/s');
 	await expect(stage(page)).toContainText('walls and things in the way: 3');
 	// The slider in the panel follows the dragged laptop.

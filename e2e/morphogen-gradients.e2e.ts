@@ -45,7 +45,7 @@ test('doubling production moves a boundary back by λ·ln 2', async ({ page }) =
 
 test('a threshold handle moves with the keyboard and the slider follows', async ({ page }) => {
 	await page.goto('./morphogen-gradients/#flag');
-	const handle = page.getByRole('slider', { name: 'low threshold' });
+	const handle = stage(page).getByRole('slider', { name: 'low threshold' });
 	await handle.focus();
 	await page.keyboard.press('Home');
 	await expect(range(page, 't2')).toHaveValue('1');

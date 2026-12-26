@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { asset } from '$app/paths';
 	import { site } from '#lib/site.ts';
 </script>
 
@@ -13,11 +14,12 @@
 		<p class="licence">
 			Code under the
 			<a href="{site.repository}/blob/main/LICENSE" target="_blank" rel="noreferrer">MIT licence</a
-			>; text and illustrations
+			>. Original text and illustrations
 			<a href="{site.repository}/blob/main/LICENSE-CONTENT.md" target="_blank" rel="noreferrer"
 				>CC BY 4.0</a
 			>
-			(credit “{site.name}, by {site.author}”); third-party data keep their own terms.
+			(credit “{site.name}, by {site.author}”). Third-party data keep their own terms.
+			<a href={asset('inter-OFL.txt')} rel="external">Inter font licence</a>
 		</p>
 	</div>
 </footer>

@@ -7,8 +7,7 @@
 	import { sections, topics, topicBySlug, type Topic } from '#lib/topics.ts';
 	import { paths, byId, stops } from '#lib/paths.ts';
 	import { progress } from '#lib/progress.svelte.ts';
-	import { replaceState } from '$app/navigation';
-	import { onMount } from 'svelte';
+	import { afterNavigate, goto } from '$app/navigation';
 
 	// Search and filters. The prerendered page lists every topic; the filters
 	// only narrow it once the page has loaded. Their state lives in the query
@@ -29,7 +28,8 @@
 	/** Lower case, no accents or apostrophes, every run of other punctuation or space one space. */
 	const fold = (s: string) =>
 		s
-			.normalize('NFD')
+			// Compatibility decomposition also matches plain digits to CO₂ and m².
+			.normalize('NFKD')
 			.replace(/\p{M}/gu, '')
 			.toLowerCase()
 			.replace(/['\u2019]/g, '')
@@ -99,14 +99,18 @@
 		searchInput?.focus();
 	}
 
-	onMount(() => {
+	// The home link and Back/Forward can change the URL without remounting this page.
+	// Don't reread our own shallow edits while the reader is still typing.
+	afterNavigate(({ shallow, type }) => {
+		if (shallow && type === 'goto') return;
 		progress.load();
 		const params = new URLSearchParams(location.search);
-		const list = (key: string) => params.get(key)?.split(',').filter(Boolean) ?? [];
+		const list = (key: string) => [...new Set(params.get(key)?.split(',').filter(Boolean))];
 		path = byId.has(params.get('path') ?? '') ? params.get('path')! : '';
 		query = path ? '' : (params.get('q') ?? '');
 		areas = path ? [] : list('area').filter((id) => areaOptions.some((c) => c.id === id));
 		levels = path ? [] : levelOptions.filter((l) => list('level').includes(String(l)));
+		open = null;
 		ready = true;
 	});
 
@@ -120,7 +124,8 @@
 		if (!ready) return;
 		const search = new URLSearchParams(params).toString().replaceAll('%2C', ',');
 		const url = location.pathname + (search ? `?${search}` : '') + location.hash;
-		if (url !== location.pathname + location.search + location.hash) replaceState(url, {});
+		if (url !== location.pathname + location.search + location.hash)
+			void goto(url, { shallow: true, replace: true });
 	});
 
 	// "/" jumps to the search box, as on many sites.
@@ -190,6 +195,7 @@
 				<label class="sr-only" for="topic-search">Search the explainers</label>
 				<input
 					id="topic-search"
+					disabled={!ready}
 					class="search"
 					type="search"
 					placeholder="Search {topics.length} explainers"
@@ -205,6 +211,7 @@
 					{#each paths as option (option.id)}
 						<button
 							type="button"
+							disabled={!ready}
 							class="chip"
 							aria-pressed={path === option.id}
 							onclick={() => choosePath(option.id)}
@@ -216,24 +223,26 @@
 				<div class="toggles">
 					<button
 						type="button"
+						disabled={!ready}
 						class="disclose"
 						aria-expanded={open === 'area'}
 						aria-controls="group-area"
 						aria-label={areas.length ? `Area, ${areas.length} chosen` : 'Area'}
 						onclick={() => (open = open === 'area' ? null : 'area')}
 					>
-						Area{#if areas.length}<span class="picked" aria-hidden="true">{areas.length}</span
+						Area {#if areas.length}<span class="picked" aria-hidden="true">{areas.length}</span
 							>{/if}<span class="arrow" aria-hidden="true">▾</span>
 					</button>
 					<button
 						type="button"
+						disabled={!ready}
 						class="disclose"
 						aria-expanded={open === 'level'}
 						aria-controls="group-level"
 						aria-label={levels.length ? `Level, ${levels.length} chosen` : 'Level'}
 						onclick={() => (open = open === 'level' ? null : 'level')}
 					>
-						Level{#if levels.length}<span class="picked" aria-hidden="true">{levels.length}</span
+						Level {#if levels.length}<span class="picked" aria-hidden="true">{levels.length}</span
 							>{/if}<span class="arrow" aria-hidden="true">▾</span>
 					</button>
 				</div>
@@ -248,6 +257,7 @@
 					{#each areaOptions as c (c.id)}
 						<button
 							type="button"
+							disabled={!ready}
 							class="chip"
 							class:none={areaCounts.get(c.id) === 0}
 							aria-pressed={areas.includes(c.id)}
@@ -271,6 +281,7 @@
 					{#each levelOptions as l (l)}
 						<button
 							type="button"
+							disabled={!ready}
 							class="chip"
 							class:none={levelCounts.get(l) === 0}
 							title={levelNames[l]}
@@ -336,7 +347,7 @@
 								</div>
 							{/if}
 						</header>
-						{#each selectedPath.chapters as chapter, i (chapter.title)}
+						{#each selectedPath.chapters as chapter, i (chapter.slugs[0])}
 							<section class="chapter" aria-label={chapter.title}>
 								<h3><span class="number" aria-hidden="true">{i + 1}</span>{chapter.title}</h3>
 								<div class="grid">
@@ -370,8 +381,11 @@
 				{/if}
 
 				<p class="progress">
-					{topics.length} of the {catalog.entries.length} planned topics are written so far. More are
-					on the way.
+					{#if topics.length === catalog.entries.length}
+						All {topics.length} explainers are available across {sections.length} subject areas.
+					{:else}
+						{topics.length} of the {catalog.entries.length} planned topics are written so far.
+					{/if}
 				</p>
 			</div>
 		</div>
@@ -552,7 +566,6 @@
 		margin-left: 2px;
 		font-size: 0.8rem;
 		font-variant-numeric: tabular-nums;
-		opacity: 0.6;
 	}
 	.legend {
 		display: flex;
@@ -895,12 +908,13 @@
 	}
 	.grid {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+		grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
 		gap: 20px;
 	}
 	.empty {
 		padding: 32px 0;
 		color: var(--text-muted);
+		overflow-wrap: anywhere;
 	}
 	.progress {
 		margin-top: 48px;

@@ -14,7 +14,7 @@ test('squeeze: pushed all the way with the keyboard, the other piston rises exac
 	page
 }) => {
 	await open(page, './hydraulics-digger-arm/#squeeze', 'pushed down 0 cm');
-	const handle = page.getByRole('slider', { name: 'Small piston' });
+	const handle = stage(page).getByRole('slider', { name: 'Small piston' });
 	await handle.focus();
 	await handle.press('End');
 	await expect(stage(page)).toContainText('pushed down 30 cm');

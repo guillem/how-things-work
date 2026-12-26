@@ -14,7 +14,7 @@ test(
 		await expect(stage(page)).toContainText(/Free electrons: 2\s+·\s+Holes: 0/);
 		await expect(stage(page)).toContainText('n-type');
 		// Two boron atoms take both spare electrons: compensation.
-		await stage(page).getByRole('button', { name: 'Choose boron' }).click();
+		await stage(page).getByRole('button', { name: 'Choose B boron' }).click();
 		await stage(page)
 			.getByRole('button', { name: 'Silicon atom, row 5, column 7: replace with boron' })
 			.click();
@@ -48,7 +48,7 @@ test('a phosphorus added later hands its electron to the boron over time, not in
 	await page.clock.runFor(5000); // the starting boron has long since become a B⁻ ion
 	const plus = stage(page).getByText('+', { exact: true }); // ions and the battery's + plate
 	const before = await plus.count();
-	await stage(page).getByRole('button', { name: 'Choose phosphorus' }).click();
+	await stage(page).getByRole('button', { name: 'Choose P phosphorus' }).click();
 	await stage(page)
 		.getByRole('button', { name: 'Silicon atom, row 1, column 1: replace with phosphorus' })
 		.click();

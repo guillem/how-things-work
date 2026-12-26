@@ -41,7 +41,7 @@ test('picking a pixel reads its three numbers from the photo', async ({ page }) 
 	await expect(stage(page)).toContainText(`red: ${get(img, [10, 3, 0])}`);
 	await expect(stage(page)).toContainText(`blue: ${get(img, [10, 3, 2])}`);
 	// The marker on the photo moves along the row with the arrow keys.
-	await page.getByRole('slider', { name: 'Pixel' }).focus();
+	await stage(page).getByRole('slider', { name: 'Pixel' }).focus();
 	await page.keyboard.press('ArrowRight');
 	await expect(slider(page, 'col')).toHaveValue('4');
 	await expect(stage(page)).toContainText(`green: ${get(img, [10, 4, 1])}`);

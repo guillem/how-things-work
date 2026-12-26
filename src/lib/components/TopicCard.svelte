@@ -15,7 +15,7 @@
 	const href = $derived(resolve(...([`${topic.slug}/`] as Parameters<typeof resolve>)) + hash);
 </script>
 
-<a class="card" {href} style:--card-accent={topic.accent} data-status={status}>
+<a class="card topic-colors" {href} style:--topic-accent={topic.accent} data-status={status}>
 	<div class="art"><TopicArt slug={topic.slug} accent={topic.accent} /></div>
 	<div class="text">
 		<p class="meta">
@@ -56,7 +56,7 @@
 	.card:hover {
 		transform: translateY(-3px);
 		box-shadow: var(--shadow-md);
-		border-color: color-mix(in oklab, var(--card-accent) 45%, var(--border));
+		border-color: color-mix(in oklab, var(--topic-accent) 45%, var(--border));
 		text-decoration: none;
 	}
 	.card:focus-visible {
@@ -81,7 +81,7 @@
 		font-weight: 500;
 		letter-spacing: 0.05em;
 		text-transform: uppercase;
-		color: var(--card-accent);
+		color: var(--topic-ink);
 	}
 	.length {
 		color: var(--text-faint);

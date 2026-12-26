@@ -44,7 +44,7 @@ test('the mirror reflects at the angle the light arrives at', async ({ page }) =
 	const before = await angles();
 	expect(before).toHaveLength(2);
 	expect(before[0]).toBe(before[1]);
-	await page.getByRole('slider', { name: 'Turn the mirror' }).focus();
+	await stage(page).getByRole('slider', { name: 'Turn the mirror' }).focus();
 	await page.keyboard.press('Shift+ArrowRight');
 	await expect(slider(page, 'mirror')).toHaveValue('10');
 	const after = await angles();
@@ -77,7 +77,7 @@ test('an object at twice the focal length makes a same-size image; inside f, a v
 	await expect(stage(page)).toContainText('× 1.00');
 	await expect(stage(page)).toContainText('upside down');
 	// The object can be moved with the keyboard too: End brings it closest to the lens.
-	await page.getByRole('slider', { name: 'Object' }).focus();
+	await stage(page).getByRole('slider', { name: 'Object' }).focus();
 	await page.keyboard.press('End');
 	await expect(slider(page, 'u')).toHaveValue('90');
 	await expect(stage(page)).toContainText('virtual image');

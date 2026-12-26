@@ -26,6 +26,53 @@ test('theme toggle switches and persists the theme', { tag: '@smoke' }, async ({
 	expect(await page.evaluate(() => localStorage.getItem('theme'))).toBe('dark');
 });
 
+for (const colorScheme of ['light', 'dark'] as const) {
+	test(`card labels meet the 4.5:1 text contrast minimum in the ${colorScheme} theme`, async ({
+		page
+	}) => {
+		await page.emulateMedia({ colorScheme });
+		await page.addInitScript(() => {
+			localStorage.setItem(
+				'progress',
+				JSON.stringify({
+					photosynthesis: { step: 'leaf', done: false },
+					sorting: { step: 'bubble', done: true }
+				})
+			);
+		});
+		await page.goto('./');
+		await expect(page.locator('.card .tag.started')).toBeVisible();
+		await expect(page.locator('.card .tag.done')).toBeVisible();
+		const failures = await page.locator('.card').evaluateAll((cards) => {
+			// Chrome can return a computed colour in OKLCH. Ask its canvas for sRGB,
+			// then apply WCAG's relative-luminance formula to the rendered colours.
+			const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
+			const luminance = (color: string) => {
+				ctx.fillStyle = color;
+				ctx.fillRect(0, 0, 1, 1);
+				const [r, g, b] = Array.from(ctx.getImageData(0, 0, 1, 1).data, (value) => {
+					const c = value / 255;
+					return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+				});
+				return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+			};
+			const failed: string[] = [];
+			for (const card of cards) {
+				for (const label of card.querySelectorAll('.level, .length, .summary, .tag')) {
+					const text = luminance(getComputedStyle(label).color);
+					const surface = label.matches('.tag') ? label : card;
+					const background = luminance(getComputedStyle(surface).backgroundColor);
+					const ratio = (Math.max(text, background) + 0.05) / (Math.min(text, background) + 0.05);
+					if (ratio < 4.5)
+						failed.push(`${card.getAttribute('href')} ${label.textContent}: ${ratio.toFixed(2)}`);
+				}
+			}
+			return failed;
+		});
+		expect(failures).toEqual([]);
+	});
+}
+
 test('the 404 page is built and links back home', async ({ page }) => {
 	await page.goto('./404.html');
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText(/nothing here/i);
@@ -83,6 +130,36 @@ test('the index tracks reading progress in this browser and can clear it', async
 	await expect(tally.getByText(/^New:/)).toHaveText(`New: ${total}`);
 	await expect(card()).toContainText('Start');
 	expect(await page.evaluate(() => localStorage.getItem('progress'))).toBeNull();
+});
+
+test('a damaged bookmark cannot mark a lesson done or hide valid progress', async ({ page }) => {
+	await page.addInitScript(() => {
+		localStorage.setItem(
+			'progress',
+			JSON.stringify({
+				photosynthesis: { done: 'false' },
+				sorting: { step: null, done: false },
+				entropy: { step: 'share', done: false }
+			})
+		);
+	});
+	await page.goto('./');
+	const tally = page.getByRole('region', { name: 'Your progress' });
+	await expect(page.locator('a[href$="/entropy/#share"]')).toContainText('Continue');
+	await expect(tally.getByText(/^Started:/)).toHaveText('Started: 1');
+	await expect(tally.getByText(/^Done:/)).toHaveText('Done: 0');
+	await expect(page.locator('a[href$="/sorting/"]')).toContainText('Start');
+});
+
+test('reading can recover and save a new bookmark after an invalid progress list', async ({
+	page
+}) => {
+	await page.goto('./');
+	await page.evaluate(() => localStorage.setItem('progress', '[]'));
+	await page.goto('./photosynthesis/#leaf');
+	await expect(page.getByRole('heading', { name: /inside the leaf/i })).toBeVisible();
+	await page.goto('./');
+	await expect(page.locator('a[href$="/photosynthesis/#leaf"]')).toContainText('Continue');
 });
 
 test(
@@ -151,6 +228,47 @@ test(
 		await expect(page).toHaveURL(/\/how-things-work\/$/);
 	}
 );
+
+test('the home link and browser history restore the list for the visible URL', async ({ page }) => {
+	await page.goto('./?level=0');
+	const cards = page.locator('main .grid a');
+	await expect(page.getByText(/^Showing \d+/)).toBeVisible();
+	const beginnerCount = await cards.count();
+	await page.getByRole('link', { name: /how things work.*home/i }).click();
+	await expect(page).toHaveURL(/\/how-things-work\/$/);
+	await expect(page.getByText(/^Showing \d+/)).toHaveCount(0);
+	const total = await cards.count();
+	expect(total).toBeGreaterThan(beginnerCount);
+	await page.goBack();
+	await expect(page).toHaveURL(/\?level=0$/);
+	await expect(cards).toHaveCount(beginnerCount);
+	await page.goForward();
+	await expect(cards).toHaveCount(total);
+});
+
+test('search finds the same topics for plain and subscript digits', async ({ page }) => {
+	await page.goto('./?q=CO2');
+	const search = page.getByRole('searchbox');
+	await expect(search).toHaveValue('CO2');
+	await expect(page.locator('a[href$="/greenhouse-effect/"]')).toBeVisible();
+	const cards = page.locator('main .grid h3');
+	const titles = await cards.allTextContents();
+	await search.fill('CO₂');
+	await expect(cards).toHaveText(titles);
+});
+
+test('a long search with no results wraps on a phone and can be cleared', async ({ page }) => {
+	await page.setViewportSize({ width: 320, height: 640 });
+	const query = 'unbroken'.repeat(20);
+	await page.goto(`./?q=${query}`);
+	const message = page.getByText(`No explainer matches “${query}”.`, { exact: true });
+	await expect(message).toBeVisible();
+	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+	await page.getByRole('button', { name: 'Clear filters' }).last().click();
+	await expect(page.getByRole('searchbox')).toHaveValue('');
+	await expect(page.locator('a.card').first()).toBeVisible();
+	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});
 
 test('on a phone the filters fold into Area and Level buttons', async ({ page }) => {
 	await page.setViewportSize({ width: 390, height: 844 });

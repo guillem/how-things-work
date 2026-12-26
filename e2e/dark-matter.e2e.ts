@@ -56,7 +56,7 @@ test(
 
 test('the halo handle on the chart moves the halo-mass slider', async ({ page }) => {
 	await open(page, './dark-matter/#halo');
-	const handle = page.getByRole('slider', { name: 'Mass of the dark halo' });
+	const handle = stage(page).getByRole('slider', { name: 'Mass of the dark halo' });
 	await handle.focus();
 	await page.keyboard.press('ArrowUp');
 	await page.keyboard.press('ArrowUp');

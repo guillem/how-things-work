@@ -108,6 +108,7 @@
 	} from '../structure';
 
 	let { step, t, params, setParam, reduced }: StageProps = $props();
+	const descriptionId = $props.id();
 
 	// ---- world → screen: a uniform 12.5 px per metre --------------------------------
 	const S = 12.5;
@@ -1416,9 +1417,8 @@
 						class="pick"
 						role="button"
 						tabindex="0"
-						aria-label="Show the {SHORT[row.id].toLowerCase()} bridge: busiest member {pct(
-							row.worst
-						)} of its limit"
+						aria-label="{SHORT[row.id]} {pct(row.worst)}"
+						aria-describedby="{descriptionId}-{row.id}"
 						aria-pressed={on}
 						onclick={() => setParam('design', row.id)}
 						onkeydown={(e) => {
@@ -1428,6 +1428,11 @@
 							}
 						}}
 					>
+						<desc id="{descriptionId}-{row.id}"
+							>Show the {SHORT[row.id].toLowerCase()} bridge. Its busiest member reaches {pct(
+								row.worst
+							)} of its limit.</desc
+						>
 						<rect
 							x="364"
 							y={y - 2}

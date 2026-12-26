@@ -14,6 +14,8 @@
 	interface Props extends StageProps {
 		/** Scene name (`step.scene`) → lazy import of its component, in narrative order. */
 		scenes: SceneLoaders;
+		/** Optional data to load with the requested diagram, never during speculative prefetch. */
+		prepare?: (scene: string) => Promise<unknown> | undefined;
 	}
 	let props: Props = $props();
 
@@ -31,30 +33,63 @@
 
 	type SceneComponent = Component<StageProps>;
 	const loaders = $derived(props.scenes);
+	const prepare = $derived(props.prepare);
 	const order = $derived(Object.keys(loaders));
 
-	const scene = $derived(props.step.scene);
+	const scene = $derived(step.scene);
+	// A → B → A can happen before the first A has finished fading. Give
+	// each visit its own key so Svelte never resumes a retired group.
+	// Steps within the same scene keep their shared animation state.
+	const visit = $derived({ scene });
 
-	// The scene being left stays in the DOM while it fades out. Svelte calls an outro's function
-	// as the outro begins, so mark the element here (`outrostart` only fires a frame later, after
-	// the incoming scene is already in): tests and tools can then tell the two apart.
-	function fadeOut(node: Element, params: FadeParams) {
+	// The old drawing remains visible during the fade. An SVG group doesn't
+	// support HTMLElement.inert, so retire its controls as soon as the outro
+	// starts, before the next scene can offer a second copy of the same handle.
+	function fadeOut(node: SVGGElement, params: FadeParams) {
+		const active = node.querySelector<HTMLElement | SVGElement>(':focus');
+		active?.blur();
 		node.setAttribute('data-leaving', '');
+		node.setAttribute('aria-hidden', 'true');
+		node.style.setProperty('interactivity', 'inert');
+		node.style.pointerEvents = 'none';
+		// Fallback for browsers without the CSS interactivity property.
+		for (const control of node.querySelectorAll(
+			'[tabindex], a[href], input, button, select, textarea'
+		)) {
+			control.setAttribute('tabindex', '-1');
+		}
 		return fade(node, params);
 	}
 	let loaded = $state<{ name: string; component: SceneComponent } | null>(null);
+	let status = $state<'loading' | 'failed'>();
 
 	$effect(() => {
 		const name = scene;
 		const load = loaders[name];
-		if (!load) return;
-		load().then((m) => {
-			// Ignore stale loads if the step changed meanwhile.
-			if (scene === name) loaded = { name, component: m.default };
-			// Warm up the next scene so the transition is instant.
-			const next = loaders[order[order.indexOf(name) + 1]];
-			next?.();
-		});
+		if (!load) {
+			status = 'failed';
+			return;
+		}
+		let current = true;
+		status = 'loading';
+		Promise.all([load(), prepare?.(name)]).then(
+			([m]) => {
+				if (!current) return;
+				loaded = { name, component: m.default };
+				status = undefined;
+				const next = loaders[order[order.indexOf(name) + 1]];
+				next?.().catch(() => {
+					// Only report the failure if the reader actually requests that scene.
+				});
+			},
+			() => {
+				if (current) status = 'failed';
+			}
+		);
+		// A slower request (including its error) must never replace a newer scene.
+		return () => {
+			current = false;
+		};
 	});
 </script>
 
@@ -82,14 +117,54 @@
 			<feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#000" flood-opacity="0.18" />
 		</filter>
 	</defs>
-	{#if loaded}
-		{#key loaded.name}
+	{#key visit}
+		{#if loaded?.name === visit.scene}
 			<g
 				in:fade={{ duration: props.reduced ? 0 : 400, delay: props.reduced ? 0 : 120 }}
-				out:fadeOut={{ duration: props.reduced ? 0 : 160 }}
+				out:fadeOut|global={{ duration: props.reduced ? 0 : 160 }}
 			>
 				<loaded.component {step} {index} {t} {playing} {reduced} {dark} {params} {setParam} />
 			</g>
-		{/key}
-	{/if}
+		{/if}
+	{/key}
 </svg>
+
+{#if status === 'failed'}
+	<div class="message" role="alert">
+		The diagram couldn’t load.
+		<button type="button" onclick={() => location.reload()}>Reload this step</button>
+	</div>
+{:else if status === 'loading'}
+	<div class="message pending" role="status">Loading diagram…</div>
+{/if}
+
+<style>
+	.message {
+		position: absolute;
+		inset: 0;
+		display: grid;
+		place-content: center;
+		justify-items: center;
+		gap: 12px;
+		background: var(--stage-bg);
+		color: var(--text);
+	}
+	.pending {
+		/* Avoid a flash between two already cached scenes. */
+		animation: reveal 0s 250ms backwards;
+	}
+	@keyframes reveal {
+		from {
+			visibility: hidden;
+		}
+	}
+	button {
+		padding: 10px 16px;
+		border: 1px solid currentColor;
+		border-radius: var(--radius-md);
+		background: var(--surface);
+		color: var(--topic-ink);
+		font: inherit;
+		cursor: pointer;
+	}
+</style>

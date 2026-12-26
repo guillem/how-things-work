@@ -80,7 +80,7 @@ for (const [set, shown, step] of [
 	['600', '240', 'radians']
 ]) {
 	test(`an angle of ${set}° set on "periodic" reads ${shown}° on "${step}"`, async ({ page }) => {
-		const readout = page.locator('label.control.range', { has: slider(page) }).locator('output');
+		const readout = page.locator('.control', { has: slider(page) }).locator('output');
 		await open(page, './unit-circle/#periodic');
 		await slider(page).evaluate((input: HTMLInputElement, v) => {
 			input.value = v;
@@ -89,16 +89,23 @@ for (const [set, shown, step] of [
 		await expect(readout).toContainText(`${set.replace('-', '−')}°`);
 		await page.evaluate((h) => (location.hash = h), `#${step}`);
 		await expect(page).toHaveURL(new RegExp(`#${step}$`));
-		// The slider's readout names the angle the point is drawn at. (The wave scene
-		// writes the wrapped angle back as the step changes, before it is replaced.)
+		// The readout, native slider and draggable point all show the same turn.
 		await expect(readout).toHaveText(new RegExp(`^${shown}° `));
+		await expect(slider(page)).toHaveValue(shown);
+		await expect(slider(page)).toHaveAttribute('aria-valuetext', new RegExp(`^${shown}° `));
+		await expect(handle(page)).toHaveAttribute('aria-valuetext', new RegExp(`^${shown}°`));
+		await slider(page).press('ArrowRight');
+		await expect(handle(page)).toHaveAttribute(
+			'aria-valuetext',
+			new RegExp(`^${Number(shown) + 1}°`)
+		);
 	});
 }
 
 test('coming back to a circle step after setting −30° on "periodic" reads 330°', async ({
 	page
 }) => {
-	const readout = page.locator('label.control.range', { has: slider(page) }).locator('output');
+	const readout = page.locator('.control', { has: slider(page) }).locator('output');
 	await open(page, './unit-circle/#coordinates');
 	await page.evaluate(() => (location.hash = '#periodic'));
 	await expect(page).toHaveURL(/#periodic$/);
@@ -110,4 +117,22 @@ test('coming back to a circle step after setting −30° on "periodic" reads 330
 	await page.evaluate(() => (location.hash = '#coordinates'));
 	await expect(page).toHaveURL(/#coordinates$/);
 	await expect(readout).toHaveText(/^330° /);
+});
+
+test('going straight back during a fade leaves one working point on the circle', async ({
+	page
+}) => {
+	await open(page, './unit-circle/#periodic');
+	await slider(page).fill('600');
+	// Hold the cross-fade open so the result is independent of CPU speed.
+	const cdp = await page.context().newCDPSession(page);
+	await cdp.send('Animation.setPlaybackRate', { playbackRate: 0 });
+	await handle(page).focus();
+	await page.evaluate(() => (location.hash = '#coordinates'));
+	await expect(handle(page)).toHaveAttribute('aria-valuenow', '240');
+	await page.evaluate(() => (location.hash = '#periodic'));
+	await expect(handle(page)).toHaveAttribute('aria-valuemax', '720');
+	await handle(page).press('ArrowRight');
+	await expect(slider(page)).toHaveValue('241');
+	await expect(handle(page)).toHaveAttribute('aria-valuenow', '241');
 });

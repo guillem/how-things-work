@@ -21,7 +21,7 @@ test('sharing energy: the even split is the peak, ten million times the start', 
 	await page.locator('input[type=range][data-control=share]').fill('50');
 	await expect(stage(page)).toContainText('this is the most likely share');
 	// Keyboard on the draggable handle moves the share too.
-	const handle = page.getByRole('slider', { name: 'Share of the energy on the left' });
+	const handle = stage(page).getByRole('slider', { name: 'Share of the energy on the left' });
 	await handle.focus();
 	await page.keyboard.press('End');
 	await expect(page.locator('input[type=range][data-control=share]')).toHaveValue('100');

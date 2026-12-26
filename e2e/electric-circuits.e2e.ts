@@ -23,6 +23,17 @@ test('clicking the switch opens the loop: no current, and the toggle follows', a
 	await expect(stage(page)).toContainText('0.50 A');
 });
 
+test('the voltage slider and board agree at half-volt settings', async ({ page }) => {
+	await open(page, 'ohm');
+	const voltage = page.getByRole('slider', { name: 'Battery voltage' });
+	await voltage.press('Home');
+	await expect(page.locator('output').first()).toHaveText('1.5 V');
+	await expect(stage(page)).toContainText('1.5 V');
+	await voltage.fill('7.5');
+	await expect(page.locator('output').first()).toHaveText('7.5 V');
+	await expect(stage(page)).toContainText('7.5 V');
+});
+
 test('each bulb in the house wiring has its own switch', async ({ page }) => {
 	await open(page, 'switches');
 	await page

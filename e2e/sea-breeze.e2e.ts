@@ -65,7 +65,7 @@ test('whole day: the marker reads the two temperatures and the breeze at any tim
 }) => {
 	await open(page, './sea-breeze/#whole-day', '3 pm: land 31 °C, sea 22 °C');
 	await expect(stage(page)).toContainText('sea breeze, 23 km/h');
-	const marker = page.getByRole('slider', { name: 'Time of day' });
+	const marker = stage(page).getByRole('slider', { name: 'Time of day' });
 	await marker.focus();
 	await marker.press('Home');
 	await expect(stage(page)).toContainText('midnight: land 19 °C, sea 22 °C');

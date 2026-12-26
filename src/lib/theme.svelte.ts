@@ -27,6 +27,17 @@ class ThemeState {
 		query.addEventListener('change', (event) => {
 			if (!this.explicit) this.apply(event.matches ? 'dark' : 'light');
 		});
+		window.addEventListener('storage', (event) => {
+			if (event.key !== STORAGE_KEY && event.key !== null) return;
+			const saved = event.newValue;
+			if (saved === 'light' || saved === 'dark') {
+				this.explicit = true;
+				this.apply(saved);
+			} else {
+				this.explicit = false;
+				this.apply(query.matches ? 'dark' : 'light');
+			}
+		});
 	}
 
 	private apply(theme: Theme) {

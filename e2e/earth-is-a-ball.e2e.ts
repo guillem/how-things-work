@@ -12,7 +12,7 @@ async function open(page: Page, url: string, text: string) {
 test('flat: on a flat sea the ship only shrinks, even 30 km out', async ({ page }) => {
 	await open(page, './earth-is-a-ball/#flat', 'ship 8 km out');
 	await expect(stage(page)).toContainText('hidden behind the sea: nothing: it only looks smaller');
-	await page.getByRole('slider', { name: 'The ship' }).press('End');
+	await stage(page).getByRole('slider', { name: 'The ship' }).press('End');
 	await expect(stage(page)).toContainText('ship 30 km out');
 	await expect(stage(page)).toContainText('nothing: it only looks smaller');
 });

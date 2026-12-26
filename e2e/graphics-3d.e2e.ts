@@ -32,7 +32,9 @@ test(
 test('dragging the camera round on the map turns the camera slider too', async ({ page }) => {
 	await open(page, './graphics-3d/#triangles');
 	const before = Number(await range(page, 'az').inputValue());
-	await page.getByRole('slider', { name: /^Camera/ }).focus();
+	await stage(page)
+		.getByRole('slider', { name: /^Camera/ })
+		.focus();
 	await page.keyboard.press('ArrowRight');
 	await expect(range(page, 'az')).toHaveValue(String(before + 2));
 });

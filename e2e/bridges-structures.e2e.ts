@@ -16,7 +16,9 @@ test('compare: choosing a design shows it and its readout', async ({ page }) => 
 	await expect(stage(page)).toContainText('29 members');
 	await expect(stage(page)).not.toContainText('Beam bridge');
 	// The chart's bars choose a design too.
-	await page.getByRole('button', { name: /Show the suspension bridge/ }).click();
+	const suspension = page.getByRole('button', { name: /^Suspension \d+%$/ });
+	await expect(suspension).toHaveAccessibleDescription(/Show the suspension bridge/);
+	await suspension.click();
 	await expect(stage(page)).toContainText('Suspension bridge');
 	await expect(page.locator('button[data-control=design][data-value=suspension]')).toHaveAttribute(
 		'aria-checked',

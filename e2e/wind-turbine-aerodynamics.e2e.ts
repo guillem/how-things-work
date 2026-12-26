@@ -75,7 +75,7 @@ test('along the blade: stalled at λ = 3, none stalled at 7.5; tip loss costs po
 test('the rotor peaks below the Betz limit near λ = 7.7', async ({ page }) => {
 	await open(page, './wind-turbine-aerodynamics/#cp-lambda');
 	await expect(stage(page)).toContainText(/peak 0\.493 at λ = 7\.7/);
-	const handle = page.getByRole('slider', { name: 'Tip-speed ratio' });
+	const handle = stage(page).getByRole('slider', { name: 'Tip-speed ratio' });
 	await handle.focus();
 	await handle.press('End');
 	await expect(range(page, 'lambda')).toHaveValue('14');
@@ -95,7 +95,7 @@ test('the power curve: cube law, 5 MW held by pitch, parked past cut-out', async
 	await range(page, 'v').fill('25');
 	await expect(stage(page)).toContainText(/Electrical output\s*5\.00 MW/);
 	await expect(stage(page)).toContainText(/Blade pitch\s*23\.2°/);
-	const handle = page.getByRole('slider', { name: 'Wind speed' });
+	const handle = stage(page).getByRole('slider', { name: 'Wind speed' });
 	await handle.focus();
 	await handle.press('ArrowRight');
 	await expect(stage(page)).toContainText(/Controller\s*parked/);

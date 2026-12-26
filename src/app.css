@@ -13,8 +13,8 @@
 	--surface-2: #efede7;
 	--surface-3: #e6e3da;
 	--text: #1c1b19;
-	--text-muted: #6b6963;
-	--text-faint: #9d9a92;
+	--text-muted: #67645d;
+	--text-faint: #6b6963;
 	--border: rgba(28, 27, 25, 0.1);
 	--border-strong: rgba(28, 27, 25, 0.2);
 	--accent: #2f5fd0;
@@ -39,7 +39,7 @@
 	--status-done-ink: #ffffff;
 	--status-started: #f2b705;
 	--status-started-ink: #2b2100;
-	--status-new: #1f9254;
+	--status-new: #19824b;
 	--status-new-ink: #ffffff;
 
 	--ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -54,7 +54,7 @@
 	--surface-3: #2b2c31;
 	--text: #e9e7e2;
 	--text-muted: #a09d96;
-	--text-faint: #6f6d67;
+	--text-faint: #96948e;
 	--border: rgba(255, 255, 255, 0.09);
 	--border-strong: rgba(255, 255, 255, 0.18);
 	--accent: #85a8ff;
@@ -75,6 +75,20 @@
 	--status-started-ink: #231a00;
 	--status-new: #4cc685;
 	--status-new-ink: #04190d;
+}
+
+/* Illustrations and swatches keep the authored accent. For text and buttons,
+   limit its lightness against the current theme's page and card backgrounds. */
+.topic-colors {
+	--topic-ink: var(--text);
+}
+@supports (color: oklch(from red l c h)) {
+	.topic-colors {
+		--topic-ink: oklch(from var(--topic-accent) min(l, 0.5) c h);
+	}
+	:root[data-theme='dark'] .topic-colors {
+		--topic-ink: oklch(from var(--topic-accent) max(l, 0.71) c h);
+	}
 }
 
 /* ---------------------------------------------------------------------------
@@ -127,6 +141,8 @@ a {
 	text-underline-offset: 0.15em;
 }
 
+p a,
+.body a,
 a:hover {
 	text-decoration: underline;
 }
@@ -152,10 +168,9 @@ sup {
 	line-height: 0;
 }
 
-/* Chemistry formulas: keep subscripts tidy inside prose */
+/* Equations can be longer than the entire narrative column. Allow line breaks at spaces. */
 .formula {
 	font-variant-numeric: tabular-nums;
-	white-space: nowrap;
 }
 
 /* Keyboard key hint */
@@ -2786,7 +2801,7 @@ kbd {
 	--sc-glow: #c2255c;
 	--sc-curve: #212529;
 	--sc-ceiling: #868e96;
-	--sc-power: #e67700;
+	--sc-power: #a64b00;
 	--sc-record: #1971c2;
 	--sc-tandem: #c2255c;
 }
@@ -4996,6 +5011,7 @@ kbd {
 	--cc-gas: #e8590c;
 	--cc-water: #1971c2;
 	--cc-gt: #7048e8;
+	--cc-gt-text: #fff;
 	--cc-st: #2f9e44;
 	--cc-loss: #868e96;
 }
@@ -5003,6 +5019,7 @@ kbd {
 	--cc-gas: #ff922b;
 	--cc-water: #4dabf7;
 	--cc-gt: #9775fa;
+	--cc-gt-text: #111;
 	--cc-st: #51cf66;
 	--cc-loss: #adb5bd;
 }

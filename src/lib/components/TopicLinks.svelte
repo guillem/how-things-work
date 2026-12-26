@@ -34,7 +34,8 @@
 							{#if built}
 								<a
 									href={resolve(...([`/${s}/`] as Parameters<typeof resolve>))}
-									style:--link-accent={built.accent}
+									class="topic-colors"
+									style:--topic-accent={built.accent}
 								>
 									{built.title}
 								</a>
@@ -76,7 +77,7 @@
 	}
 	a {
 		font-weight: 500;
-		color: var(--link-accent, var(--accent));
+		color: var(--topic-ink);
 	}
 	.later {
 		color: var(--text-muted);

@@ -1,5 +1,11 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { theme } from '#lib/theme.svelte.ts';
+
+	let ready = $state(false);
+	onMount(() => {
+		ready = true;
+	});
 </script>
 
 <!--
@@ -9,6 +15,7 @@
 <button
 	type="button"
 	class="theme-toggle"
+	disabled={!ready}
 	onclick={() => theme.toggle()}
 	aria-label="Toggle dark mode"
 	title="Toggle light / dark theme"

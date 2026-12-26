@@ -1,15 +1,24 @@
 <script lang="ts">
 	import type { Control, Params } from './types';
+	import { nearestStop, rangeSetting } from './scale';
 
 	interface Props {
+		ready: boolean;
 		controls: Control[];
 		params: Params;
 	}
-	let { controls, params }: Props = $props();
+	let { ready, controls, params }: Props = $props();
+
+	// A step can have more significant digits than its order of magnitude suggests
+	// (e.g. 0.25 m or 1.5 V). Include the origin of the scale as well.
+	function decimalPlaces(n: number) {
+		const [mantissa, exponent = '0'] = String(n).split('e');
+		return Math.max(0, (mantissa.split('.')[1]?.length ?? 0) - Number(exponent));
+	}
 
 	function formatRange(control: Extract<Control, { type: 'range' }>, value: number) {
 		if (control.format) return control.format(value);
-		const decimals = control.step && control.step < 1 ? Math.ceil(-Math.log10(control.step)) : 0;
+		const decimals = Math.max(decimalPlaces(control.step ?? 1), decimalPlaces(control.min));
 		return `${value.toFixed(decimals)}${control.unit ?? ''}`;
 	}
 
@@ -17,17 +26,18 @@
 		const input = event.currentTarget as HTMLInputElement;
 		const raw = Number(input.value);
 		const values = control.values?.(params) ?? [];
-		const value = values.length
-			? values.reduce((a, b) => (Math.abs(b - raw) < Math.abs(a - raw) ? b : a))
-			: raw;
+		const value = nearestStop(values, raw);
 		params[control.id] = value;
 		input.value = String(value);
 	}
 
-	function rangeKey(event: KeyboardEvent, control: Extract<Control, { type: 'range' }>) {
+	function rangeKey(
+		event: KeyboardEvent,
+		control: Extract<Control, { type: 'range' }>,
+		current: number
+	) {
 		const values = control.values?.(params) ?? [];
 		if (!values.length) return;
-		const current = Number(params[control.id] ?? control.default);
 		let value: number | undefined;
 		switch (event.key) {
 			case 'ArrowRight':
@@ -56,28 +66,33 @@
 
 <div class="controls">
 	{#each controls as control (control.id)}
-		{@const off = control.disabled?.(params) ?? false}
+		{@const off = !ready || (control.disabled?.(params) ?? false)}
 		{#if control.type === 'range'}
-			{@const value = Number(params[control.id] ?? control.default)}
-			{@const [min, max] = control.bounds?.(params) ?? [control.min, control.max]}
-			<label class="control range" class:off>
+			{@const { min, max, value } = rangeSetting(control, params)}
+			{@const formatted = formatRange(control, value)}
+			<div class="control range" class:off>
 				<span class="label">
-					<span>{control.label}</span>
-					<output>{formatRange(control, value)}</output>
+					<label for="range-{control.id}">{control.label}</label>
+					<output for="range-{control.id}">{formatted}</output>
 				</span>
+				<!-- For a list of stops the input handler snaps the value. The native
+				     default step of 1 would round small fractions away before it runs. -->
 				<input
 					type="range"
 					data-control={control.id}
+					id="range-{control.id}"
+					aria-describedby={control.help ? `hint-${control.id}` : undefined}
+					aria-valuetext={formatted}
 					{min}
 					{max}
-					step={control.step ?? 1}
+					step={control.step ?? (control.values ? 'any' : 1)}
 					{value}
 					disabled={off}
 					oninput={(e) => rangeInput(e, control)}
-					onkeydown={(e) => rangeKey(e, control)}
+					onkeydown={(e) => rangeKey(e, control, value)}
 				/>
-				{#if control.help}<span class="help">{control.help}</span>{/if}
-			</label>
+				{#if control.help}<span class="help" id="hint-{control.id}">{control.help}</span>{/if}
+			</div>
 		{:else if control.type === 'toggle'}
 			<label class="control toggle" class:off>
 				<span class="label"><span>{control.label}</span></span>
@@ -106,6 +121,7 @@
 							data-control={control.id}
 							data-value={option.value}
 							aria-checked={active}
+							tabindex={active ? 0 : -1}
 							class:active
 							disabled={off}
 							onclick={() => (params[control.id] = option.value)}
@@ -143,6 +159,7 @@
 	}
 	.control {
 		display: grid;
+		min-width: 0;
 		gap: 6px;
 	}
 	.label {
@@ -159,11 +176,10 @@
 		color: var(--text-muted);
 		font-weight: 400;
 	}
-	/* Disabled (`control.disabled`): greyed out; the help text stays readable. */
+	/* While a scene drives a disabled slider, its live value still needs to be readable. */
 	.off input[type='range'],
 	.off button,
-	.off .track,
-	.off output {
+	.off .track {
 		opacity: 0.5;
 	}
 	.off input,
@@ -296,19 +312,21 @@
 	}
 	.action button:hover:not(:disabled) {
 		border-color: var(--explainer-accent, var(--accent));
-		color: var(--explainer-accent, var(--accent));
+		color: var(--topic-ink);
 	}
 
 	/* Segmented control */
 	.segmented {
 		display: flex;
+		flex-wrap: wrap;
 		padding: 3px;
 		gap: 2px;
 		border-radius: 8px;
 		background: var(--surface-3);
 	}
 	.segmented button {
-		flex: 1;
+		flex: 1 1 auto;
+		max-width: 100%;
 		padding: 5px 8px;
 		border: 0;
 		border-radius: 6px;

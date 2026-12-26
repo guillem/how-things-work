@@ -1,12 +1,13 @@
 <script lang="ts">
-	import { onMount, untrack, type Snippet } from 'svelte';
-	import { fly, fade } from 'svelte/transition';
+	import { onMount, tick, untrack, type Snippet } from 'svelte';
+	import { fly } from 'svelte/transition';
 	import { prefersReducedMotion } from 'svelte/motion';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { theme } from '#lib/theme.svelte.ts';
 	import { progress as readingProgress } from '#lib/progress.svelte.ts';
 	import { Clock } from './clock.svelte';
+	import { glossary } from './glossary';
 	import Controls from './Controls.svelte';
 	import ParamControls from './ParamControls.svelte';
 	import type { ExplainerSpec, Params, ParamValue, StageProps } from './types';
@@ -26,12 +27,19 @@
 	const DEFAULT_DURATION = 14;
 
 	// ---- state ---------------------------------------------------------------
+	// Prerendered controls must not accept input before their handlers are attached.
+	let ready = $state(false);
 	let index = $state(0);
 	let autoAdvance = $state(false);
 	let fullscreen = $state(false);
+	let help: HTMLDialogElement;
 	let showHelp = $state(false);
+	let motionRequested = $state(false);
+	let visible = $state(true);
+	let cardHeight = $state(0);
+	let windowHeight = $state(0);
 	let root: HTMLElement;
-	let bodyEl = $state<HTMLElement | null>(null);
+	let panel: HTMLElement;
 
 	const clock = new Clock();
 
@@ -54,14 +62,25 @@
 	);
 
 	const step = $derived(steps[index]);
+	// The HTML panel sits outside the fading SVG. Retire its fields as soon
+	// as the diagram changes, without disturbing shared controls on steps
+	// that animate the same scene.
+	let panelScene: string | undefined;
+	$effect.pre(() => {
+		if (step.scene === panelScene) return;
+		panelScene = step.scene;
+		readouts.entries.clear();
+	});
+
 	const chapter = $derived(spec.chapters.find((c) => c.id === step.chapter));
 	const chapterSteps = $derived(steps.filter((s) => s.chapter === step.chapter));
-	const reduced = $derived(prefersReducedMotion.current);
+	const reduced = $derived(prefersReducedMotion.current && !motionRequested);
+	const playing = $derived(clock.playing && !reduced && !showHelp && visible);
 	const stageProps = $derived<StageProps>({
 		step,
 		index,
 		t: reduced ? 2.5 : clock.t,
-		playing: clock.playing && !reduced,
+		playing,
 		reduced,
 		dark: theme.current === 'dark',
 		params,
@@ -77,14 +96,48 @@
 		if (next === index) return;
 		index = next;
 		clock.reset();
-		if (announce) syncHash();
+		if (announce) {
+			syncHash();
+			void revealStep(panel.contains(document.activeElement));
+		}
+	}
+
+	async function revealStep(fromPanel: boolean) {
+		// Moving on at the end of a long step can otherwise leave the new
+		// heading behind the pinned diagram. Leave deep links and history alone.
+		await tick();
+		if (!root?.isConnected) return;
+		if (fromPanel) panel.querySelector('h2')?.focus({ preventScroll: true });
+		if (fullscreen) {
+			root.scrollTop = 0;
+			panel.scrollTop = 0;
+		} else if (root.getBoundingClientRect().top < 60) {
+			root.scrollIntoView({ block: 'start', behavior: 'instant' });
+		}
 	}
 	const prev = () => go(index - 1);
 	const next = () => go(index + 1);
 	function restart() {
 		clock.reset();
-		clock.playing = true;
+		clock.playing = !reduced;
 		if (index !== 0) go(0);
+	}
+	function togglePlayback() {
+		if (reduced) {
+			// A deliberate Play opts this explainer into motion. Pause then holds
+			// the chosen frame, just as it does without a system preference.
+			motionRequested = true;
+			clock.reset();
+			clock.playing = true;
+		} else clock.playing = !clock.playing;
+	}
+
+	function toggleHelp() {
+		if (help.open) help.close();
+		else {
+			help.showModal();
+			showHelp = true;
+		}
 	}
 
 	function syncHash() {
@@ -121,7 +174,7 @@
 
 	// ---- auto-advance --------------------------------------------------------
 	$effect(() => {
-		if (!autoAdvance || !clock.playing) return;
+		if (!autoAdvance || !playing) return;
 		const duration = step.duration ?? DEFAULT_DURATION;
 		if (clock.t >= duration) {
 			if (index < steps.length - 1) next();
@@ -130,37 +183,43 @@
 	});
 
 	// ---- clock lifecycle -----------------------------------------------------
-	onMount(() => {
-		if (reduced) clock.playing = false;
+	$effect(() => {
+		motionRequested = false;
+		if (prefersReducedMotion.current) {
+			clock.playing = false;
+			autoAdvance = false;
+		}
+	});
+
+	$effect(() => {
+		if (!playing) return;
 		clock.start();
-		const onVisibility = () => {
-			// Keep t from jumping when the tab comes back.
-			if (document.hidden) clock.stop();
-			else clock.start();
-		};
+		return () => clock.stop();
+	});
+
+	onMount(() => {
+		ready = true;
+		const onVisibility = () => (visible = !document.hidden);
+		onVisibility();
 		document.addEventListener('visibilitychange', onVisibility);
 		const onFs = () => (fullscreen = document.fullscreenElement === root);
 		document.addEventListener('fullscreenchange', onFs);
 		return () => {
-			clock.stop();
 			document.removeEventListener('visibilitychange', onVisibility);
 			document.removeEventListener('fullscreenchange', onFs);
 		};
 	});
 
-	// Make glossary terms in the narrative keyboard-focusable.
-	$effect(() => {
-		if (!bodyEl) return;
-		for (const el of bodyEl.querySelectorAll<HTMLElement>('dfn[data-def]')) {
-			el.tabIndex = 0;
-			el.setAttribute('role', 'note');
-			el.setAttribute('aria-description', el.dataset.def ?? '');
-		}
-	});
-
 	// ---- keyboard ------------------------------------------------------------
 	function onKeydown(event: KeyboardEvent) {
 		if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
+		if (help.open) {
+			if (event.key === '?' || event.key === 'Escape') {
+				event.preventDefault();
+				help.close();
+			}
+			return;
+		}
 		const target = event.target as HTMLElement | null;
 		const tag = target?.tagName;
 		const typing =
@@ -169,9 +228,16 @@
 		// Sliders (range inputs, and draggable handles in a scene with role="slider")
 		// use the arrow, Home and End keys themselves.
 		const slider = tag === 'INPUT' || target?.getAttribute('role') === 'slider';
-		if (showHelp && event.key === 'Escape') {
-			showHelp = false;
+		if (target?.matches('.controls button[role="radio"]') && event.key.startsWith('Arrow')) {
+			const group = target.closest('[role="radiogroup"]');
+			if (!group) return;
+			const options = Array.from(group.querySelectorAll<HTMLButtonElement>('button:enabled'));
+			const current = options.findIndex((option) => option === target);
+			const delta = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1 : -1;
+			const option = options[(current + delta + options.length) % options.length];
 			event.preventDefault();
+			option.focus();
+			option.click();
 			return;
 		}
 		switch (event.key) {
@@ -196,8 +262,8 @@
 				go(steps.length - 1);
 				break;
 			case ' ':
-				if (tag === 'BUTTON' || tag === 'INPUT' || tag === 'A' || slider) return;
-				clock.playing = !clock.playing;
+				if (tag === 'BUTTON' || tag === 'SUMMARY' || tag === 'A' || slider) return;
+				togglePlayback();
 				break;
 			case 'r':
 				restart();
@@ -209,7 +275,7 @@
 				toggleFullscreen();
 				break;
 			case '?':
-				showHelp = !showHelp;
+				toggleHelp();
 				break;
 			default:
 				return;
@@ -225,7 +291,7 @@
 	const progress = $derived((index + 1) / steps.length);
 </script>
 
-<svelte:window onkeydown={onKeydown} />
+<svelte:window onkeydown={onKeydown} bind:innerHeight={windowHeight} />
 
 <div
 	class="explainer"
@@ -234,7 +300,11 @@
 	style:--explainer-accent={accent}
 	style:--explainer-progress={progress}
 >
-	<div class="stage-card">
+	<div
+		class="stage-card"
+		bind:clientHeight={cardHeight}
+		class:tall={cardHeight > windowHeight - 220}
+	>
 		<div class="progress" aria-hidden="true">
 			{#each spec.chapters as c (c.id)}
 				{@const count = steps.filter((s) => s.chapter === c.id).length}
@@ -253,69 +323,79 @@
 			<ReadoutPanel {readouts} />
 		{/if}
 		<Controls
+			{ready}
 			{index}
 			total={steps.length}
-			playing={clock.playing}
+			playing={clock.playing && !reduced}
 			speed={clock.speed}
 			{autoAdvance}
 			{fullscreen}
 			onprev={prev}
 			onnext={next}
 			onrestart={restart}
-			ontoggle={() => (clock.playing = !clock.playing)}
+			ontoggle={togglePlayback}
 			onspeed={(s) => (clock.speed = s)}
 			onauto={() => (autoAdvance = !autoAdvance)}
 			onfullscreen={toggleFullscreen}
-			onhelp={() => (showHelp = !showHelp)}
+			onhelp={toggleHelp}
 		/>
-		{#if showHelp}
-			<div class="help" transition:fade={{ duration: 150 }}>
-				<button
-					type="button"
-					class="help-backdrop"
-					aria-label="Close"
-					onclick={() => (showHelp = false)}
-				></button>
-				<div class="help-card" role="dialog" aria-label="Keyboard shortcuts">
+		<dialog
+			class="help"
+			aria-label="Keyboard shortcuts"
+			bind:this={help}
+			onclose={() => (showHelp = false)}
+		>
+			<div class="help-card">
+				<header>
 					<h3>Keyboard shortcuts</h3>
-					<dl>
-						<dt><kbd>→</kbd> <kbd>J</kbd></dt>
-						<dd>Next step</dd>
-						<dt><kbd>←</kbd> <kbd>K</kbd></dt>
-						<dd>Previous step</dd>
-						<dt><kbd>Space</kbd></dt>
-						<dd>Play / pause</dd>
-						<dt><kbd>A</kbd></dt>
-						<dd>Auto-advance steps</dd>
-						<dt><kbd>R</kbd></dt>
-						<dd>Restart</dd>
-						<dt><kbd>F</kbd></dt>
-						<dd>Full screen</dd>
-						<dt><kbd>Home</kbd> <kbd>End</kbd></dt>
-						<dd>First / last step</dd>
-						<dt><kbd>?</kbd></dt>
-						<dd>Toggle this help</dd>
-					</dl>
-				</div>
+					<button type="button" class="close" aria-label="Close shortcuts" onclick={toggleHelp}
+						>×</button
+					>
+				</header>
+				<dl>
+					<dt><kbd>→</kbd> <kbd>J</kbd></dt>
+					<dd>Next step</dd>
+					<dt><kbd>←</kbd> <kbd>K</kbd></dt>
+					<dd>Previous step</dd>
+					<dt><kbd>Space</kbd></dt>
+					<dd>Play / pause</dd>
+					<dt><kbd>A</kbd></dt>
+					<dd>Auto-advance steps</dd>
+					<dt><kbd>R</kbd></dt>
+					<dd>Restart</dd>
+					<dt><kbd>F</kbd></dt>
+					<dd>Full screen</dd>
+					<dt><kbd>Home</kbd> <kbd>End</kbd></dt>
+					<dd>First / last step</dd>
+					<dt><kbd>?</kbd></dt>
+					<dd>Toggle this help</dd>
+				</dl>
 			</div>
-		{/if}
+			<button
+				type="button"
+				class="help-backdrop"
+				tabindex="-1"
+				aria-label="Dismiss"
+				onclick={toggleHelp}
+			></button>
+		</dialog>
 	</div>
 
-	<aside class="panel">
+	<aside class="panel" bind:this={panel} style:--card-height="{cardHeight}px">
 		{#key index}
-			<div class="step" in:fly={{ y: 10, duration: reduced ? 0 : 260 }}>
+			<div class="step" use:glossary in:fly={{ y: 10, duration: reduced ? 0 : 260 }}>
 				<p class="eyebrow">
 					<span class="chapter">{chapter?.title}</span>
 					<span class="pos">
 						{chapterSteps.indexOf(step) + 1} of {chapterSteps.length}
 					</span>
 				</p>
-				<h2>{step.title}</h2>
+				<h2 tabindex="-1">{step.title}</h2>
 				<!-- Narrative is authored in this repository, not user input. -->
 				<!-- eslint-disable-next-line svelte/no-at-html-tags -->
-				<div class="body" bind:this={bodyEl}>{@html step.body}</div>
+				<div class="body">{@html step.body}</div>
 				{#if step.controls?.length}
-					<ParamControls controls={step.controls} {params} />
+					<ParamControls {ready} controls={step.controls} {params} />
 				{/if}
 				{#if step.notes}
 					<details class="notes">
@@ -328,14 +408,14 @@
 		{/key}
 
 		<div class="panel-nav">
-			<button type="button" class="nav-btn" onclick={prev} disabled={index === 0}>
+			<button type="button" class="nav-btn" onclick={prev} disabled={!ready || index === 0}>
 				<span aria-hidden="true">←</span> Previous
 			</button>
 			<button
 				type="button"
 				class="nav-btn primary"
 				onclick={next}
-				disabled={index === steps.length - 1}
+				disabled={!ready || index === steps.length - 1}
 			>
 				Next <span aria-hidden="true">→</span>
 			</button>
@@ -354,6 +434,7 @@
 										<li>
 											<button
 												type="button"
+												disabled={!ready}
 												class:current={i === index}
 												class:done={i < index}
 												aria-current={i === index ? 'step' : undefined}
@@ -377,6 +458,7 @@
 <style>
 	.explainer {
 		--panel-width: 380px;
+		scroll-margin-top: 76px;
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) var(--panel-width);
 		gap: 24px;
@@ -385,6 +467,7 @@
 
 	/* ---- stage ---- */
 	.stage-card {
+		container: stage / inline-size;
 		position: sticky;
 		top: 76px;
 		/* Never taller than the viewport: in short windows the stage shrinks and
@@ -454,33 +537,62 @@
 	}
 
 	/* ---- help overlay ---- */
-	.help {
-		position: absolute;
+	.help[open] {
+		position: fixed;
 		inset: 0;
+		width: 100%;
+		height: 100%;
+		max-width: none;
+		max-height: none;
+		margin: 0;
+		padding: 12px;
+		border: none;
+		background: transparent;
+		color: var(--text);
 		display: grid;
+		grid-template-rows: minmax(0, 1fr);
 		place-items: center;
-		z-index: 5;
+	}
+	.help::backdrop {
+		background: color-mix(in oklab, var(--bg) 70%, transparent);
+		backdrop-filter: blur(4px);
 	}
 	.help-backdrop {
 		position: absolute;
 		inset: 0;
 		border: 0;
-		background: color-mix(in oklab, var(--bg) 70%, transparent);
-		backdrop-filter: blur(4px);
+		background: transparent;
 		cursor: pointer;
 	}
 	.help-card {
 		position: relative;
-		min-width: 280px;
-		padding: 20px 24px;
+		z-index: 1;
+		width: min(320px, 100%);
+		max-height: 100%;
+		overflow: auto;
+		padding: 12px 20px 20px;
 		border: 1px solid var(--border);
 		border-radius: var(--radius-md);
 		background: var(--surface);
 		box-shadow: var(--shadow-lg);
 	}
+	.help-card header {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		margin-bottom: 12px;
+	}
+	.close {
+		width: 36px;
+		height: 36px;
+		border: 0;
+		border-radius: 50%;
+		background: var(--surface-2);
+		font-size: 1.35rem;
+		cursor: pointer;
+	}
 	.help-card h3 {
 		font-size: 1rem;
-		margin-bottom: 12px;
 	}
 	.help-card dl {
 		display: grid;
@@ -504,6 +616,10 @@
 		flex-direction: column;
 		gap: 20px;
 		min-width: 0;
+		overflow-wrap: anywhere;
+	}
+	.panel :global(:focus-visible) {
+		scroll-margin-top: 76px;
 	}
 	.eyebrow {
 		display: flex;
@@ -513,7 +629,7 @@
 		font-weight: 500;
 		text-transform: uppercase;
 		letter-spacing: 0.06em;
-		color: var(--explainer-accent);
+		color: var(--topic-ink);
 		margin-bottom: 8px;
 	}
 	.eyebrow .pos {
@@ -554,14 +670,15 @@
 		cursor: help;
 		border-radius: 3px;
 	}
-	.body :global(dfn[data-def]::after) {
-		content: attr(data-def);
-		position: absolute;
-		left: 0;
-		bottom: calc(100% + 6px);
+	.step :global([role='tooltip']) {
+		position: fixed;
+		inset: auto;
+		margin: 0;
 		z-index: 4;
 		width: max-content;
 		max-width: min(280px, calc(100vw - 32px));
+		max-height: calc(100dvh - 16px);
+		overflow-y: auto;
 		padding: 8px 10px;
 		border: 1px solid var(--border);
 		border-radius: 8px;
@@ -572,14 +689,6 @@
 		line-height: 1.4;
 		text-decoration: none;
 		box-shadow: var(--shadow-lg);
-		pointer-events: none;
-		/* Not laid out until shown: a hidden tooltip near the right edge would
-		   otherwise widen the page and cause a sideways scroll. */
-		display: none;
-	}
-	.body :global(dfn[data-def]:hover::after),
-	.body :global(dfn[data-def]:focus-visible::after) {
-		display: block;
 	}
 	.step > :global(.controls) {
 		margin-top: 18px;
@@ -633,12 +742,12 @@
 		border-color: var(--text-faint);
 	}
 	.nav-btn.primary {
-		background: var(--explainer-accent);
-		border-color: var(--explainer-accent);
-		color: #fff;
+		background: var(--topic-ink);
+		border-color: var(--topic-ink);
+		color: var(--bg);
 	}
 	.nav-btn.primary:hover:not(:disabled) {
-		background: color-mix(in oklab, var(--explainer-accent) 85%, black);
+		background: color-mix(in oklab, var(--topic-ink) 85%, var(--text));
 	}
 	.nav-btn:disabled {
 		opacity: 0.4;
@@ -708,7 +817,7 @@
 		background: color-mix(in oklab, var(--explainer-accent) 10%, transparent);
 	}
 	.contents li button.current .n {
-		color: var(--explainer-accent);
+		color: var(--topic-ink);
 	}
 
 	/* ---- full screen ---- */
@@ -736,18 +845,53 @@
 	}
 
 	/* ---- responsive ---- */
+	@media (max-width: 960px) and (min-height: 561px) {
+		.stage-card:not(.tall) + .panel :global(:focus-visible) {
+			scroll-margin-top: calc(76px + var(--card-height));
+		}
+	}
 	@media (max-width: 960px) {
 		.explainer {
 			grid-template-columns: minmax(0, 1fr);
 			gap: 20px;
+			scroll-margin-top: 60px;
 		}
 		.stage-card {
 			/* Sits flush under the 60 px site header while the text scrolls beneath. */
 			top: 60px;
-			max-height: calc(100vh - 72px);
-			max-height: calc(100dvh - 72px);
+			max-height: none;
 			z-index: 3;
 			border-radius: var(--radius-md);
+		}
+		/* A tall readout panel needs its natural height and must leave room
+		   for the reader to scroll to the narrative and the controls below it. */
+		.stage-card.tall {
+			position: relative;
+			top: 0;
+		}
+		.explainer:fullscreen {
+			grid-template-columns: minmax(0, 1fr);
+			/* In a fixed-height grid the card's hidden overflow lets its row
+			   shrink to its borders, placing the first paragraphs behind it. */
+			grid-auto-rows: max-content;
+			align-content: start;
+			gap: 20px;
+			padding: 10px;
+		}
+		.explainer:fullscreen .stage-card {
+			margin: 0;
+			align-self: start;
+			max-height: none;
+		}
+		.explainer:fullscreen .stage {
+			flex: none;
+			aspect-ratio: 16 / 10;
+			max-height: calc(100dvh - 100px);
+		}
+		.explainer:fullscreen .panel {
+			max-height: none;
+			overflow: visible;
+			padding: 0 6px 12px;
 		}
 	}
 	/* Landscape phones and other very short viewports: a pinned stage would

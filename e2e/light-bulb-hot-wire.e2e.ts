@@ -18,7 +18,7 @@ test('dimmer: turned up from off, the wire goes from cold to orange to white-hot
 	await expect(stage(page)).toContainText('1,300 °C');
 	await expect(stage(page)).toContainText('the wire glows orange');
 	// The knob under the bulb is a slider too, and the panel's slider follows it.
-	const knob = page.getByRole('slider', { name: 'Dimmer' });
+	const knob = stage(page).getByRole('slider', { name: 'Dimmer' });
 	await knob.focus();
 	await knob.press('End');
 	await expect(stage(page)).toContainText('2,450 °C');

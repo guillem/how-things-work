@@ -11,11 +11,32 @@ export interface TopicProgress {
 
 const STORAGE_KEY = 'progress';
 
+function validProgress(value: unknown): value is TopicProgress {
+	return (
+		typeof value === 'object' &&
+		value !== null &&
+		'step' in value &&
+		typeof value.step === 'string' &&
+		/^[a-z0-9-]+$/.test(value.step) &&
+		'done' in value &&
+		typeof value.done === 'boolean'
+	);
+}
+
 function read(): Record<string, TopicProgress> {
 	try {
 		const raw = localStorage.getItem(STORAGE_KEY);
 		const parsed: unknown = raw ? JSON.parse(raw) : {};
-		return parsed && typeof parsed === 'object' ? (parsed as Record<string, TopicProgress>) : {};
+		// JSON arrays silently discard named properties on the next save. Keep
+		// valid bookmarks even if an individual entry has been damaged.
+		if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
+		const topics: Record<string, TopicProgress> = {};
+		for (const [slug, value] of Object.entries(parsed)) {
+			if (/^[a-z0-9-]+$/.test(slug) && validProgress(value)) {
+				topics[slug] = { step: value.step, done: value.done };
+			}
+		}
+		return topics;
 	} catch {
 		return {}; // storage unavailable or corrupt
 	}

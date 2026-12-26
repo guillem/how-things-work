@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { installPausedClock } from './play';
 
 // The phase-portraits explainer: what a visitor sees when they drag the entries or the
 // eigenvalues of a linear system, pick a fixed point of the pendulum to linearise, shrink the
@@ -40,6 +41,20 @@ test('the eigenvectors of a saddle are its straight-line orbits', async ({ page 
 	await expect(stage(page)).toContainText('λ₂ = −1.50: in');
 });
 
+test('with reduced motion the eigenvalue axes start clear of the trace chart', async ({ page }) => {
+	await installPausedClock(page);
+	await page.goto('./phase-portraits/#eigen');
+	await expect(stage(page)).toContainText('det Δ');
+	await page.getByRole('button', { name: 'Next step', exact: true }).click();
+	const real = stage(page).getByText('Re λ', { exact: true });
+	const det = stage(page).getByText('det Δ', { exact: true });
+	await expect(real).toBeVisible();
+	await expect(det).toBeVisible();
+	const a = (await real.boundingBox())!;
+	const b = (await det.boundingBox())!;
+	expect(a.y + a.height).toBeLessThan(b.y);
+});
+
 test('eigenvalues dragged with the keyboard: meet on the axis, then leave it as a pair', async ({
 	page
 }) => {
@@ -47,8 +62,8 @@ test('eigenvalues dragged with the keyboard: meet on the axis, then leave it as 
 	await expect(stage(page)).toContainText('origin: stable node');
 	// the imaginary part can't be raised while the two real eigenvalues differ
 	await expect(range(page, 'w')).toBeDisabled();
-	const l1 = page.getByRole('slider', { name: 'Eigenvalue λ₁' });
-	const l2 = page.getByRole('slider', { name: 'Eigenvalue λ₂' });
+	const l1 = stage(page).getByRole('slider', { name: 'Eigenvalue λ₁' });
+	const l2 = stage(page).getByRole('slider', { name: 'Eigenvalue λ₂' });
 	// lifting λ₁ alone does nothing
 	await l1.focus();
 	await page.keyboard.press('ArrowUp');

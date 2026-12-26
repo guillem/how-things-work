@@ -29,6 +29,23 @@ function watchRequests(page: Page) {
 	return failed;
 }
 
+test.describe('prerendered pages', () => {
+	// This is also the page a reader has while the application scripts are in flight.
+	test.use({ javaScriptEnabled: false });
+
+	test('links and step text work before controls can accept input', async ({ page }) => {
+		await page.goto('./');
+		await expect(page.getByText(/Enable JavaScript to search/)).toBeVisible();
+		await expect(page.getByRole('searchbox')).toBeDisabled();
+		await expect(page.getByRole('button', { name: 'Toggle dark mode' })).toBeDisabled();
+		await page.locator('main a[href$="/random-graphs/"]').click();
+		await expect(page.getByRole('heading', { name: 'Links by coin toss' })).toBeVisible();
+		await expect(page.getByRole('button', { name: 'Next step' })).toBeDisabled();
+		await expect(page.getByRole('slider', { name: 'Average degree c' })).toBeDisabled();
+		await expect(page.getByRole('radio', { name: '500' })).toBeDisabled();
+	});
+});
+
 test(
 	'the index has one card per built topic and counts them against the catalogue',
 	{ tag: '@smoke' },
@@ -38,8 +55,11 @@ test(
 			await expect(page.locator(`main a[href$="/${slug}/"]`)).toHaveCount(1);
 		}
 		await expect(page.locator('main .grid > *')).toHaveCount(slugs.length);
-		await expect(page.locator('.progress')).toContainText(
-			`${slugs.length} of the ${planned} planned topics are written so far`
+		const areas = await page.locator('section.topics').count();
+		await expect(page.locator('.progress')).toHaveText(
+			slugs.length === planned
+				? `All ${planned} explainers are available across ${areas} subject areas.`
+				: `${slugs.length} of the ${planned} planned topics are written so far.`
 		);
 	}
 );
@@ -89,6 +109,15 @@ test(
 	}
 );
 
+test('the Pages test server returns 404 for a broken link with malformed escaping', async ({
+	request
+}) => {
+	const response = await request.get('./bad%zz-link/');
+	expect(response.status()).toBe(404);
+	expect(await response.text()).toMatch(/nothing here/i);
+	expect((await request.get('./')).status()).toBe(200);
+});
+
 test('an unknown nested URL loads the 404 assets and its home link works', async ({ page }) => {
 	const failed = watchRequests(page);
 	const res = await page.goto('./no/such/page/');
@@ -102,7 +131,7 @@ test('an unknown nested URL loads the 404 assets and its home link works', async
 	expect(failed).toEqual([]);
 });
 
-test('the footer names the licences and links to both licence files', async ({ page }) => {
+test('the footer links to the code, content and bundled font licences', async ({ page }) => {
 	await page.goto('./');
 	const footer = page.getByRole('contentinfo');
 	await expect(footer).toContainText('Code under the MIT licence');
@@ -115,6 +144,10 @@ test('the footer names the licences and links to both licence files', async ({ p
 	await expect(footer.getByRole('link', { name: 'CC BY 4.0' })).toHaveAttribute(
 		'href',
 		/\/LICENSE-CONTENT\.md$/
+	);
+	await footer.getByRole('link', { name: 'Inter font licence' }).click();
+	await expect(page.locator('body')).toHaveText(
+		fs.readFileSync('node_modules/@fontsource-variable/inter/LICENSE', 'utf8')
 	);
 });
 
@@ -142,6 +175,36 @@ test('a topic page carries sharing metadata for its live URL, and the image exis
 });
 
 test.describe('theme', () => {
+	test('follows the system and still allows a toggle when storage is denied', async ({ page }) => {
+		await page.emulateMedia({ colorScheme: 'dark' });
+		await page.addInitScript(() => {
+			Object.defineProperty(window, 'localStorage', {
+				get() {
+					throw new DOMException('Storage disabled', 'SecurityError');
+				}
+			});
+		});
+		await page.goto('./');
+		await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+		await page.getByRole('button', { name: /toggle dark mode/i }).click();
+		await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+	});
+
+	test('another tab can set a theme and return to the system preference', async ({
+		page,
+		context
+	}) => {
+		await page.emulateMedia({ colorScheme: 'light' });
+		await page.goto('./');
+		const other = await context.newPage();
+		await other.emulateMedia({ colorScheme: 'light' });
+		await other.goto('./photosynthesis/');
+		await other.getByRole('button', { name: /toggle dark mode/i }).click();
+		await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+		await other.evaluate(() => localStorage.removeItem('theme'));
+		await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+	});
+
 	test('follows a live change of the OS preference while no theme is saved', async ({ page }) => {
 		await page.emulateMedia({ colorScheme: 'light' });
 		await page.goto('./');

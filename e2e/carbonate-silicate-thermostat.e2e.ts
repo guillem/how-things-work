@@ -95,7 +95,7 @@ test('moving the planet outward loses the balance beyond about 1.13 × Earth’s
 	await open(page, './carbonate-silicate-thermostat/#outward');
 	await expect(stage(page)).toContainText('1.10 × Earth’s distance');
 	await expect(stage(page)).toContainText('4,700 ppm');
-	const planet = page.getByRole('slider', { name: 'Distance from the Sun' });
+	const planet = stage(page).getByRole('slider', { name: 'Distance from the Sun' });
 	await planet.focus();
 	await page.keyboard.press('End');
 	await expect(stage(page)).toContainText('1.30 × Earth’s distance');

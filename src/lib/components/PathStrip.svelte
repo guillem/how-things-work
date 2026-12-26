@@ -26,7 +26,7 @@
 			>
 		</p>
 		<ol class="dots" aria-hidden="true">
-			{#each path.chapters as chapter (chapter.title)}
+			{#each path.chapters as chapter (chapter.slugs[0])}
 				<li>
 					{#each chapter.slugs as stop (stop)}
 						<span
@@ -99,7 +99,7 @@
 	}
 	.path {
 		font-weight: 600;
-		color: var(--topic-accent);
+		color: var(--topic-ink);
 	}
 	.sep {
 		color: var(--text-faint);
@@ -167,7 +167,7 @@
 	}
 	.title {
 		font-weight: 500;
-		color: var(--topic-accent);
+		color: var(--topic-ink);
 		text-wrap: pretty;
 	}
 	a.neighbour:hover .title {

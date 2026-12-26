@@ -32,6 +32,9 @@ test('at the slowest pace every sample can be followed: one every four seconds',
 	await page.clock.install();
 	await page.goto('./central-limit-theorem/#samples');
 	await page.locator('input[type=range][data-control=samplePace]').fill('0.25');
+	await expect(
+		page.locator('.control', { hasText: 'Samples per second' }).locator('output')
+	).toHaveText('0.25');
 	await page.clock.runFor(8500);
 	// samples 0, 4 s and 8 s
 	await expect(stage(page).locator('text', { hasText: /^3$/ })).toHaveCount(1);

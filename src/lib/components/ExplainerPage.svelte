@@ -41,7 +41,7 @@
 
 <SiteHeader back />
 
-<main class="page" style:--topic-accent={topic.accent}>
+<main class="page topic-colors" style:--topic-accent={topic.accent}>
 	<header class="title">
 		<p class="eyebrow">
 			<span>{topic.category.name}</span>
@@ -77,7 +77,7 @@
 		font-weight: 500;
 		letter-spacing: 0.06em;
 		text-transform: uppercase;
-		color: var(--topic-accent);
+		color: var(--topic-ink);
 		margin-bottom: 6px;
 	}
 	.level {

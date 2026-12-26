@@ -52,8 +52,16 @@ test('the explorer: point at a token, then pick a head in the 144-head grid', as
 
 test('changing the sentence keeps the token within it', async ({ page }) => {
 	await page.goto('./transformers/#explore');
+	const slider = range(page, 'tok');
+	await expect(slider).toHaveValue('9');
 	await page.locator('button[data-control=s][data-value=tom]').click();
 	await expect(stage(page)).toContainText('“he” in layer 5, head 4');
+	await expect(slider).toHaveValue('7');
+	await expect(slider).toHaveAttribute('aria-valuetext', 'no. 7');
+	await expect(page.locator('output[for=range-tok]')).toHaveText('no. 7');
+	await page.locator('button[data-control=s][data-value=animal]').click();
+	await expect(slider).toHaveValue('9');
+	await expect(page.locator('output[for=range-tok]')).toHaveText('no. 9');
 });
 
 test('heads with a job: induction and the name mover', async ({ page }) => {

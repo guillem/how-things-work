@@ -1,5 +1,6 @@
 <script lang="ts">
 	interface Props {
+		ready: boolean;
 		index: number;
 		total: number;
 		playing: boolean;
@@ -16,6 +17,7 @@
 		onhelp: () => void;
 	}
 	let {
+		ready,
 		index,
 		total,
 		playing,
@@ -40,6 +42,7 @@
 		<button
 			type="button"
 			class="icon-btn"
+			disabled={!ready}
 			onclick={onrestart}
 			title="Restart (R)"
 			aria-label="Restart"
@@ -53,7 +56,7 @@
 			type="button"
 			class="icon-btn"
 			onclick={onprev}
-			disabled={index === 0}
+			disabled={!ready || index === 0}
 			title="Previous step (←)"
 			aria-label="Previous step"
 		>
@@ -64,6 +67,7 @@
 		<button
 			type="button"
 			class="icon-btn play"
+			disabled={!ready}
 			onclick={ontoggle}
 			title={playing ? 'Pause (Space)' : 'Play (Space)'}
 			aria-label={playing ? 'Pause animation' : 'Play animation'}
@@ -84,7 +88,7 @@
 			type="button"
 			class="icon-btn"
 			onclick={onnext}
-			disabled={index === total - 1}
+			disabled={!ready || index === total - 1}
 			title="Next step (→)"
 			aria-label="Next step"
 		>
@@ -107,7 +111,9 @@
 					type="button"
 					role="radio"
 					aria-checked={speed === s}
+					tabindex={speed === s ? 0 : -1}
 					class:active={speed === s}
+					disabled={!ready}
 					onclick={() => onspeed(s)}
 				>
 					{s}×
@@ -118,6 +124,7 @@
 			type="button"
 			class="icon-btn"
 			class:on={autoAdvance}
+			disabled={!ready}
 			onclick={onauto}
 			aria-pressed={autoAdvance}
 			title="Auto-advance to the next step (A)"
@@ -131,9 +138,11 @@
 		<button
 			type="button"
 			class="icon-btn"
+			disabled={!ready}
 			onclick={onhelp}
 			title="Keyboard shortcuts (?)"
 			aria-label="Keyboard shortcuts"
+			aria-haspopup="dialog"
 		>
 			<svg viewBox="0 0 24 24" aria-hidden="true">
 				<circle cx="12" cy="12" r="9" />
@@ -144,6 +153,7 @@
 		<button
 			type="button"
 			class="icon-btn"
+			disabled={!ready}
 			onclick={onfullscreen}
 			title={fullscreen ? 'Exit full screen (F)' : 'Full screen (F)'}
 			aria-label={fullscreen ? 'Exit full screen' : 'Full screen'}
@@ -164,6 +174,7 @@
 <style>
 	.controls {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
 		gap: 12px;
 		padding: 8px 10px;
@@ -222,17 +233,17 @@
 	.play {
 		width: 40px;
 		height: 40px;
-		background: var(--explainer-accent, var(--accent));
-		color: #fff;
+		background: var(--topic-ink);
+		color: var(--bg);
 		border-radius: 999px;
 		margin: 0 4px;
 	}
 	.play:hover:not(:disabled) {
-		background: color-mix(in oklab, var(--explainer-accent, var(--accent)) 85%, black);
-		color: #fff;
+		background: color-mix(in oklab, var(--topic-ink) 85%, var(--text));
+		color: var(--bg);
 	}
 	.icon-btn.on {
-		color: var(--explainer-accent, var(--accent));
+		color: var(--topic-ink);
 		background: color-mix(in oklab, var(--explainer-accent, var(--accent)) 12%, transparent);
 	}
 	.counter {
@@ -273,9 +284,33 @@
 		color: var(--text);
 		box-shadow: var(--shadow-sm);
 	}
-	@media (max-width: 480px) {
+	/* In split views the available width is the card's, not the viewport's. */
+	@container stage (max-width: 498px) {
 		.speed {
 			display: none;
+		}
+	}
+	@container stage (max-width: 368px) {
+		.controls {
+			justify-content: space-between;
+			padding-inline: 5px;
+			gap: 4px;
+		}
+		.right {
+			gap: 0;
+			margin-left: 0;
+		}
+		.icon-btn {
+			width: 30px;
+		}
+		.play {
+			width: 36px;
+			height: 36px;
+			margin: 0 2px;
+		}
+		.counter {
+			min-width: 0;
+			font-size: 0.82rem;
 		}
 	}
 </style>

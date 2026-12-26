@@ -26,6 +26,24 @@ test(
 	}
 );
 
+test('the wing and lift plots follow the narrower slider without losing the stall setting', async ({
+	page
+}) => {
+	await open(page, './flight/#stall');
+	const angle = range(page, 'angle');
+	await angle.press('End');
+	await expect(stage(page)).toContainText('Measured, NACA 0012 at 19.0°');
+	await page.evaluate(() => (location.hash = '#slope'));
+	await expect(angle).toHaveValue('15');
+	await expect(angle).toHaveAttribute('aria-valuetext', '15.0°');
+	await expect(stage(page)).toContainText('Lift coefficient at 15.0°');
+	await page.evaluate(() => (location.hash = '#wing'));
+	await expect(stage(page)).toContainText(/Angle of attack\s*15\.0°/);
+	await page.evaluate(() => (location.hash = '#stall'));
+	await expect(angle).toHaveValue('19');
+	await expect(stage(page)).toContainText('Measured, NACA 0012 at 19.0°');
+});
+
 test('the air leaves the trailing edge heading down', async ({ page }) => {
 	await open(page, './flight/#turning');
 	await expect(stage(page)).toContainText(/Air leaves the trailing edge\s*8\.0° down/);

@@ -9,6 +9,7 @@
 	 */
 	import { Axes, Label, pingpong, scale } from '#lib/draw/index.ts';
 	import { Readout, type StageProps } from '#lib/explainer/index.ts';
+	import { useReadouts } from '#lib/explainer/readouts.svelte.ts';
 	import { GYR_S, KPC_KM, galaxy, speedAt } from '../galaxies';
 	import { rng } from '#lib/draw/math.ts';
 
@@ -60,9 +61,10 @@
 	const PX0 = 560;
 	const PX1 = 930;
 	const PY0 = 76;
-	const PY1 = 336;
+	const readouts = useReadouts();
+	const PY1 = $derived(readouts?.out ? 286 : 336);
 	const sx = scale([-50, 50], [PX0, PX1]);
-	const sy = scale([-160, 160], [PY1, PY0]);
+	const sy = $derived(scale([-160, 160], [PY1, PY0]));
 	const pts = g.points.flatMap((p, i) => [
 		{ id: `r${i}`, x: p.r, y: p.v * SIN_I, e: p.e * SIN_I },
 		{ id: `a${i}`, x: -p.r, y: -p.v * SIN_I, e: p.e * SIN_I }
@@ -219,8 +221,8 @@
 		{sy}
 		xTicks={[-40, -20, 0, 20, 40]}
 		yTicks={[-150, -100, -50, 0, 50, 100, 150]}
-		xLabel="distance along the long axis (kpc)"
-		yLabel=""
+		xLabel={readouts?.out ? 'distance (kpc)' : 'distance along the long axis (kpc)'}
+		yLabel={readouts?.out ? 'speed (km/s)' : ''}
 	/>
 	<line x1={PX0} x2={PX1} y1={sy(0)} y2={sy(0)} stroke="var(--stage-line)" />
 	{#each pts as p (p.id)}

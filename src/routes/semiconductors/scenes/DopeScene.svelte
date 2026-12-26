@@ -259,7 +259,7 @@
 			class="chip"
 			role="button"
 			tabindex="0"
-			aria-label="Choose {elementName(c.sym).toLowerCase()}"
+			aria-label="Choose {c.sym} {elementName(c.sym).toLowerCase()} {c.note}"
 			aria-pressed={pick === c.sym}
 			onclick={() => setParam(pickKey, c.sym)}
 			onkeydown={(e) => onKey(e, () => setParam(pickKey, c.sym))}
@@ -296,7 +296,7 @@
 		class="chip"
 		role="button"
 		tabindex="0"
-		aria-label="Start again"
+		aria-label="Reset"
 		onclick={reset}
 		onkeydown={(e) => onKey(e, reset)}
 	>
@@ -345,8 +345,8 @@
 			role="button"
 			tabindex="0"
 			aria-label={dop
-				? `${elementName(s)} atom, row ${a.r + 1}, column ${a.c + 1}: put silicon back`
-				: `Silicon atom, row ${a.r + 1}, column ${a.c + 1}: replace with ${elementName(pick).toLowerCase()}`}
+				? `${s}, ${elementName(s)} atom, row ${a.r + 1}, column ${a.c + 1}: put silicon back`
+				: `Si, Silicon atom, row ${a.r + 1}, column ${a.c + 1}: replace with ${elementName(pick).toLowerCase()}`}
 			onclick={() => toggle(a.i)}
 			onkeydown={(e) => onKey(e, () => toggle(a.i))}
 		>
