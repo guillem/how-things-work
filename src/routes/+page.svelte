@@ -7,6 +7,7 @@
 	import { sections, topics, topicBySlug, type Topic } from '#lib/topics.ts';
 	import { paths, byId, stops } from '#lib/paths.ts';
 	import { progress } from '#lib/progress.svelte.ts';
+	import { resolve } from '$app/paths';
 	import { afterNavigate, goto } from '$app/navigation';
 
 	// Search and filters. The prerendered page lists every topic; the filters
@@ -35,14 +36,22 @@
 			.replace(/['\u2019]/g, '')
 			.replace(/[^\p{L}\p{N}]+/gu, ' ')
 			// Keep “K-V” together so a match needs more than two unrelated letters.
-			.replace(/\bk v\b/g, 'kv');
+			.replace(/\bk v\b/g, 'kv')
+			.replace(/\bfine ?tun(?:e[ds]?|ing)\b/g, 'fine tuning');
 	const haystacks = new Map(
 		topics.map((t) => [
 			t.slug,
 			fold([t.title, t.summary, t.entry.title, t.entry.takeaway, t.category.name, t.slug].join(' '))
 		])
 	);
-	const words = $derived(fold(query).split(' ').filter(Boolean));
+	// Expand these searches before substring matching so “RAG” does not return “storage”.
+	const words = $derived(
+		fold(query)
+			.replace(/\brag\b/g, 'retrieval augmented generation')
+			.replace(/\bsft\b/g, 'supervised fine tuning')
+			.split(' ')
+			.filter(Boolean)
+	);
 	const matchesQuery = (t: Topic) => words.every((w) => haystacks.get(t.slug)!.includes(w));
 	const inArea = (t: Topic) => areas.length === 0 || areas.includes(t.category.id);
 	const atLevel = (t: Topic) => levels.length === 0 || levels.includes(t.entry.level);
@@ -103,6 +112,24 @@
 		}
 		const hours = Math.floor(minutes / 60);
 		return [hours && `${hours} h`, minutes % 60 && `${minutes % 60} min`].filter(Boolean).join(' ');
+	}
+
+	// Prefer an unfinished bookmark. Otherwise carry on after the furthest completed
+	// lesson, wrapping to earlier gaps only at the end of the reading.
+	function pathEntry(slugs: string[]) {
+		const built = slugs.filter((slug) => topicBySlug.has(slug));
+		const started = built.find((slug) => progress.status(slug) === 'started');
+		const last = built.findLastIndex((slug) => progress.status(slug) === 'done');
+		const slug =
+			started ?? built[last + 1] ?? built.find((slug) => progress.status(slug) === 'new');
+		if (!slug) return;
+		return {
+			topic: topicBySlug.get(slug)!,
+			label: started ? 'Resume' : last < 0 ? 'Start here' : 'Up next',
+			href:
+				resolve(...([`/${slug}/`] as Parameters<typeof resolve>)) +
+				(started ? '#' + progress.topics[slug].step : '')
+		};
 	}
 
 	function jumpToChapter(id: string) {
@@ -361,6 +388,16 @@
 							<h2 id="path-title">{selectedPath.title}</h2>
 							<p class="promise">{selectedPath.promise}</p>
 							{#if progress.loaded}
+								{@const entry = pathEntry(all)}
+								{#if entry}
+									<a href={entry.href} class="path-entry">
+										<span class="entry-text">
+											<span class="entry-label">{entry.label} · {entry.topic.minutes} min</span>
+											<strong>{entry.topic.title}</strong>
+										</span>
+										<span class="arrow" aria-hidden="true">→</span>
+									</a>
+								{/if}
 								<div class="path-progress">
 									<span class="track" aria-hidden="true">
 										{#each all as slug (slug)}<span class="seg" class:done={done.includes(slug)}
@@ -384,9 +421,16 @@
 						</header>
 						{#each selectedPath.chapters as chapter, i (chapter.slugs[0])}
 							<section class="chapter" aria-label={chapter.title}>
-								<h3 id={'chapter-' + chapter.slugs[0]} tabindex="-1">
+								<h3
+									id={'chapter-' + chapter.slugs[0]}
+									tabindex="-1"
+									aria-describedby={chapter.guide ? 'guide-' + chapter.slugs[0] : undefined}
+								>
 									<span class="number" aria-hidden="true">{i + 1}</span>{chapter.title}
 								</h3>
+								{#if chapter.guide}<p class="guide" id={'guide-' + chapter.slugs[0]}>
+										{chapter.guide}
+									</p>{/if}
 								<div class="grid">
 									{#each chapter.slugs as slug (slug)}
 										{@const topic = topicBySlug.get(slug)}
@@ -862,6 +906,52 @@
 		font-size: 1.05rem;
 		color: var(--text-muted);
 		text-wrap: pretty;
+	}
+	.path-entry {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+		margin-top: 16px;
+		padding: 12px 16px;
+		border: 1px solid color-mix(in oklab, var(--accent) 45%, var(--surface));
+		border-radius: var(--radius-md);
+		background: color-mix(in oklab, var(--accent) 5%, var(--surface));
+		text-decoration: none;
+	}
+	.path-entry:hover,
+	.path-entry:focus-visible {
+		border-color: var(--accent);
+	}
+	.entry-text {
+		display: grid;
+		gap: 2px;
+		min-width: 0;
+	}
+	.entry-label {
+		font-size: 0.83rem;
+		font-weight: 600;
+		color: var(--accent);
+	}
+	.path-entry strong {
+		font-weight: 620;
+		color: var(--text);
+		text-wrap: pretty;
+	}
+	.path-entry:hover strong {
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
+	}
+	.arrow {
+		font-size: 1.55rem;
+		line-height: 1;
+		color: var(--accent);
+	}
+	.guide {
+		font-size: 1.08rem;
+		text-wrap: pretty;
+		margin: -7px 0 16px;
+		max-width: 62ch;
 	}
 	.path-progress {
 		display: flex;

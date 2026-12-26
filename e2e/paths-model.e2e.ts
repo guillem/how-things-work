@@ -7,6 +7,7 @@ const catalog = parseCatalog(readFileSync('docs/TOPICS.md', 'utf8'));
 const source = readFileSync('docs/PATHS.md', 'utf8');
 const paths = parsePaths(source);
 const expected = [
+	'how-chatbots-answer',
 	'learning-from-data',
 	'ngram-text-models',
 	'gradient-descent',
@@ -28,7 +29,14 @@ const expected = [
 	'weight-quantization',
 	'local-model-memory',
 	'chat-templates',
-	'local-inference'
+	'local-inference',
+	'prompting-and-evaluation',
+	'fine-tuning',
+	'lora-adapters',
+	'qlora',
+	'retrieval-augmented-generation',
+	'structured-output',
+	'tool-calling'
 ];
 
 const reading = (slugs: string) => `## example
@@ -37,18 +45,21 @@ const reading = (slugs: string) => `## example
 - **Chapters:**
   - First: ${slugs}`;
 
-test('the language-model path has 22 stops in prerequisite order, ending in a local run', () => {
+test('the language-model path has 30 stops from a first chat to working with tools in prerequisite order', () => {
 	expect(() => assertPaths(paths, catalog)).not.toThrow();
 	expect(paths.map((p) => p.id)).toEqual(['language-models']);
 	expect(stops(paths[0])).toEqual(expected);
 	expect(paths[0].chapters.map((c) => c.title)).toEqual([
-		'Counting',
+		'First predictions',
 		'The network',
 		'The model',
 		'Training and serving',
 		'Files from Hugging Face',
-		'Running locally'
+		'Running locally',
+		'Teaching a task',
+		'Building an assistant'
 	]);
+	for (const c of paths[0].chapters) expect(c.guide).toMatch(/\?$/);
 });
 
 test('unknown stops and prerequisites placed later are actionable authoring errors', () => {
@@ -83,6 +94,12 @@ for (const [name, input] of [
 	],
 	['empty chapter', reading('')],
 	[
+		'guide before its chapter',
+		reading('learning-from-data').replace('  - First:', '    > What?\n  - First:')
+	],
+	['empty chapter guide', reading('learning-from-data') + '\n    >'],
+	['repeated chapter guide', reading('learning-from-data') + '\n    > How?\n    > What?'],
+	[
 		'a later chapter outside the list',
 		reading('learning-from-data') + '\n- Second: gradient-descent'
 	],
@@ -102,7 +119,7 @@ for (const [name, input] of [
 test('positions and navigation cross chapters and stop at the ends', () => {
 	const path = paths[0];
 	expect(place(path, 'gradient-descent')).toMatchObject({
-		index: 3,
+		index: 4,
 		chapter: { title: 'The network' }
 	});
 	expect(neighbours(path, 'gradient-descent')).toEqual({
@@ -120,6 +137,14 @@ test('positions and navigation cross chapters and stop at the ends', () => {
 	});
 	expect(neighbours(path, 'local-inference')).toEqual({
 		previous: 'chat-templates',
+		next: 'prompting-and-evaluation'
+	});
+	expect(neighbours(path, 'qlora')).toEqual({
+		previous: 'lora-adapters',
+		next: 'retrieval-augmented-generation'
+	});
+	expect(neighbours(path, 'tool-calling')).toEqual({
+		previous: 'structured-output',
 		next: undefined
 	});
 	expect(place(path, 'photosynthesis')).toBeUndefined();

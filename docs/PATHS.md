@@ -1,19 +1,32 @@
 # Paths
 
-Ordered readings of topics that already exist. A topic stays in its category. The reading order
-of a path is its chapters, concatenated. Add a `##` block for each path, with single-line Title
-and Promise fields and named chapters of comma-separated catalogue slugs. Stops must be unique
-within a path and follow any prerequisites that are also stops; off-path prerequisites remain
-on the explainer's “Read first” list. The build validates these rules against `docs/TOPICS.md`.
+Each path is an ordered reading of existing topics. A topic stays in its category.
+Give each path a `##` block, one-line Title and Promise fields, and a list of
+named chapters containing comma-separated catalogue slugs. A chapter can have
+one indented `>` line with the question its lessons help answer.
+
+Stops must be unique within a path and follow any prerequisites that are also
+stops. Off-path prerequisites stay on the explainer’s “Read first” list.
+The build validates the reading order against `docs/TOPICS.md`.
 
 ## language-models
 
 - **Title:** How a language model works
-- **Promise:** Follow a model from counting words through training and serving. To try one on your own computer, start with the Hugging Face download in chapter 5.
+- **Promise:** Start with a short chat. Follow its words through a model, or jump to chapter 5 to run one locally. In chapter 7, compare real replies before and after fine-tuning.
 - **Chapters:**
-  - Counting: learning-from-data, ngram-text-models
+  - First predictions: how-chatbots-answer, learning-from-data, ngram-text-models
+    > How does a chatbot use earlier words to predict the next one?
   - The network: gradient-descent, neural-networks, embeddings
+    > How can practice change the numbers inside a network?
   - The model: language-models, transformers, tokenization, positional-encoding, residual-stream-logit-lens
+    > How does a model decide which parts of your question matter?
   - Training and serving: training-a-tiny-language-model, scaling-laws, rlhf-alignment, chain-of-thought-scratchpad, kv-cache-inference, speculative-decoding
+    > How do we train a model and make it answer faster?
   - Files from Hugging Face: model-downloads, model-files, weight-quantization
+    > What did you download, and how can the same model fit in a smaller file?
   - Running locally: local-model-memory, chat-templates, local-inference
+    > Will it fit on your computer, and what happens when you press Send?
+  - Teaching a task: prompting-and-evaluation, fine-tuning, lora-adapters, qlora
+    > Can a small model learn to recommend the right lesson for a new question?
+  - Building an assistant: retrieval-augmented-generation, structured-output, tool-calling
+    > How can a model find evidence, cite it and ask a calculator for help?

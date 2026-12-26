@@ -13,33 +13,43 @@ test(
 		await expect(button).toHaveAttribute('aria-pressed', 'true');
 		const reading = page.getByRole('region', { name: title, exact: true });
 		await expect(reading).toContainText(
-			'Follow a model from counting words through training and serving. To try one on your own computer, start with the Hugging Face download in chapter 5.'
+			'Start with a short chat. Follow its words through a model, or jump to chapter 5 to run one locally. In chapter 7, compare real replies before and after fine-tuning.'
 		);
 		for (const chapter of [
-			'Counting',
+			'First predictions',
 			'The network',
 			'The model',
 			'Training and serving',
 			'Files from Hugging Face',
-			'Running locally'
+			'Running locally',
+			'Teaching a task',
+			'Building an assistant'
 		]) {
 			await expect(reading.getByRole('heading', { name: chapter, exact: true })).toBeVisible();
 		}
 		await expect(page.getByRole('region', { name: 'Biology', exact: true })).toHaveCount(0);
-		const cards = reading.getByRole('link');
-		await expect(cards).toHaveCount(22);
-		await expect(cards.first()).toContainText('How machines learn from examples');
-		await expect(cards.nth(15)).toContainText('Speculative decoding');
-		await expect(cards.nth(16)).toContainText('Downloading a model from Hugging Face');
-		await expect(cards.last()).toContainText('Running a language model locally');
+		const start = reading.getByRole('link', {
+			name: /Start here · 9 min What happens when you ask a chatbot/
+		});
+		await expect(start).toHaveAttribute('href', /\/how-chatbots-answer\/$/);
+		const cards = reading.getByRole('region').getByRole('link');
+		await expect(cards).toHaveCount(30);
+		await expect(cards.first()).toContainText('What happens when you ask a chatbot?');
+		await expect(cards.nth(1)).toContainText('How machines learn from examples');
+		await expect(cards.nth(16)).toContainText('Speculative decoding');
+		await expect(cards.nth(17)).toContainText('Downloading a model from Hugging Face');
+		await expect(cards.nth(22)).toContainText('Running a language model locally');
+		await expect(cards.nth(23)).toContainText('Prompting and evaluation');
+		await expect(cards.nth(24)).toContainText('Supervised fine-tuning');
+		await expect(cards.last()).toContainText('Tool calling and AI agents');
 		const titles = await cards.allTextContents();
 		expect(titles.findIndex((text) => text.includes('How language models write'))).toBeLessThan(
 			titles.findIndex((text) => text.includes('Tokenization & byte-pair encoding'))
 		);
-		await expect(reading.getByText('0 of 22 done', { exact: true })).toBeVisible();
+		await expect(reading.getByText('0 of 30 done', { exact: true })).toBeVisible();
 		await expect(page.getByText(/^Showing \d+/)).toHaveCount(0);
 		await page.reload();
-		await expect(cards).toHaveCount(22);
+		await expect(cards).toHaveCount(30);
 		await expect(button).toHaveAttribute('aria-pressed', 'true');
 		await button.click();
 		await expect(page).toHaveURL(/\/how-things-work\/$/);
@@ -71,7 +81,7 @@ test('explainer paths give chapter, position, neighbours and shared progress', a
 	const nav = page.getByRole('navigation', { name: 'Path', exact: true });
 	await expect(nav.getByRole('link', { name: title, exact: true })).toBeVisible();
 	await expect(nav).toContainText('The network');
-	await expect(nav).toContainText('Stop 3 of 22');
+	await expect(nav).toContainText('Stop 4 of 30');
 	await expect(
 		nav.getByRole('link', { name: 'Next: Neural networks and backpropagation', exact: true })
 	).toHaveAttribute('href', /\/neural-networks\/$/);
@@ -79,15 +89,26 @@ test('explainer paths give chapter, position, neighbours and shared progress', a
 		.getByRole('link', { name: 'Previous: Counting machines that write', exact: true })
 		.click();
 	await expect(page).toHaveURL(/\/ngram-text-models\/$/);
-	await expect(nav).toContainText('Stop 2 of 22');
+	await expect(nav).toContainText('Stop 3 of 30');
 	await page.goto('./learning-from-data/');
-	await expect(nav).toContainText('Stop 1 of 22');
-	await expect(nav.getByRole('link', { name: /^Previous:/ })).toHaveCount(0);
+	await expect(nav).toContainText('Stop 2 of 30');
+	await expect(nav.getByRole('link', { name: /^Previous:/ })).toHaveAttribute(
+		'href',
+		/\/how-chatbots-answer\/$/
+	);
 	await expect(
 		nav.getByRole('link', { name: 'Next: Counting machines that write', exact: true })
 	).toBeVisible();
+	await page.goto('./how-chatbots-answer/');
+	await expect(nav).toContainText('Stop 1 of 30');
+	await expect(nav).toContainText('How does a chatbot use earlier words to predict the next one?');
+	await expect(nav.getByRole('link', { name: /^Previous:/ })).toHaveCount(0);
+	await expect(nav.getByRole('link', { name: /^Next:/ })).toHaveAttribute(
+		'href',
+		/\/learning-from-data\/$/
+	);
 	await page.goto('./speculative-decoding/');
-	await expect(nav).toContainText('Stop 16 of 22');
+	await expect(nav).toContainText('Stop 17 of 30');
 	await expect(nav.getByRole('link', { name: /^Next:/ })).toHaveAttribute(
 		'href',
 		/\/model-downloads\/$/
@@ -97,24 +118,34 @@ test('explainer paths give chapter, position, neighbours and shared progress', a
 		/\/kv-cache-inference\/$/
 	);
 	await page.goto('./local-inference/');
-	await expect(nav).toContainText('Stop 22 of 22');
-	await expect(nav.getByRole('link', { name: /^Next:/ })).toHaveCount(0);
+	await expect(nav).toContainText('Stop 23 of 30');
+	await expect(nav.getByRole('link', { name: /^Next:/ })).toHaveAttribute(
+		'href',
+		/\/prompting-and-evaluation\/$/
+	);
 	await expect(nav.getByRole('link', { name: /^Previous:/ })).toHaveAttribute(
 		'href',
 		/\/chat-templates\/$/
 	);
+	await page.goto('./tool-calling/');
+	await expect(nav).toContainText('Stop 30 of 30');
+	await expect(nav.getByRole('link', { name: /^Next:/ })).toHaveCount(0);
+	await expect(nav.getByRole('link', { name: /^Previous:/ })).toHaveAttribute(
+		'href',
+		/\/structured-output\/$/
+	);
 	await nav.getByRole('link', { name: title, exact: true }).click();
 	await expect(page).toHaveURL(/\/\?path=language-models$/);
 	const reading = page.getByRole('region', { name: title, exact: true });
-	const first = reading.getByRole('link').first();
+	const first = reading.getByRole('region').getByRole('link').first();
 	await first.click();
-	await expect(page).toHaveURL(/\/learning-from-data\/(#.*)?$/);
+	await expect(page).toHaveURL(/\/how-chatbots-answer\/(#.*)?$/);
 	// Wait for the interactive explainer to mount before using its keyboard shortcut.
 	await expect(page.getByRole('button', { name: 'Next step', exact: true })).toBeEnabled();
 	await page.keyboard.press('End');
 	await expect(page.getByRole('button', { name: 'Next step', exact: true })).toBeDisabled();
 	await nav.getByRole('link', { name: title, exact: true }).click();
-	await expect(reading.getByText('1 of 22 done', { exact: true })).toBeVisible();
+	await expect(reading.getByText('1 of 30 done', { exact: true })).toBeVisible();
 	await expect(first).toContainText('Done');
 	await page.goto('./photosynthesis/');
 	await expect(page.getByRole('heading', { level: 1 })).toContainText('photosynthesis');
@@ -127,8 +158,8 @@ test('direct path queries override shelf filters and unknown paths are dropped',
 	await page.goto('./?path=language-models&q=Photosynth&area=biology&level=1');
 	await expect(page).toHaveURL(/\/\?path=language-models$/);
 	await expect(
-		page.getByRole('region', { name: title, exact: true }).getByRole('link')
-	).toHaveCount(22);
+		page.getByRole('region', { name: title, exact: true }).getByRole('region').getByRole('link')
+	).toHaveCount(30);
 	await page
 		.getByRole('group', { name: 'Area', exact: true })
 		.getByRole('button', { name: /^Biology/ })
@@ -168,11 +199,15 @@ test('jump straight to the practical chapters by keyboard on a narrow phone', as
 	await page.goto('./?path=language-models');
 	const reading = page.getByRole('region', { name: title, exact: true });
 	const jumps = reading.getByRole('navigation', { name: 'Jump to a chapter' });
-	await expect(jumps.getByRole('button')).toHaveCount(6);
-	await expect(reading).toContainText('22 stops · 6 h 5 min');
+	await expect(jumps.getByRole('button')).toHaveCount(8);
+	await expect(reading).toContainText('30 stops · 7 h 49 min');
 	const download = jumps.getByRole('button', { name: /Files from Hugging Face/ });
 	await expect(download).toContainText('34 min');
 	await expect(jumps.getByRole('button', { name: /Running locally/ })).toContainText('34 min');
+	await expect(jumps.getByRole('button', { name: /Teaching a task/ })).toContainText('54 min');
+	await expect(jumps.getByRole('button', { name: /Building an assistant/ })).toContainText(
+		'41 min'
+	);
 	await download.press('Enter');
 	const heading = reading.getByRole('heading', { name: 'Files from Hugging Face', exact: true });
 	await expect(heading).toBeFocused();
@@ -185,13 +220,20 @@ test('jump straight to the practical chapters by keyboard on a narrow phone', as
 	await expect(first).toBeFocused();
 	await first.press('Enter');
 	const nav = page.getByRole('navigation', { name: 'Path', exact: true });
-	await expect(nav).toContainText('Stop 17 of 22');
+	await expect(nav).toContainText('Stop 18 of 30');
 	for (const slug of [
 		'model-files',
 		'weight-quantization',
 		'local-model-memory',
 		'chat-templates',
-		'local-inference'
+		'local-inference',
+		'prompting-and-evaluation',
+		'fine-tuning',
+		'lora-adapters',
+		'qlora',
+		'retrieval-augmented-generation',
+		'structured-output',
+		'tool-calling'
 	]) {
 		await nav.getByRole('link', { name: /^Next:/ }).click();
 		await expect(page).toHaveURL(new RegExp('/' + slug + '/$'));
@@ -199,8 +241,9 @@ test('jump straight to the practical chapters by keyboard on a narrow phone', as
 		expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
 			320
 		);
+		if (slug === 'local-inference') await expect(nav).toContainText('Stop 23 of 30');
 	}
-	await expect(nav).toContainText('Stop 22 of 22');
+	await expect(nav).toContainText('Stop 30 of 30');
 });
 
 test('download, cache and generation terms find their lessons in the catalogue', async ({
@@ -225,7 +268,17 @@ test('download, cache and generation terms find their lessons in the catalogue',
 		['generation loop', 'Running a language model locally'],
 		['decode loop', 'Running a language model locally'],
 		['chat template', 'From chat messages to tokens'],
-		['local AI', 'Running a language model locally']
+		['local AI', 'Running a language model locally'],
+		['chatbot', 'What happens when you ask a chatbot?'],
+		['prompting', 'Prompting and evaluation'],
+		['SFT', 'Supervised fine-tuning'],
+		['finetuning', 'Supervised fine-tuning'],
+		['fine tune', 'Supervised fine-tuning'],
+		['LoRA', 'LoRA adapters'],
+		['QLoRA', 'QLoRA and training memory'],
+		['RAG', 'Retrieval-augmented generation (RAG)'],
+		['JSON', 'Structured output and JSON'],
+		['tool calling', 'Tool calling and AI agents']
 	]) {
 		await search.fill(term);
 		await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
@@ -262,4 +315,36 @@ test('a phone reader can distinguish the decode loop from repeating a phrase', a
 	await page.getByRole('link', { name: 'compare several runs' }).click();
 	await expect(page).toHaveURL(/\/language-models\/#compare$/);
 	await expect(readouts).toContainText('elf');
+});
+
+test('resume an earlier local run and offer the first practical task on completion', async ({
+	page
+}) => {
+	await page.setViewportSize({ width: 320, height: 740 });
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	await page.goto('./local-inference/#decode');
+	const path = page
+		.getByRole('navigation', { name: 'Path', exact: true })
+		.getByRole('link', { name: title, exact: true });
+	await path.click();
+	const resume = page.getByRole('link', { name: /Resume.*Running a language model locally/ });
+	await expect(resume).toHaveAttribute('href', /\/local-inference\/#decode$/);
+	await resume.click();
+	await expect(page).toHaveURL(/\/local-inference\/#decode$/);
+	await expect(page.getByRole('button', { name: 'Next step', exact: true })).toBeEnabled();
+	await page.keyboard.press('End');
+	await expect(page.getByRole('button', { name: 'Next step', exact: true })).toBeDisabled();
+	await path.click();
+	await expect(
+		page.getByRole('link', { name: /Up next.*Prompting and evaluation/ })
+	).toHaveAttribute('href', /\/prompting-and-evaluation\/$/);
+	const jump = page.getByRole('button', { name: /Teaching a task/ });
+	await jump.press('Enter');
+	const heading = page.getByRole('heading', { name: 'Teaching a task', exact: true });
+	await expect(heading).toBeFocused();
+	await expect(heading).toHaveAccessibleDescription(
+		'Can a small model learn to recommend the right lesson for a new question?'
+	);
+	await page.keyboard.press('Tab');
+	await expect(page.getByRole('link', { name: /Level 1.*Prompting and evaluation/ })).toBeFocused();
 });

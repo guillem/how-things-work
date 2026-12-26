@@ -25,6 +25,7 @@
 				><span class="sep" aria-hidden="true">·</span> Stop {position.index} of {all.length}</span
 			>
 		</p>
+		{#if position.chapter.guide}<p class="guide">{position.chapter.guide}</p>{/if}
 		<ol class="dots" aria-hidden="true">
 			{#each path.chapters as chapter (chapter.slugs[0])}
 				<li>
@@ -106,6 +107,10 @@
 	}
 	.stop {
 		font-variant-numeric: tabular-nums;
+	}
+	.guide {
+		color: var(--text);
+		text-wrap: pretty;
 	}
 	/* One dot per stop, chapters set apart by a wider gap. */
 	.dots {

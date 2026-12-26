@@ -3,6 +3,7 @@ import type { CatalogEntry } from './catalog-parse';
 
 export interface PathChapter {
 	title: string;
+	guide?: string;
 	slugs: string[];
 }
 
@@ -38,6 +39,15 @@ export function parsePaths(markdown: string): TopicPath[] {
 			chapters = false;
 		} else if (line.trim() === '- **Chapters:**') {
 			chapters = true;
+		} else if (chapters && /^\s*>/.test(line)) {
+			const chapter = path.chapters.at(-1);
+			const guide = line.match(/^\s+>\s+(.+)$/)?.[1].trim();
+			if (!chapter || chapter.guide || !guide) {
+				throw new Error(
+					`PATHS.md: ${path.id} needs one non-empty guide after its chapter: ${line.trim()}`
+				);
+			}
+			chapter.guide = guide;
 		} else if (chapters && /^\s*- /.test(line)) {
 			const chapter = line.match(/^\s+- ([^:]+):\s*(.*)$/);
 			if (!chapter || !chapter[1].trim() || !chapter[2].trim()) {

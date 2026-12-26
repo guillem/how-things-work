@@ -17,8 +17,8 @@
 		{
 			id: 'change',
 			title: 'Change replies',
-			action: 'Change the input',
-			next: 'Chat messages',
+			action: 'Compare prompts',
+			next: 'Prompting',
 			color: violet
 		}
 	];

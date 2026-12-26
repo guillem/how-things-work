@@ -95,7 +95,7 @@ export const spec: ExplainerSpec = {
 			body: `<p>Pick a goal to see which part of the chat you will change. You can jump in wherever you like.</p>
 <p><strong>Understand the model.</strong> Next, <a href="../learning-from-data/">fit a pattern to examples</a>. Then use that idea to predict text.</p>
 <p><strong>Run one.</strong> Start with <a href="../model-downloads/">the files on Hugging Face</a>. Find out what fits on a laptop and watch a real reply arrive.</p>
-<p><strong>Change its answers.</strong> Try <a href="../chat-templates/#history">sending different messages</a> to the same model.</p>`,
+<p><strong>Change its answers.</strong> <a href="../prompting-and-evaluation/">Compare prompts</a> first. Then see <a href="../fine-tuning/#before">the same model before and after practice</a>.</p>`,
 			controls: [
 				{
 					type: 'select',
