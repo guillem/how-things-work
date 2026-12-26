@@ -23,8 +23,11 @@
 	import { clamp, Label, smoothstep } from '#lib/draw/index.ts';
 	import { load, cosine, dot, unit, type Embeddings, type Neighbour } from '../embeddings';
 	import WordInput from './WordInput.svelte';
+	import WordRanks from './WordRanks.svelte';
+	import { useReadouts } from '#lib/explainer/readouts.svelte.ts';
 
 	let { step, t, params, reduced, setParam }: StageProps = $props();
+	const descriptionId = $props.id();
 
 	let emb = $state.raw<Embeddings | null>(null);
 	$effect(() => {
@@ -32,7 +35,8 @@
 	});
 
 	const phase = $derived(String(step.hints?.phase ?? 'pairs'));
-	const PLOT = { x: 24, y: 24, w: 616, h: 552 };
+	const readouts = useReadouts();
+	const PLOT = $derived({ x: 24, y: 24, w: readouts?.out ? 912 : 616, h: 552 });
 	const PL = 668;
 	const PR = 944;
 
@@ -126,6 +130,16 @@
 	const excludeInputs = $derived(phase === 'failures' ? true : params.exclude !== false);
 	const missing = $derived(emb ? words.filter((w) => !emb!.has(w)) : []);
 
+	// Repeated inputs lie on one line (or all at one point). The arithmetic and
+	// ranking still work, but there is no unique plane to project the words onto.
+	const repeated = $derived.by(() => {
+		const [plus, minus, add] = words;
+		if (minus === plus || minus === add)
+			return { title: 'Two terms cancel', result: minus === plus ? add : plus };
+		if (plus === add) return { title: 'One direction, twice', result: `2 × ${plus} − ${minus}` };
+		return null;
+	});
+
 	// ---- the analogy itself -----------------------------------------------------------------
 	interface Pt {
 		x: number;
@@ -185,7 +199,7 @@
 	});
 
 	// ---- fitting a set of points into the plot (equal scales) -------------------------------
-	function fit(points: Pt[], margin = 70) {
+	function fit(points: Pt[], marginX = 80) {
 		const xs = points.map((p) => p.x);
 		const ys = points.map((p) => p.y);
 		const x0 = Math.min(...xs);
@@ -193,8 +207,8 @@
 		const y0 = Math.min(...ys);
 		const y1 = Math.max(...ys);
 		const s = Math.min(
-			(PLOT.w - 2 * margin) / Math.max(x1 - x0, 1e-3),
-			(PLOT.h - 2 * margin) / Math.max(y1 - y0, 1e-3)
+			(PLOT.w - 2 * marginX) / Math.max(x1 - x0, 1e-3),
+			(PLOT.h - 2 * 80) / Math.max(y1 - y0, 1e-3)
 		);
 		const cx = (x0 + x1) / 2;
 		const cy = (y0 + y1) / 2;
@@ -204,15 +218,11 @@
 		});
 	}
 	const toScreen = $derived.by(() => {
-		if (pairView)
-			return fit(
-				pairView.flatMap((p) => [p.a, p.b]),
-				80
-			);
+		if (pairView) return fit(pairView.flatMap((p) => [p.a, p.b]));
 		if (analogy)
 			return fit(
 				[analogy.a, analogy.b, analogy.c, analogy.land, ...analogy.results.map((r) => r.p)],
-				80
+				Math.max(80, ...words.map((w) => 16 + 9 * w.length))
 			);
 		return (p: Pt) => p;
 	});
@@ -260,12 +270,18 @@
 
 	/** Result dots with labels to their right, nudged down or up (or dropped) to avoid overlaps. */
 	const resultLabels = $derived.by(() => {
-		if (!analogy) return [];
+		if (!analogy || repeated) return [];
 		const n = analogy.names;
 		const boxes: [number, number, number, number][] = [];
 		for (const p of [analogy.a, analogy.b, analogy.c]) {
 			const q = toScreen(p);
 			boxes.push([q.x - 90, q.y - 10, q.x + 70, q.y + 10]);
+		}
+		// Reserve every dot before placing the first label. A later match can
+		// otherwise be drawn through the text of an earlier one.
+		for (const result of analogy.results) {
+			const p = toScreen(result.p);
+			boxes.push([p.x - 6, p.y - 6, p.x + 6, p.y + 6]);
 		}
 		const out: {
 			word: string;
@@ -287,13 +303,13 @@
 					p.x + 10 + w,
 					p.y + dy + 3
 				];
+				if (b[2] > PLOT.x + PLOT.w - 6) continue;
 				if (!boxes.some((o) => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1])) {
 					boxes.push(b);
 					placed = [p.x + 9, p.y + dy];
 					break;
 				}
 			}
-			boxes.push([p.x - 5, p.y - 5, p.x + 5, p.y + 5]);
 			out.push({
 				word: r.word,
 				rank,
@@ -323,6 +339,52 @@
 		setParam('an3', p[2]);
 	};
 </script>
+
+{#snippet word(k: number)}
+	<WordInput
+		x={PL + k * 98}
+		y={48}
+		w={80}
+		size={15}
+		value={typed[k]}
+		label={['First word', 'Word to subtract', 'Word to add'][k]}
+		invalid={!emb?.has(words[k])}
+		maxlength={16}
+		oninput={(v: string) => setParam(`an${k + 1}`, v)}
+	/>
+{/snippet}
+
+{#snippet wordPanel()}
+	<div class="words">
+		{@render word(0)}
+		−
+		{@render word(1)}
+		+
+		{@render word(2)}
+	</div>
+	<div class="examples">
+		{#each PRESETS as pr, k (k)}
+			<button
+				type="button"
+				aria-pressed={pr.every((w, j) => w === words[j])}
+				onclick={() => usePreset(pr)}>{pr[0]} − {pr[1]} + {pr[2]}</button
+			>
+		{/each}
+	</div>
+	{#if missing.length}
+		<div class="missing">
+			{missing.includes('')
+				? 'Enter all three words'
+				: `Outside this vocabulary: ${missing.join(', ')}`}
+		</div>
+	{/if}
+{/snippet}
+
+{#snippet matches()}
+	{#if analogy}
+		<WordRanks words={analogy.results} />
+	{/if}
+{/snippet}
 
 <g>
 	<rect
@@ -479,155 +541,185 @@
 		{@const n = analogy.names}
 		{@const e1 = arrowEnd(A, C, grow(0))}
 		{@const e2 = arrowEnd(B, L, grow(2))}
-		<g opacity={show.current}>
-			<Readout id="plane-note">
-				<Label
-					anchor="start"
-					tabular
-					x={PLOT.x + 16}
-					y={PLOT.y + PLOT.h - 16}
-					text="The plane through {n.plus}, {n.minus} and {n.add}; other words drawn where their shadow falls"
-					size={11}
-					muted
-				/>
-			</Readout>
-			<!-- a → c and b → landing: the same step -->
-			<line
-				x1={A.x}
-				y1={A.y}
-				x2={B.x}
-				y2={B.y}
-				stroke="var(--stage-ink-muted)"
-				stroke-width="1.5"
-				stroke-dasharray="5 4"
+		{@const expression = `${n.plus} − ${n.minus} + ${n.add}`}
+		{#if repeated}
+			{@const x = PLOT.x + PLOT.w / 2}
+			<Label {x} y={210} text={repeated.title} size={readouts?.out ? 33 : 20} muted />
+			<Label
+				{x}
+				y={288}
+				text={expression}
+				size={Math.min(readouts?.out ? 46 : 30, (PLOT.w - 50) / (expression.length * 0.7))}
 			/>
-			<line
-				x1={C.x}
-				y1={C.y}
-				x2={L.x}
-				y2={L.y}
-				stroke="var(--stage-ink-muted)"
-				stroke-width="1.5"
-				stroke-dasharray="5 4"
-				opacity={landGrow}
+			<Label
+				{x}
+				y={366}
+				text="= {repeated.result}"
+				size={Math.min(
+					readouts?.out ? 46 : 30,
+					(PLOT.w - 50) / ((repeated.result.length + 2) * 0.7)
+				)}
+				weight={700}
+				color="var(--emb-sum)"
 			/>
-			<line
-				x1={A.x}
-				y1={A.y}
-				x2={e1.x}
-				y2={e1.y}
-				stroke="var(--emb-sum)"
-				stroke-width="2.5"
-				marker-end="url(#arrowhead)"
-			/>
-			{#if grow(2) > 0.02}
+		{:else}
+			<g opacity={show.current}>
+				<Readout id="plane-note">
+					<Label
+						anchor="start"
+						tabular
+						x={PLOT.x + 16}
+						y={PLOT.y + PLOT.h - 16}
+						text="The plane contains the three inputs. The other words are projected onto it."
+						size={11}
+						muted
+					/>
+				</Readout>
+				<!-- a → c and b → landing: the same step -->
 				<line
-					x1={B.x}
-					y1={B.y}
-					x2={e2.x}
-					y2={e2.y}
+					x1={A.x}
+					y1={A.y}
+					x2={B.x}
+					y2={B.y}
+					stroke="var(--stage-ink-muted)"
+					stroke-width="1.5"
+					stroke-dasharray="5 4"
+				/>
+				<line
+					x1={C.x}
+					y1={C.y}
+					x2={L.x}
+					y2={L.y}
+					stroke="var(--stage-ink-muted)"
+					stroke-width="1.5"
+					stroke-dasharray="5 4"
+					opacity={landGrow}
+				/>
+				<line
+					x1={A.x}
+					y1={A.y}
+					x2={e1.x}
+					y2={e1.y}
 					stroke="var(--emb-sum)"
 					stroke-width="2.5"
 					marker-end="url(#arrowhead)"
 				/>
-			{/if}
-			<Readout id="step-label">
-				<Label
-					tabular
-					x={(A.x + C.x) / 2}
-					y={(A.y + C.y) / 2 + 20}
-					text="− {n.minus} + {n.add}"
-					size={12}
-					anchor="middle"
-					color="var(--emb-sum)"
-					weight={600}
-				/>
-				<Label
-					x={(B.x + L.x) / 2}
-					y={(B.y + L.y) / 2 - 10}
-					text="the same step"
-					size={12}
-					anchor="middle"
-					color="var(--emb-sum)"
-					weight={600}
-					opacity={grow(2)}
-				/>
-			</Readout>
-			<!-- results (labels placed so they do not overlap) -->
-			{#each resultLabels as r (r.word)}
-				<g opacity={landGrow}>
-					<circle
-						cx={r.px}
-						cy={r.py}
-						r={r.rank === 0 ? 6 : 4.5}
-						fill="var(--emb-result)"
-						opacity={r.rank === 0 ? 1 : 0.7}
+				{#if grow(2) > 0.02}
+					<line
+						x1={B.x}
+						y1={B.y}
+						x2={e2.x}
+						y2={e2.y}
+						stroke="var(--emb-sum)"
+						stroke-width="2.5"
+						marker-end="url(#arrowhead)"
 					/>
-					{#if r.lx !== null}
-						<Label
-							anchor="start"
-							tabular
-							x={r.lx}
-							y={r.ly}
-							text="{r.rank + 1}. {r.word}"
-							size={r.rank === 0 ? 14 : 12}
-							weight={r.rank === 0 ? 700 : 500}
-							color={r.rank === 0 ? 'var(--emb-result)' : undefined}
-						/>
-					{/if}
-				</g>
-			{/each}
-			<!-- the three inputs: a and b labelled on the left, c (always right of a) on the right -->
-			{#each [{ q: A, w: n.minus, right: false }, { q: B, w: n.plus, right: false }, { q: C, w: n.add, right: true }] as { q, w, right }, k (k)}
-				{@const top = analogy.results[0]?.word === w}
-				<circle cx={q.x} cy={q.y} r="5" fill="var(--stage-ink)" />
-				<Label
-					tabular
-					x={right ? q.x + 10 : q.x - 10}
-					y={q.y + 5}
-					text={top ? `1. ${w}` : w}
-					size={14}
-					anchor={right ? 'start' : 'end'}
-					weight={700}
-					color={top ? 'var(--emb-warn)' : undefined}
-				/>
-			{/each}
-			<!-- the landing point -->
-			<g opacity={landGrow}>
-				<circle cx={L.x} cy={L.y} r="9" fill="none" stroke="var(--emb-sum)" stroke-width="2" />
-				<circle cx={L.x} cy={L.y} r="2.5" fill="var(--emb-sum)" />
-				<Readout id="land">
+				{/if}
+				<Readout id="step-label">
 					<Label
 						tabular
-						x={L.x}
-						y={L.y + 26}
-						text="{n.plus} − {n.minus} + {n.add}"
+						x={(A.x + C.x) / 2}
+						y={(A.y + C.y) / 2 + 20}
+						text="− {n.minus} + {n.add}"
 						size={12}
 						anchor="middle"
-						weight={600}
 						color="var(--emb-sum)"
+						weight={600}
+					/>
+					<Label
+						x={(B.x + L.x) / 2}
+						y={(B.y + L.y) / 2 - 10}
+						text="the same step"
+						size={12}
+						anchor="middle"
+						color="var(--emb-sum)"
+						weight={600}
+						opacity={grow(2)}
 					/>
 				</Readout>
+				<!-- results (labels placed so they do not overlap) -->
+				{#each resultLabels as r (r.word)}
+					<g opacity={landGrow}>
+						<circle
+							cx={r.px}
+							cy={r.py}
+							r={r.rank === 0 ? 6 : 4.5}
+							fill="var(--emb-result)"
+							opacity={r.rank === 0 ? 1 : 0.7}
+						/>
+						{#if r.lx !== null}
+							<Label
+								anchor="start"
+								tabular
+								x={r.lx}
+								y={r.ly}
+								text="{r.rank + 1}. {r.word}"
+								size={r.rank === 0 ? 14 : 12}
+								weight={r.rank === 0 ? 700 : 500}
+								color={r.rank === 0 ? 'var(--emb-result)' : undefined}
+							/>
+						{/if}
+					</g>
+				{/each}
+				<!-- the three inputs: a and b labelled on the left, c (always right of a) on the right -->
+				{#each [{ q: A, w: n.minus, right: false }, { q: B, w: n.plus, right: false }, { q: C, w: n.add, right: true }] as { q, w, right }, k (k)}
+					{@const top = analogy.results[0]?.word === w}
+					<circle cx={q.x} cy={q.y} r="5" fill="var(--stage-ink)" />
+					<Label
+						tabular
+						x={right ? q.x + 10 : q.x - 10}
+						y={q.y + 5}
+						text={top ? `1. ${w}` : w}
+						size={14}
+						anchor={right ? 'start' : 'end'}
+						weight={700}
+						color={top ? 'var(--emb-warn)' : undefined}
+					/>
+				{/each}
+				<!-- the landing point -->
+				<g opacity={landGrow}>
+					<circle cx={L.x} cy={L.y} r="9" fill="none" stroke="var(--emb-sum)" stroke-width="2" />
+					<circle cx={L.x} cy={L.y} r="2.5" fill="var(--emb-sum)" />
+					<Readout id="land">
+						{@const half = expression.length * 4}
+						<Label
+							tabular
+							x={clamp(L.x, PLOT.x + half, PLOT.x + PLOT.w - half)}
+							y={L.y + 26}
+							text={expression}
+							size={12}
+							anchor="middle"
+							weight={600}
+							color="var(--emb-sum)"
+						/>
+					</Readout>
+				</g>
 			</g>
-		</g>
+		{/if}
 
 		<!-- panel -->
 		{#if phase === 'failures'}
-			<Label
-				anchor="start"
-				tabular
-				x={PL}
-				y={40}
-				text="{n.plus} − {n.minus} + {n.add}"
-				size={16}
-				weight={700}
-			/>
-			{#each fail.note as line, k (k)}
-				<Label anchor="start" tabular x={PL} y={62 + k * 16} text={line} size={11.5} muted />
-			{/each}
+			<Readout
+				id="failed-example"
+				label="{n.plus} − {n.minus} + {n.add}"
+				value={fail.note.join(' ')}
+			>
+				<Label
+					anchor="start"
+					tabular
+					x={PL}
+					y={40}
+					text="{n.plus} − {n.minus} + {n.add}"
+					size={16}
+					weight={700}
+				/>
+				{#each fail.note as line, k (k)}
+					<Label anchor="start" tabular x={PL} y={62 + k * 16} text={line} size={11.5} muted />
+				{/each}
+			</Readout>
 		{/if}
 		{@const y0 = phase === 'analogy' ? 196 : 124}
-		<Readout id="res-head">
+		<Readout id="res-head" label="Closest words" panel={matches}>
 			<Label
 				anchor="start"
 				tabular
@@ -642,14 +734,7 @@
 		{#each analogy.results as r, k (r.word)}
 			{@const y = y0 + 26 + k * 28}
 			{@const inputs = r.word === n.plus || r.word === n.minus || r.word === n.add}
-			<Readout
-				id="res-{k}"
-				order={k + 1}
-				label="{k + 1}. {r.word}"
-				value={fmt(r.cos)}
-				color={k === 0 ? 'var(--emb-result)' : undefined}
-				opacity={k < 4 ? 1 : 0}
-			>
+			<Readout id="res-{k}">
 				<Label anchor="start" tabular x={PL} {y} text={String(k + 1)} size={11} muted />
 				<Label
 					anchor="start"
@@ -738,10 +823,14 @@
 			tabular
 			x={PLOT.x + PLOT.w / 2}
 			y={300}
-			text="“{missing.join('”, “')}” {missing.length > 1
-				? 'are'
-				: 'is'} not among our {emb.size.toLocaleString('en-US')} words"
-			size={15}
+			text={missing.includes('')
+				? 'Enter all three words'
+				: readouts?.out || missing.join('').length > 24
+					? 'Check the highlighted words'
+					: `“${missing.join('”, “')}” ${
+							missing.length > 1 ? 'are' : 'is'
+						} not among our ${emb.size.toLocaleString('en-US')} words`}
+			size={readouts?.out ? 32 : 15}
 			anchor="middle"
 			color="var(--emb-warn)"
 			weight={600}
@@ -750,74 +839,99 @@
 
 	<!-- the analogy inputs stay mounted while typing (an unknown word must not move them) -->
 	{#if emb && phase === 'analogy'}
-		<Label anchor="start" x={PL} y={36} text="Type three words" size={15} weight={700} />
-		{#each [0, 1, 2] as k (k)}
-			{@const x = PL + k * 98}
-			<WordInput
-				{x}
-				y={48}
-				w={80}
-				size={15}
-				phoneSize={17}
-				value={typed[k]}
-				label={['First word', 'Word to subtract', 'Word to add'][k]}
-				invalid={!emb.has(words[k])}
-				maxlength={16}
-				oninput={(v: string) => setParam(`an${k + 1}`, v)}
-			/>
-			{#if k < 2}
-				<Label
-					tabular
-					x={x + 89}
-					y={74}
-					text={k === 0 ? '−' : '+'}
-					size={20}
-					anchor="middle"
-					weight={700}
-				/>
-			{/if}
-		{/each}
-		<Readout id="presets-label">
-			<Label anchor="start" x={PL} y={116} text="Try:" size={11} muted />
+		<Readout id="arithmetic" label="Type three words" order={-1} panel={wordPanel}>
+			<Label anchor="start" x={PL} y={36} text="Type three words" size={15} weight={700} />
+			{#each [0, 1, 2] as k (k)}
+				{@const x = PL + k * 98}
+				{@render word(k)}
+				{#if k < 2}
+					<Label
+						tabular
+						x={x + 89}
+						y={74}
+						text={k === 0 ? '−' : '+'}
+						size={20}
+						anchor="middle"
+						weight={700}
+					/>
+				{/if}
+			{/each}
+			<Readout id="presets-label">
+				<Label anchor="start" x={PL} y={116} text="Try:" size={11} muted />
+			</Readout>
+			{#each PRESETS as pr, k (k)}
+				{@const on = pr.every((w, j) => w === words[j])}
+				{@const x = PL + 30 + (k % 2) * 128}
+				{@const y = 106 + Math.floor(k / 2) * 30}
+				<g
+					class="emb-chip"
+					role="button"
+					tabindex="0"
+					aria-label="{pr[0]} − {pr[1]} + {pr[2]}"
+					aria-describedby="{descriptionId}-{k}"
+					aria-pressed={on}
+					onclick={() => usePreset(pr)}
+					onkeydown={(e) => buttonKey(e, () => usePreset(pr))}
+				>
+					<desc id="{descriptionId}-{k}">Use {pr[0]} minus {pr[1]} plus {pr[2]}</desc>
+					<rect
+						{x}
+						y={y - 8}
+						width="122"
+						height="24"
+						rx="12"
+						fill={on ? 'var(--explainer-accent, var(--accent))' : 'var(--surface)'}
+						fill-opacity={on ? 0.18 : 1}
+						stroke={on ? 'var(--explainer-accent, var(--accent))' : 'var(--border)'}
+					/>
+					<Label
+						tabular
+						x={x + 61}
+						y={y + 8}
+						text="{pr[0]} − {pr[1]} + {pr[2]}"
+						size={pr.join('').length > 15 ? 9.5 : 10.5}
+						anchor="middle"
+						halo={false}
+					/>
+				</g>
+			{/each}
 		</Readout>
-		{#each PRESETS as pr, k (k)}
-			{@const on = pr.every((w, j) => w === words[j])}
-			{@const x = PL + 30 + (k % 2) * 128}
-			{@const y = 106 + Math.floor(k / 2) * 30}
-			<g
-				class="emb-chip"
-				role="button"
-				tabindex="0"
-				aria-label="Use {pr[0]} minus {pr[1]} plus {pr[2]}"
-				aria-pressed={on}
-				onclick={() => usePreset(pr)}
-				onkeydown={(e) => buttonKey(e, () => usePreset(pr))}
-			>
-				<rect
-					{x}
-					y={y - 8}
-					width="122"
-					height="24"
-					rx="12"
-					fill={on ? 'var(--explainer-accent, var(--accent))' : 'var(--surface)'}
-					fill-opacity={on ? 0.18 : 1}
-					stroke={on ? 'var(--explainer-accent, var(--accent))' : 'var(--border)'}
-				/>
-				<Label
-					tabular
-					x={x + 61}
-					y={y + 8}
-					text="{pr[0]} − {pr[1]} + {pr[2]}"
-					size={pr.join('').length > 15 ? 9.5 : 10.5}
-					anchor="middle"
-					halo={false}
-				/>
-			</g>
-		{/each}
 	{/if}
 </g>
 
 <style>
+	.words {
+		display: grid;
+		grid-template-columns: 1fr auto 1fr auto 1fr;
+		gap: 4px;
+		align-items: center;
+	}
+	.examples {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(126px, 100%), 1fr));
+		gap: 5px;
+		margin-top: 6px;
+	}
+	.examples button {
+		background: var(--surface);
+		border: 1px solid var(--border);
+		border-radius: 8px;
+		font-size: 0.75rem;
+		color: var(--text);
+		min-height: 34px;
+		padding: 4px;
+		cursor: pointer;
+	}
+	.examples button[aria-pressed='true'] {
+		color: var(--topic-ink);
+		border-color: currentColor;
+		background: color-mix(in oklab, var(--explainer-accent) 8%, var(--surface));
+	}
+	.missing {
+		overflow-wrap: anywhere;
+		margin-top: 6px;
+		font-size: 0.8125rem;
+	}
 	.emb-chip {
 		cursor: pointer;
 		outline: none;

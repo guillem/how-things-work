@@ -17,21 +17,18 @@
 	import type { StageProps } from '#lib/explainer/index.ts';
 	import { Readout } from '#lib/explainer/index.ts';
 	import { clamp, Label, lerp, smoothstep } from '#lib/draw/index.ts';
-	import { load, angleDeg, type Embeddings } from '../embeddings';
+	import { WordVectors, angleDeg } from '../embeddings';
+	import * as examples from '../glove-examples';
 
 	let { step, t, params, reduced }: StageProps = $props();
 
-	let emb = $state.raw<Embeddings | null>(null);
-	$effect(() => {
-		load().then((e) => (emb = e));
-	});
-
-	const D = 100;
+	const emb = new WordVectors(examples);
+	const D = emb.dims;
 	const zero = Array<number>(D).fill(0);
 	const wa = $derived(String(params.a ?? 'king'));
 	const wb = $derived(String(params.b ?? 'queen'));
-	const va = $derived(emb?.vector(wa) ?? null);
-	const vb = $derived(emb?.vector(wb) ?? null);
+	const va = $derived(emb.vector(wa));
+	const vb = $derived(emb.vector(wb));
 
 	// The bars glide to a new word.
 	const barsA = new Tween<number[]>(zero, { duration: 700, easing: cubicInOut });
@@ -63,7 +60,7 @@
 	const VSCALE = 0.33; // a component of this size fills the row height
 	const PSCALE = 0.06; // a product of this size fills the product row
 
-	const cos = $derived(va && vb ? emb!.similarity(wa, wb)! : 0);
+	const cos = $derived(emb.similarity(wa, wb) ?? 0);
 	const theta = $derived(va && vb ? angleDeg(va, vb) : 90);
 	const products = $derived(barsA.current.map((x, i) => x * barsB.current[i]));
 
@@ -120,9 +117,7 @@
 {/snippet}
 
 <g>
-	{#if !emb}
-		<Label x={480} y={300} text="Loading word vectors…" size={15} anchor="middle" muted />
-	{:else}
+	{#if va && vb}
 		<!-- word A -->
 		<Readout id="word-a" order={1} label="First word" value={wa} color="var(--emb-a)">
 			<Label

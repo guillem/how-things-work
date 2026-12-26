@@ -2,13 +2,37 @@
 // similarities, neighbours, analogies and sentence comparisons the page quotes. Runs in Node.
 import { expect, test } from '@playwright/test';
 import * as data from '../src/routes/embeddings/glove-data';
-import { Embeddings, angleDeg, cosine, tokens } from '../src/routes/embeddings/embeddings';
+import * as examples from '../src/routes/embeddings/glove-examples';
+import {
+	Embeddings,
+	WordVectors,
+	angleDeg,
+	cosine,
+	tokens
+} from '../src/routes/embeddings/embeddings';
+import { spec } from '../src/routes/embeddings/steps';
 import { FLOAT_VECTORS } from './fixtures/glove-float-sample';
 
 const e = new Embeddings(data);
 const top = (r: { word: string }[]) => r.map((n) => n.word);
 
 test.describe('the vectors', () => {
+	test('every word offered in the opening comparisons has the same bars as in the full map', () => {
+		const intro = new WordVectors(examples);
+		const words = new Set<string>();
+		for (const step of spec.steps.filter((step) => step.scene === 'vectors')) {
+			for (const control of step.controls ?? []) {
+				if (control.type === 'select')
+					for (const option of control.options) words.add(option.value);
+			}
+		}
+		expect(words.has('king') && words.has('queen')).toBe(true);
+		for (const word of words) {
+			expect(intro.vector(word), word).not.toBeNull();
+			expect(intro.vector(word), word).toEqual(e.vector(word));
+		}
+	});
+
 	test('a few thousand words, 100 numbers each, all unit length', () => {
 		expect(e.size).toBeGreaterThan(3000);
 		expect(e.size).toBeLessThan(4000);

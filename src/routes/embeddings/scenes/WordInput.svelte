@@ -1,9 +1,10 @@
 <script lang="ts">
 	/**
-	 * A text box on the stage (an HTML input in a `foreignObject`; the explainer ignores its
-	 * keyboard shortcuts while an input has focus). Every edit is passed to `oninput`, which the
-	 * scenes write back with `setParam`, so the text survives step changes.
+	 * One input for the wide SVG and the phone's HTML panel. The explainer ignores its
+	 * shortcuts while typing. The scene writes edits to setParam so they survive step changes.
 	 */
+	import { useReadouts } from '#lib/explainer/readouts.svelte.ts';
+
 	interface Props {
 		x: number;
 		y: number;
@@ -17,8 +18,6 @@
 		maxlength?: number;
 		/** Font size in px on wide screens. */
 		size?: number;
-		/** Font size in px on phones (the stage is drawn at ~0.4 scale there). */
-		phoneSize?: number;
 		oninput: (value: string) => void;
 	}
 	let {
@@ -32,14 +31,15 @@
 		invalid = false,
 		maxlength = 24,
 		size = 18,
-		phoneSize = 30,
 		oninput
 	}: Props = $props();
+	const readouts = useReadouts();
 </script>
 
-<foreignObject {x} {y} width={w} height={h}>
+{#snippet field()}
 	<input
 		class="emb-input"
+		class:phone={readouts?.out}
 		class:invalid
 		type="text"
 		{value}
@@ -51,10 +51,17 @@
 		aria-label={label}
 		aria-invalid={invalid}
 		style:--emb-input-size="{size}px"
-		style:--emb-input-phone="{phoneSize}px"
 		oninput={(e) => oninput(e.currentTarget.value)}
 	/>
-</foreignObject>
+{/snippet}
+
+{#if readouts?.out}
+	{@render field()}
+{:else}
+	<foreignObject {x} {y} width={w} height={h}>
+		{@render field()}
+	</foreignObject>
+{/if}
 
 <style>
 	.emb-input {
@@ -70,20 +77,21 @@
 		user-select: text;
 		-webkit-user-select: text;
 	}
-	.emb-input.invalid {
-		border-color: var(--emb-warn);
-	}
-	/* on phones the stage is drawn at ~0.4 scale: larger type keeps the field legible */
-	@media (max-width: 640px) {
-		.emb-input {
-			padding: 0 4px;
-			font-size: var(--emb-input-phone, 30px);
-		}
+	.emb-input.phone {
+		min-width: 0;
+		height: 38px;
+		padding: 0 7px;
+		font-size: 1rem;
+		color: var(--text);
+		border-color: var(--text-muted);
 	}
 	.emb-input:focus {
 		outline: none;
 		border-color: var(--explainer-accent, var(--accent));
 		box-shadow: 0 0 0 3px
 			color-mix(in oklab, var(--explainer-accent, var(--accent)) 30%, transparent);
+	}
+	.emb-input.invalid {
+		border-color: var(--emb-warn);
 	}
 </style>

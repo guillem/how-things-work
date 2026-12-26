@@ -9,10 +9,15 @@
 </script>
 
 <div class="readouts" role="group" aria-label="Readouts">
+	{#each readouts.panels as p (p.id)}
+		<div role="group" aria-label={p.label}>
+			{@render p.panel?.()}
+		</div>
+	{/each}
 	{#if readouts.keys.length}
 		<ul class="keys">
 			{#each readouts.keys as k (k.id)}
-				<li style:opacity={Math.max(0.5, k.opacity)}>
+				<li class:dim={k.opacity < 1}>
 					{#if k.marker !== undefined}<span class="badge">{k.marker}</span>{/if}
 					{#if k.color}<span class="dot" style:background={k.color}></span>{/if}
 					{k.label}
@@ -23,13 +28,15 @@
 	{#if readouts.rows.length}
 		<dl class="rows">
 			{#each readouts.rows as r (r.id)}
-				<div class="row" style:opacity={r.opacity} class:wide={wide(r)}>
+				<div class="row" class:dim={r.opacity < 1} class:wide={wide(r)}>
 					<dt>
 						{#if r.color}<span class="dot" style:background={r.color}></span>{/if}
 						{r.label}
 					</dt>
 					<dd>
-						<span class="value" style:color={r.color}>{r.value}</span>
+						<span class="value" class:topic-colors={!!r.color} style:--topic-accent={r.color}
+							>{r.value}</span
+						>
 						{#if r.note}<span class="note">{r.note}</span>{/if}
 					</dd>
 				</div>
@@ -50,6 +57,7 @@
 		background: var(--surface);
 		font-variant-numeric: tabular-nums;
 		line-height: 1.25;
+		overflow-wrap: anywhere;
 	}
 	.keys {
 		display: flex;
@@ -122,6 +130,17 @@
 		font-size: 0.9375rem;
 		font-weight: 600;
 		color: var(--text);
+	}
+	.value.topic-colors {
+		color: var(--topic-ink);
+	}
+	/* The drawing can fade into the background. Keep its key and numbers legible. */
+	.dim,
+	.dim .value {
+		color: var(--text-muted);
+	}
+	.dim .badge {
+		background: var(--text-muted);
 	}
 	.note {
 		font-size: 0.75rem;

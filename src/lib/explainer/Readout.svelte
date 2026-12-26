@@ -39,6 +39,8 @@
 		children?: Snippet;
 		/** Optional shorter SVG content for narrow screens. */
 		narrow?: Snippet;
+		/** HTML fields or controls below the stage on narrow screens. Give the group a label. */
+		panel?: Snippet;
 	}
 	let {
 		id,
@@ -51,7 +53,8 @@
 		at,
 		opacity = 1,
 		children,
-		narrow
+		narrow,
+		panel
 	}: Props = $props();
 
 	const registry = useReadouts();
@@ -68,7 +71,18 @@
 	};
 	$effect(() => {
 		if (!out || !registry || label === undefined) return release();
-		registry.entries.set(id, { id, order, label, value, note, color, marker, opacity, owner });
+		registry.entries.set(id, {
+			id,
+			order,
+			label,
+			value,
+			note,
+			color,
+			marker,
+			opacity,
+			owner,
+			panel
+		});
 	});
 	onDestroy(release);
 

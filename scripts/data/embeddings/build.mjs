@@ -4,6 +4,7 @@
  * "glove.6B", 100 dimensions) with two precomputed 2-D maps and a clustering.
  *
  *   node scripts/data/embeddings/build.mjs <cache dir>
+ *   node scripts/data/embeddings/build-examples.mjs  (only to refresh the introductory examples)
  *
  * 1. Fetch. glove.6B.zip (862 MB) holds four text files, one per dimension. Only the start of
  *    glove.6B.100d.txt is needed (the file lists words from most to least frequent), so the script
@@ -390,3 +391,5 @@ export const CLUSTERS =
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
 fs.writeFileSync(OUT, out);
 console.log(`wrote ${OUT} (${(out.length / 1024).toFixed(0)} KiB)`);
+// Import after writing so the examples always come from the newly built table.
+await import('./build-examples.mjs');

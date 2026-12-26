@@ -28,9 +28,11 @@
 	import { cubicInOut } from 'svelte/easing';
 	import type { StageProps } from '#lib/explainer/index.ts';
 	import { Readout } from '#lib/explainer/index.ts';
+	import { useReadouts } from '#lib/explainer/readouts.svelte.ts';
 	import { clamp, Label, smoothstep, startDrag, toSvg, wave } from '#lib/draw/index.ts';
 	import { load, type Embeddings } from '../embeddings';
 	import WordInput from './WordInput.svelte';
+	import WordRanks from './WordRanks.svelte';
 
 	let { step, t, params, reduced, setParam }: StageProps = $props();
 
@@ -40,10 +42,11 @@
 	});
 
 	// ---- layout ---------------------------------------------------------------------------
-	const MAP = { x: 16, y: 16, w: 640, h: 568 };
+	const readouts = useReadouts();
+	const MAP = $derived({ x: 16, y: 16, w: readouts?.out ? 928 : 640, h: 568 });
 	const PL = 680; // panel left
 	const PR = 944; // panel right
-	const BASE = Math.min(MAP.w, MAP.h) / 2 - 16; // screen units per map unit at zoom 1
+	const BASE = $derived(Math.min(MAP.w, MAP.h) / 2 - 16); // screen units per map unit at zoom 1
 	const MIN_Z = 1;
 	const MAX_Z = 24;
 	const NEIGHBOURS = 10;
@@ -348,7 +351,7 @@
 			}
 		}
 		// Zoom buttons (top right of the map).
-		boxes.push([MAP.x + MAP.w - 60, MAP.y, MAP.x + MAP.w, MAP.y + 160]);
+		if (!readouts?.out) boxes.push([MAP.x + MAP.w - 60, MAP.y, MAP.x + MAP.w, MAP.y + 160]);
 		const order = [...LANDMARKS.map((w) => emb!.indexOf(w)).filter((i) => i >= 0)];
 		for (let i = 0; i < emb.size; i++) order.push(i);
 		// eslint-disable-next-line svelte/prefer-svelte-reactivity
@@ -489,6 +492,37 @@
 			halo={false}
 		/>
 	</g>
+{/snippet}
+
+{#snippet searchBox()}
+	<WordInput
+		x={PL}
+		y={46}
+		w={PR - PL}
+		value={String(params.query ?? 'king')}
+		label="Word to search"
+		invalid={!known}
+		oninput={(v: string) => setParam('query', v)}
+	/>
+{/snippet}
+
+{#snippet mapPanel()}
+	<div class="tools">
+		{#if searching}
+			<label>Search a word{@render searchBox()}</label>
+		{/if}
+		<div class="zoom">
+			{proj === 'pca' ? 'PCA' : 't-SNE'} · zoom × {target.z.toFixed(1)}
+			<div class="buttons">
+				<button type="button" aria-label="Zoom in" onclick={zoomIn}>+</button>
+				<button type="button" aria-label="Zoom out" onclick={zoomOut}>−</button>
+				<button type="button" aria-label="1:1 · Show the whole map" onclick={reset}>1:1</button>
+			</div>
+		</div>
+	</div>
+	{#if known && searching}
+		<WordRanks words={neighbours} close={closeOnMap} />
+	{/if}
 {/snippet}
 
 <g>
@@ -676,11 +710,13 @@
 	</g>
 
 	<!-- zoom buttons -->
-	{@render zbutton(MAP.x + MAP.w - 52, MAP.y + 12, 'Zoom in', '+', zoomIn)}
-	{@render zbutton(MAP.x + MAP.w - 52, MAP.y + 60, 'Zoom out', '−', zoomOut)}
-	{#if target.z > 1.01}
-		{@render zbutton(MAP.x + MAP.w - 52, MAP.y + 108, 'Show the whole map', '1:1', reset)}
-	{/if}
+	<Readout id="map-tools" label="Word map" panel={mapPanel}>
+		{@render zbutton(MAP.x + MAP.w - 52, MAP.y + 12, 'Zoom in', '+', zoomIn)}
+		{@render zbutton(MAP.x + MAP.w - 52, MAP.y + 60, 'Zoom out', '−', zoomOut)}
+		{#if target.z > 1.01}
+			{@render zbutton(MAP.x + MAP.w - 52, MAP.y + 108, '1:1 · Show the whole map', '1:1', reset)}
+		{/if}
+	</Readout>
 	<Readout id="map-kind">
 		<Label
 			anchor="start"
@@ -741,24 +777,18 @@
 				{/each}
 			</Readout>
 		{:else if searching}
-			<Label
-				anchor="start"
-				tabular
-				x={PL}
-				y={34}
-				text={phase === 'distort' ? 'True neighbours (100-D)' : 'Search a word'}
-				size={15}
-				weight={700}
-			/>
-			<WordInput
-				x={PL}
-				y={46}
-				w={PR - PL}
-				value={String(params.query ?? 'king')}
-				label="Word to search"
-				invalid={!known}
-				oninput={(v: string) => setParam('query', v)}
-			/>
+			<Readout id="search-input">
+				<Label
+					anchor="start"
+					tabular
+					x={PL}
+					y={34}
+					text={phase === 'distort' ? 'True neighbours (100-D)' : 'Search a word'}
+					size={15}
+					weight={700}
+				/>
+				{@render searchBox()}
+			</Readout>
 			{#if known}
 				<Readout id="nb-head">
 					<Label anchor="start" x={PL} y={110} text="nearest by cosine" size={11} muted />
@@ -767,13 +797,7 @@
 				{#each neighbours as n, k (n.word)}
 					{@const y = 134 + k * 30}
 					{@const kept = closeOnMap?.has(n.word)}
-					<Readout
-						id="nb-{k}"
-						order={10 + k}
-						label="{k + 1}. {n.word}"
-						value={fmt(n.cos)}
-						opacity={k < (phase === 'distort' ? 3 : 4) ? 1 : 0}
-					>
+					<Readout id="nb-{k}">
 						<Label anchor="start" tabular x={PL} {y} text={String(k + 1)} size={11} muted />
 						<Label anchor="start" tabular x={PL + 20} {y} text={n.word} size={13} weight={600} />
 						<rect
@@ -877,7 +901,7 @@
 						tabular
 						x={PL}
 						y={112}
-						text="“{query}” is not among"
+						text={query.length > 13 ? 'This word is not among' : `“${query}” is not among`}
 						size={13}
 						color="var(--emb-warn)"
 						weight={600}
@@ -907,7 +931,9 @@
 			{/if}
 		{:else}
 			<!-- summary -->
-			<Label anchor="start" x={PL} y={40} text="Meaning as position" size={16} weight={700} />
+			<Readout id="summary-title">
+				<Label anchor="start" x={PL} y={40} text="Meaning as position" size={16} weight={700} />
+			</Readout>
 			{#each [['Distance stands for similarity:', 'cat and dog, cos θ = 0.88'], ['Directions stand for relationships:', 'man → woman ≈ king → queen'], ['The flat map is only a picture:', 'measure in the full 100-D space']] as [a, b], k (k)}
 				{@const y = 84 + k * 70}
 				{@const u = reduced ? 1 : smoothstep(0.4 + k * 0.6, 1 + k * 0.6, t)}
@@ -935,6 +961,42 @@
 </g>
 
 <style>
+	.tools {
+		display: flex;
+		gap: 12px;
+		justify-content: space-between;
+		font-size: 0.75rem;
+		color: var(--text-muted);
+	}
+	.tools label {
+		flex: 1;
+		min-width: 0;
+		display: grid;
+		gap: 4px;
+	}
+	.zoom {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 4px;
+		flex: 1;
+	}
+	.buttons {
+		display: flex;
+		gap: 5px;
+	}
+	button {
+		min-width: 38px;
+		min-height: 38px;
+		padding: 0 7px;
+		border: 1px solid var(--text-muted);
+		border-radius: 9px;
+		background: var(--surface);
+		color: var(--text);
+		font-size: 1rem;
+		cursor: pointer;
+	}
 	.emb-map {
 		cursor: grab;
 		outline: none;

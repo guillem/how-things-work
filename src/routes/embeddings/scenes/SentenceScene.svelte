@@ -19,6 +19,7 @@
 	import { clamp, Label, smoothstep } from '#lib/draw/index.ts';
 	import { load, angleDeg, cosine, tokens, type Embeddings } from '../embeddings';
 	import WordInput from './WordInput.svelte';
+	import { useReadouts } from '#lib/explainer/readouts.svelte.ts';
 
 	let { step, t, params, reduced, setParam }: StageProps = $props();
 
@@ -39,6 +40,8 @@
 	};
 	const phase = $derived(String(step.hints?.phase ?? 'compare'));
 	const fixed = $derived(phase === 'order');
+	const readouts = useReadouts();
+	const narrow = $derived(readouts?.out);
 	const s1 = $derived(
 		fixed ? (ORDER[String(params.order)] ?? ORDER.bite)[0] : String(params.s1 ?? PRESETS[0][0])
 	);
@@ -142,31 +145,63 @@
 	};
 </script>
 
-{#snippet sentence(y: number, text: string, list: Chip[], color: string, id: string, n: number)}
+{#snippet field(n: number, y: number)}
+	<WordInput
+		x={L}
+		{y}
+		w={W}
+		value={n === 1 ? s1 : s2}
+		label="Sentence {n}"
+		maxlength={60}
+		size={17}
+		oninput={(v: string) => setParam(`s${n}`, v)}
+	/>
+{/snippet}
+
+{#snippet fields()}
+	<div class="sentences">
+		{#each [s1, s2] as value, i (i)}
+			<span class="topic-colors" style:--topic-accent={i ? 'var(--emb-b)' : 'var(--emb-a)'}
+				>{i + 1}</span
+			>
+			<textarea
+				aria-label="Sentence {i + 1}"
+				{value}
+				rows="2"
+				maxlength="60"
+				spellcheck="false"
+				autocapitalize="off"
+				oninput={(e) => setParam(`s${i + 1}`, e.currentTarget.value)}></textarea>
+		{/each}
+		<select
+			aria-label="Try a pair of sentences"
+			value={PRESETS.findIndex(([a, b]) => a === s1 && b === s2)}
+			onchange={(e) => usePreset(PRESETS[Number(e.currentTarget.value)])}
+		>
+			<option value={-1} disabled>Try another pair</option>
+			{#each ['Stock prices', 'A match and a bank', 'Stormy weather', 'A cat and a dog'] as pair, k (k)}
+				<option value={k}>Example · {pair}</option>
+			{/each}
+		</select>
+	</div>
+{/snippet}
+
+{#snippet sentence(y: number, text: string, list: Chip[], color: string, n: number)}
 	<Label
 		anchor="start"
 		tabular
 		x={L}
-		y={y - 10}
+		y={narrow ? y + 34 : y - 10}
 		text="Sentence {n}"
-		size={12}
+		size={narrow ? 20 : 12}
 		weight={700}
 		{color}
 	/>
-	{#if fixed}
+	{#if !narrow && fixed}
 		<rect x={L} {y} width={W} height="40" rx="10" fill="var(--surface)" stroke="var(--border)" />
 		<Label anchor="start" x={L + 12} y={y + 26} {text} size={17} halo={false} />
-	{:else}
-		<WordInput
-			x={L}
-			{y}
-			w={W}
-			value={text}
-			label="Sentence {n}"
-			maxlength={60}
-			size={17}
-			oninput={(v: string) => setParam(id, v)}
-		/>
+	{:else if !narrow}
+		{@render field(n, y)}
 	{/if}
 	{#each list as c, k (k)}
 		<g opacity={0.25 + 0.75 * lit(k)}>
@@ -237,8 +272,10 @@
 	{#if !emb || !sentA || !sentB}
 		<Label x={480} y={300} text="Loading word vectors…" size={15} anchor="middle" muted />
 	{:else}
-		{@render sentence(40, s1, chipsA, 'var(--emb-a)', 's1', 1)}
-		{@render sentence(150, s2, chipsB, 'var(--emb-b)', 's2', 2)}
+		<g transform={narrow ? 'translate(-18 -8) scale(1.55)' : undefined}>
+			{@render sentence(narrow ? 0 : 40, s1, chipsA, 'var(--emb-a)', 1)}
+			{@render sentence(narrow ? 84 : 150, s2, chipsB, 'var(--emb-b)', 2)}
+		</g>
 		<Readout id="skipped">
 			<Label
 				anchor="start"
@@ -277,15 +314,17 @@
 		<Readout
 			id="known-a"
 			order={1}
-			label="Sentence 1 uses"
-			value={sentA.known.join(', ') || 'no known word'}
+			label={fixed ? 'Sentence 1' : 'Sentence 1 uses'}
+			value={fixed ? s1 : sentA.known.join(', ') || 'no known word'}
+			note={fixed ? 'Uses ' + sentA.known.join(', ') : undefined}
 			color="var(--emb-a)"
 		/>
 		<Readout
 			id="known-b"
 			order={2}
-			label="Sentence 2 uses"
-			value={sentB.known.join(', ') || 'no known word'}
+			label={fixed ? 'Sentence 2' : 'Sentence 2 uses'}
+			value={fixed ? s2 : sentB.known.join(', ') || 'no known word'}
+			note={fixed ? 'Uses ' + sentB.known.join(', ') : undefined}
 			color="var(--emb-b)"
 		/>
 
@@ -397,52 +436,52 @@
 
 		<!-- panel: presets (compare) or the point (order) -->
 		{#if !fixed}
-			<Readout id="try">
+			<Readout id="try" label="Compare sentences" panel={fields}>
 				<Label anchor="start" x={PL} y={52} text="Try these pairs:" size={12} muted />
+				{#each PRESETS as pr, k (k)}
+					{@const on = pr[0] === s1 && pr[1] === s2}
+					{@const y = 66 + k * 46}
+					<g
+						class="emb-chip"
+						role="button"
+						tabindex="0"
+						aria-label="Compare {pr[0]} · {pr[1]}"
+						aria-pressed={on}
+						onclick={() => usePreset(pr)}
+						onkeydown={(e) => buttonKey(e, () => usePreset(pr))}
+					>
+						<rect
+							x={PL}
+							{y}
+							width={PR - PL}
+							height="40"
+							rx="10"
+							fill={on ? 'var(--explainer-accent, var(--accent))' : 'var(--surface)'}
+							fill-opacity={on ? 0.16 : 1}
+							stroke={on ? 'var(--explainer-accent, var(--accent))' : 'var(--border)'}
+						/>
+						<Label
+							anchor="start"
+							tabular
+							x={PL + 10}
+							y={y + 17}
+							text={pr[0]}
+							size={11}
+							halo={false}
+						/>
+						<Label
+							anchor="start"
+							tabular
+							x={PL + 10}
+							y={y + 32}
+							text={pr[1]}
+							size={11}
+							muted
+							halo={false}
+						/>
+					</g>
+				{/each}
 			</Readout>
-			{#each PRESETS as pr, k (k)}
-				{@const on = pr[0] === s1 && pr[1] === s2}
-				{@const y = 66 + k * 46}
-				<g
-					class="emb-chip"
-					role="button"
-					tabindex="0"
-					aria-label="Compare “{pr[0]}” with “{pr[1]}”"
-					aria-pressed={on}
-					onclick={() => usePreset(pr)}
-					onkeydown={(e) => buttonKey(e, () => usePreset(pr))}
-				>
-					<rect
-						x={PL}
-						{y}
-						width={PR - PL}
-						height="40"
-						rx="10"
-						fill={on ? 'var(--explainer-accent, var(--accent))' : 'var(--surface)'}
-						fill-opacity={on ? 0.16 : 1}
-						stroke={on ? 'var(--explainer-accent, var(--accent))' : 'var(--border)'}
-					/>
-					<Label
-						anchor="start"
-						tabular
-						x={PL + 10}
-						y={y + 17}
-						text={pr[0]}
-						size={11}
-						halo={false}
-					/>
-					<Label
-						anchor="start"
-						tabular
-						x={PL + 10}
-						y={y + 32}
-						text={pr[1]}
-						size={11}
-						muted
-						halo={false}
-					/>
-				</g>
-			{/each}
 		{:else}
 			<Readout
 				id="same-words"
@@ -473,6 +512,42 @@
 </g>
 
 <style>
+	.sentences {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr);
+		align-items: center;
+		gap: 6px;
+	}
+	.sentences span {
+		border-radius: 50%;
+		width: 20px;
+		line-height: 20px;
+		text-align: center;
+		font-size: 0.75rem;
+		font-weight: 700;
+		background: var(--topic-ink);
+		color: var(--surface);
+	}
+	select,
+	textarea {
+		grid-column: 2;
+		min-width: 0;
+		min-height: 36px;
+		color: var(--text);
+		background: var(--surface);
+		border-radius: 8px;
+		border: 1px solid var(--text-muted);
+		font-size: 0.875rem;
+	}
+	textarea {
+		field-sizing: content;
+		min-height: 38px;
+		padding: 7px;
+		resize: vertical;
+		font: inherit;
+		font-size: 1rem;
+		line-height: 1.25;
+	}
 	.emb-chip {
 		cursor: pointer;
 		outline: none;

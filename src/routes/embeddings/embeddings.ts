@@ -9,8 +9,8 @@
  * unit vectors, then the word whose direction is closest, optionally leaving out the three
  * input words.
  *
- * The data is ~500 KB, so scenes load it with `import('./glove-data')` (see `load()`); nothing
- * else on the site imports it.
+ * The first two steps only need the offered word pairs. The map and later scenes
+ * load the complete vocabulary (~500 KB) on demand.
  */
 
 import { rng } from '#lib/draw/math.ts';
@@ -70,19 +70,14 @@ export function tokens(text: string): string[] {
 	return text.toLowerCase().match(/[a-z]+/g) ?? [];
 }
 
-export class Embeddings {
+export class WordVectors {
 	readonly dims: number;
 	readonly words: string[];
 	/** Unit vectors, row by row (`words.length × dims`). */
 	readonly vectors: Float32Array;
-	/** Cluster (0–11) of each word, from k-means in the full space. */
-	readonly clusters: Uint8Array;
-	readonly clusterCount: number;
-	/** Map positions, x then y per word, scaled to −1…1. */
-	readonly maps: Record<MapKind, Float32Array>;
 	private readonly index: Map<string, number>;
 
-	constructor(data: GloveData) {
+	constructor(data: Pick<GloveData, 'DIMS' | 'WORDS' | 'VECTORS'>) {
 		this.dims = data.DIMS;
 		this.words = data.WORDS.split(' ');
 		this.index = new Map(this.words.map((w, i) => [w, i]));
@@ -94,11 +89,6 @@ export class Embeddings {
 			const n = length(row) || 1;
 			for (let j = 0; j < D; j++) this.vectors[i * D + j] = row[j] / n;
 		}
-		const map = (b64: string) =>
-			Float32Array.from(new Int16Array(bytes(b64).buffer), (v) => v / 32767);
-		this.maps = { tsne: map(data.TSNE), pca: map(data.PCA) };
-		this.clusters = Uint8Array.from(data.CLUSTERS, (c) => parseInt(c, 36));
-		this.clusterCount = Math.max(...this.clusters) + 1;
 	}
 
 	get size(): number {
@@ -124,6 +114,23 @@ export class Embeddings {
 		const va = this.vector(a);
 		const vb = this.vector(b);
 		return va && vb ? dot(va, vb) : null;
+	}
+}
+
+export class Embeddings extends WordVectors {
+	/** Cluster (0–11) of each word, from k-means in the full space. */
+	readonly clusters: Uint8Array;
+	readonly clusterCount: number;
+	/** Map positions, x then y per word, scaled to −1…1. */
+	readonly maps: Record<MapKind, Float32Array>;
+
+	constructor(data: GloveData) {
+		super(data);
+		const map = (b64: string) =>
+			Float32Array.from(new Int16Array(bytes(b64).buffer), (v) => v / 32767);
+		this.maps = { tsne: map(data.TSNE), pca: map(data.PCA) };
+		this.clusters = Uint8Array.from(data.CLUSTERS, (c) => parseInt(c, 36));
+		this.clusterCount = Math.max(...this.clusters) + 1;
 	}
 
 	/** The k words whose directions are closest to `query`, best first. */

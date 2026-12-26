@@ -9,6 +9,120 @@ test.beforeEach(async ({ page }) => {
 	await page.emulateMedia({ reducedMotion: 'reduce' });
 });
 
+test.describe('editing words on a phone', () => {
+	test.use({ viewport: { width: 320, height: 740 }, hasTouch: true });
+
+	test('a new diagram immediately replaces the old fields, even during a cross-fade', async ({
+		page
+	}) => {
+		await page.emulateMedia({ reducedMotion: 'no-preference' });
+		await page.goto('./embeddings/#search');
+		const panel = page.getByRole('group', { name: 'Readouts' });
+		const search = panel.getByRole('textbox', { name: 'Word to search' });
+		await search.fill('dog');
+		const cdp = await page.context().newCDPSession(page);
+		await cdp.send('Animation.setPlaybackRate', { playbackRate: 0 });
+		await page.evaluate(() => (location.hash = '#analogy'));
+		await expect(panel.getByRole('textbox', { name: 'Word to subtract' })).toBeVisible();
+		await expect(search).toHaveCount(0);
+		await expect(panel.getByRole('textbox')).toHaveCount(3);
+		await page.evaluate(() => (location.hash = '#search'));
+		await expect(search).toHaveValue('dog');
+		await expect(panel.getByRole('textbox')).toHaveCount(1);
+	});
+
+	test('search keeps focus, shows all ten neighbours and offers usable zoom buttons', async ({
+		page
+	}) => {
+		await page.goto('./embeddings/#search');
+		const box = page.getByRole('textbox', { name: 'Word to search' });
+		const zoom = page.getByRole('button', { name: 'Zoom in' });
+		await expect(box).toBeVisible();
+		for (const target of [box, zoom]) {
+			expect((await target.boundingBox())!.height).toBeGreaterThanOrEqual(32);
+		}
+		await box.fill('W'.repeat(24));
+		await expect(box).toHaveAttribute('aria-invalid', 'true');
+		const panel = page.getByRole('group', { name: 'Readouts' });
+		await expect(panel).toContainText('Not found');
+		expect(await panel.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+		await box.fill('cat');
+		const results = page.getByRole('list', { name: 'Nearest by cosine' });
+		await expect(results.getByRole('listitem')).toHaveCount(10);
+		await expect(results.getByRole('listitem').first()).toContainText(/dog\s*0\.88/);
+		await expect(box).toBeFocused();
+		await page.getByRole('button', { name: /Show the whole map/ }).tap();
+		await zoom.tap();
+		await expect(page.getByRole('group', { name: 'Readouts' })).toContainText('zoom × 1.6');
+	});
+
+	test('an analogy accepts three edits and lists all five answers', async ({ page }) => {
+		await page.goto('./embeddings/#analogy');
+		for (const [name, word] of [
+			['First word', 'paris'],
+			['Word to subtract', 'france'],
+			['Word to add', 'italy']
+		]) {
+			const box = page.getByRole('textbox', { name });
+			await expect(box).toBeVisible();
+			expect((await box.boundingBox())!.height).toBeGreaterThanOrEqual(32);
+			await box.fill(word);
+		}
+		const list = page.getByRole('list', { name: 'Nearest by cosine' }).getByRole('listitem');
+		await expect(list).toHaveCount(5);
+		await expect(list.first()).toContainText('rome');
+		await page.getByRole('button', { name: /king − man \+ woman/ }).tap();
+		await expect(list.first()).toContainText('queen');
+		await page.getByRole('textbox', { name: 'Word to subtract' }).fill('');
+		await expect(page.getByRole('group', { name: 'Readouts' })).toContainText(
+			'Enter all three words'
+		);
+		await expect(list).toHaveCount(0);
+	});
+
+	test('sentence fields leave room for typing and update the comparison', async ({ page }) => {
+		await page.goto('./embeddings/#sentences');
+		const panel = page.getByRole('group', { name: 'Readouts' });
+		await expect(panel).toContainText('cos θ = 0.89');
+		await panel.getByRole('combobox').selectOption({ label: 'Example · A match and a bank' });
+		await expect(panel).toContainText('cos θ = 0.41');
+		for (const name of ['Sentence 1', 'Sentence 2']) {
+			const box = page.getByRole('textbox', { name });
+			expect((await box.boundingBox())!.height).toBeGreaterThanOrEqual(32);
+			await box.fill('a dog sat on the mat');
+		}
+		await expect(panel).toContainText('cos θ = 1.00');
+	});
+});
+
+test('a repeated word simplifies the expression and keeps the neighbour list', async ({ page }) => {
+	await page.goto('./embeddings/#analogy');
+	await expect(stage(page)).toContainText('The plane');
+	const add = page.getByRole('textbox', { name: 'Word to add' });
+	await add.fill('man');
+	await expect(stage(page)).toContainText('Two terms cancel');
+	await expect(stage(page)).toContainText('= king');
+	await expect(stage(page)).toContainText('prince');
+	await add.fill('king');
+	await expect(stage(page)).toContainText('= 2 × king − man');
+	await page.getByRole('textbox', { name: 'Word to subtract' }).fill('king');
+	await expect(stage(page)).toContainText('= king');
+	await expect(stage(page)).not.toContainText('The plane');
+});
+
+test('the first two steps work independently of the full word map', async ({ page }) => {
+	await page.goto('./embeddings/#numbers');
+	await expect(stage(page)).toContainText('number 100');
+	await page.route('**/*.js', (route) => route.abort());
+	await page.keyboard.press('ArrowRight');
+	await expect(stage(page)).toContainText('θ = 41°');
+	await page.keyboard.press('ArrowRight');
+	await expect(page.getByRole('alert')).toContainText('diagram');
+	await page.keyboard.press('ArrowLeft');
+	await expect(stage(page)).toContainText('θ = 41°');
+	await expect(page.getByRole('alert')).toHaveCount(0);
+});
+
 test('two words: their cosine and the angle between them', async ({ page }) => {
 	await page.goto('./embeddings/#angle');
 	await expect(stage(page)).toContainText('sum of the 100 products = 0.75');
@@ -72,7 +186,9 @@ test('king − man + woman: queen, unless the input words are allowed', async ({
 	await expect(stage(page)).toContainText('The closest word is king itself');
 	await toggle.click();
 	await expect(stage(page)).toContainText('1. queen');
-	await page.getByRole('button', { name: 'Use paris minus france plus italy' }).click();
+	const example = page.getByRole('button', { name: 'paris − france + italy', exact: true });
+	await expect(example).toHaveAccessibleDescription('Use paris minus france plus italy');
+	await example.click();
 	await expect(page.getByRole('textbox', { name: 'First word' })).toHaveValue('paris');
 	await expect(stage(page)).toContainText('1. rome');
 	await page.getByRole('textbox', { name: 'Word to add' }).fill('spain');

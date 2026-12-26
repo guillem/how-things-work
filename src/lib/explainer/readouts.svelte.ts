@@ -13,7 +13,7 @@
  * prerendered at desktop width (`MediaQuery` falls back to `false`), so a phone
  * switches to the panel on hydration.
  */
-import { getContext, setContext } from 'svelte';
+import { getContext, setContext, type Snippet } from 'svelte';
 import { MediaQuery, SvelteMap } from 'svelte/reactivity';
 
 export interface ReadoutEntry {
@@ -22,6 +22,8 @@ export interface ReadoutEntry {
 	order: number;
 	/** Name of the quantity or part ("Lumen", "Photosystem II"). */
 	label: string;
+	/** Optional HTML controls in place of a key chip or value. */
+	panel?: Snippet;
 	/** The number or short statement ("pH ≈ 6.2"). Without it the entry is a key chip. */
 	value?: string;
 	/** A secondary line in smaller, muted text. */
@@ -46,11 +48,14 @@ export class Readouts {
 	}
 	/** Rows with a value, in panel order; one faded out in the scene (another step's) is left out. */
 	get rows() {
-		return this.#sorted().filter((e) => e.value !== undefined && e.opacity >= 0.05);
+		return this.#sorted().filter((e) => !e.panel && e.value !== undefined && e.opacity >= 0.05);
 	}
 	/** Key chips (entries without a value): the numbered parts of the drawing. */
 	get keys() {
-		return this.#sorted().filter((e) => e.value === undefined);
+		return this.#sorted().filter((e) => !e.panel && e.value === undefined);
+	}
+	get panels() {
+		return this.#sorted().filter((e) => e.panel);
 	}
 	get size() {
 		return this.entries.size;
