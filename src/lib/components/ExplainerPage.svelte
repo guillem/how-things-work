@@ -9,6 +9,7 @@
 	import SiteFooter from './SiteFooter.svelte';
 	import TopicLinks from './TopicLinks.svelte';
 	import PathStrip from './PathStrip.svelte';
+	import { pathsFor } from '#lib/paths.ts';
 	import { Explainer, type ExplainerSpec, type StageProps } from '#lib/explainer/index.ts';
 	import { levelNames } from '#lib/catalog.ts';
 	import { site } from '#lib/site.ts';
@@ -20,6 +21,7 @@
 	}
 	let { spec, stage }: Props = $props();
 
+	const paths = $derived(pathsFor(spec.slug));
 	const topic = $derived.by(() => {
 		const t = topicBySlug.get(spec.slug);
 		if (!t) throw new Error(`"${spec.slug}" is not registered in src/lib/topics.ts`);
@@ -42,16 +44,20 @@
 <SiteHeader back />
 
 <main class="page topic-colors" style:--topic-accent={topic.accent}>
-	<header class="title">
-		<p class="eyebrow">
-			<span>{topic.category.name}</span>
-			<span class="level" title={levelNames[topic.entry.level]}>Level {topic.entry.level}</span>
-		</p>
-		<h1>{spec.title}</h1>
-		<p class="summary">{spec.summary}</p>
-	</header>
+	<div class="opening" class:guided={paths.length > 0}>
+		<header class="title">
+			<p class="eyebrow">
+				<span>{topic.category.name}</span>
+				<span class="level" title={levelNames[topic.entry.level]}>Level {topic.entry.level}</span>
+			</p>
+			<h1>{spec.title}</h1>
+			<p class="summary">{spec.summary}</p>
+		</header>
 
-	<PathStrip slug={spec.slug} />
+		{#if paths.length}
+			<div class="directions"><PathStrip slug={spec.slug} {paths} /></div>
+		{/if}
+	</div>
 
 	<Explainer {spec} accent={topic.accent} {stage} />
 
@@ -69,6 +75,31 @@
 	.title {
 		padding: clamp(24px, 4vw, 44px) 0 clamp(20px, 3vw, 32px);
 		max-width: 760px;
+	}
+	.guided {
+		padding: 20px 0;
+	}
+	.guided .title {
+		padding: 0;
+	}
+	.directions {
+		display: grid;
+		gap: 12px;
+		margin-top: 16px;
+		min-width: 0;
+	}
+	/* Line up the path with the reading panel and leave the drawing in view. */
+	@media (min-width: 961px) {
+		.guided {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) 380px;
+			gap: 24px;
+			align-items: center;
+			padding: clamp(20px, 3vw, 32px) 0;
+		}
+		.directions {
+			margin: 0;
+		}
 	}
 	.eyebrow {
 		display: flex;

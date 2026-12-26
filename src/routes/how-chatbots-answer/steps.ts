@@ -18,7 +18,7 @@ export const spec: ExplainerSpec = {
 			title: 'What is on the other side?',
 			scene: 'chat',
 			body: `<p>You type a question and tap Send. A moment later, a line of text appears. Switch from France to Japan. Where did the new city name come from?</p>
-<p>The <strong>chat app</strong> collects your message and displays the reply. Inside, it asks a <strong>language model</strong> what bit of text might come next. This one answered on a laptop with the internet switched off.</p>`,
+<p>The <strong>chat app</strong> collects your message and displays the reply. Inside, it asks a <strong>language model</strong> what bit of text might come next. We downloaded this model and ran it on our own computer. It could answer without an internet connection.</p>`,
 			notes: `<p>These are real replies from a small model called SmolLM2. We replay the first sentence of each recording here. The page itself never runs the model. Bigger models can give different answers, and chat apps can also connect to search engines and other tools.</p>`,
 			controls: [countryControl]
 		},

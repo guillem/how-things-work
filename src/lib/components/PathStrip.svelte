@@ -5,13 +5,13 @@
 	 */
 	import { resolve } from '$app/paths';
 	import { entry } from '#lib/catalog.ts';
-	import { pathsFor, place, neighbours, stops } from '#lib/paths.ts';
+	import { type TopicPath, place, neighbours, stops } from '#lib/paths.ts';
 	import { topicBySlug } from '#lib/topics.ts';
 
-	let { slug }: { slug: string } = $props();
+	let { slug, paths }: { slug: string; paths: TopicPath[] } = $props();
 </script>
 
-{#each pathsFor(slug) as path (path.id)}
+{#each paths as path (path.id)}
 	{@const position = place(path, slug)!}
 	{@const adjacent = neighbours(path, slug)}
 	{@const all = stops(path)}
@@ -19,8 +19,9 @@
 		<p class="where">
 			<span class="kicker">Path</span>
 			<a class="path" href={`${resolve('/')}?path=${encodeURIComponent(path.id)}`}>{path.title}</a>
-			<!-- Each separator travels with the part after it, so a wrapped line never ends on one. -->
-			<span><span class="sep" aria-hidden="true">·</span> {position.chapter.title}</span>
+		</p>
+		<p class="where">
+			<span>{position.chapter.title}</span>
 			<span class="stop"
 				><span class="sep" aria-hidden="true">·</span> Stop {position.index} of {all.length}</span
 			>
@@ -74,9 +75,9 @@
 	.strip {
 		display: flex;
 		flex-direction: column;
-		gap: 10px;
-		max-width: 760px;
-		margin-bottom: clamp(20px, 3vw, 32px);
+		gap: 8px;
+		container-type: inline-size;
+		line-height: 1.45;
 		padding: 12px 16px 14px;
 		border: 1px solid var(--border);
 		border-left: 3px solid var(--topic-accent);
@@ -90,6 +91,9 @@
 		flex-wrap: wrap;
 		align-items: baseline;
 		gap: 2px 6px;
+	}
+	.where + .where {
+		margin-top: -6px;
 	}
 	.kicker {
 		font-size: 0.75rem;
@@ -116,18 +120,18 @@
 	.dots {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 6px 12px;
+		gap: 6px min(2cqi, 12px);
 		margin: 0;
 		padding: 0;
 		list-style: none;
 	}
 	.dots li {
 		display: flex;
-		gap: 4px;
+		gap: min(0.8cqi, 4px);
 	}
 	.dot {
-		width: 8px;
-		height: 8px;
+		width: min(2.1cqi, 8px);
+		height: min(2.1cqi, 8px);
 		border-radius: 50%;
 		background: var(--border-strong);
 	}
@@ -139,27 +143,29 @@
 		box-shadow: 0 0 0 3px color-mix(in oklab, var(--topic-accent) 25%, transparent);
 	}
 	.neighbours {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 8px 24px;
-		padding-top: 10px;
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 12px;
+		padding-top: 8px;
 		border-top: 1px solid var(--border);
 	}
 	.neighbour {
 		display: flex;
 		flex-direction: column;
 		gap: 1px;
-		flex: 1 1 220px;
-		min-width: 0;
-		max-width: max-content;
+		line-height: 1.35;
+		overflow-wrap: anywhere;
 		color: var(--text);
 		text-decoration: none;
 	}
 	/* Next keeps to the right, also when it is the only neighbour. */
 	.next {
 		align-items: flex-end;
-		margin-left: auto;
+		grid-column: 2;
 		text-align: right;
+	}
+	.neighbour:only-child {
+		grid-column: 1 / -1;
 	}
 	.label {
 		display: inline-flex;
@@ -181,10 +187,9 @@
 	.later .title {
 		color: var(--text-muted);
 	}
-	@media (max-width: 560px) {
+	@container (max-width:365px) {
 		.neighbour {
-			flex-basis: 100%;
-			max-width: none;
+			font-size: 0.875rem;
 		}
 	}
 </style>
