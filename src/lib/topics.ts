@@ -1932,6 +1932,15 @@ const explainers: Explainer[] = [
 		accent: '#be651c',
 		steps: 7,
 		minutes: 15
+	},
+	{
+		slug: 'retrieval-augmented-generation',
+		title: 'Retrieval-augmented generation (RAG)',
+		summary:
+			'Search eight passages from real lessons, rerank the matches and see the evidence a model receives. Remove the answer, edit a number and check the citation.',
+		accent: '#0e878f',
+		steps: 7,
+		minutes: 15
 	}
 ];
 

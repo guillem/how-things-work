@@ -1,0 +1,182 @@
+[
+	{
+		"question": "How much memory does SmolLM2 need for a 1,024-slot FP16 cache?",
+		"scores": [
+			{
+				"id": "M1",
+				"similarity": 0.7540331,
+				"logit": 6.5409751
+			},
+			{
+				"id": "M2",
+				"similarity": 0.7350185,
+				"logit": 1.5626332
+			},
+			{
+				"id": "B1",
+				"similarity": 0.3563527,
+				"logit": -8.5028009
+			},
+			{
+				"id": "B2",
+				"similarity": 0.3016111,
+				"logit": -11.2462444
+			},
+			{
+				"id": "C1",
+				"similarity": 0.1800123,
+				"logit": -10.50173
+			},
+			{
+				"id": "C2",
+				"similarity": 0.0731781,
+				"logit": -11.0721521
+			},
+			{
+				"id": "F1",
+				"similarity": 0.0905898,
+				"logit": -11.3578882
+			},
+			{
+				"id": "F2",
+				"similarity": 0.1341718,
+				"logit": -11.3516359
+			}
+		]
+	},
+	{
+		"question": "Can a chat run out of memory before the first prompt?",
+		"scores": [
+			{
+				"id": "M1",
+				"similarity": 0.4043894,
+				"logit": -2.4500716
+			},
+			{
+				"id": "M2",
+				"similarity": 0.2634307,
+				"logit": -11.4582958
+			},
+			{
+				"id": "B1",
+				"similarity": 0.1639516,
+				"logit": -11.4662561
+			},
+			{
+				"id": "B2",
+				"similarity": 0.2011214,
+				"logit": -11.3473063
+			},
+			{
+				"id": "C1",
+				"similarity": 0.440635,
+				"logit": -10.0889158
+			},
+			{
+				"id": "C2",
+				"similarity": 0.5235501,
+				"logit": -3.4462264
+			},
+			{
+				"id": "F1",
+				"similarity": -0.0364155,
+				"logit": -11.4929867
+			},
+			{
+				"id": "F2",
+				"similarity": 0.1244106,
+				"logit": -11.455493
+			}
+		]
+	},
+	{
+		"question": "How can I make sure a model download always gives me the same version?",
+		"scores": [
+			{
+				"id": "M1",
+				"similarity": 0.1222692,
+				"logit": -11.4546337
+			},
+			{
+				"id": "M2",
+				"similarity": 0.1398911,
+				"logit": -11.4578409
+			},
+			{
+				"id": "B1",
+				"similarity": 0.0675385,
+				"logit": -11.4870281
+			},
+			{
+				"id": "B2",
+				"similarity": 0.1310523,
+				"logit": -11.490407
+			},
+			{
+				"id": "C1",
+				"similarity": 0.0121257,
+				"logit": -11.4416666
+			},
+			{
+				"id": "C2",
+				"similarity": 0.1838607,
+				"logit": -11.1343451
+			},
+			{
+				"id": "F1",
+				"similarity": 0.107463,
+				"logit": -11.3234987
+			},
+			{
+				"id": "F2",
+				"similarity": 0.3385777,
+				"logit": -11.3929539
+			}
+		]
+	},
+	{
+		"question": "I downloaded the model, so why does it still run out of memory?",
+		"scores": [
+			{
+				"id": "M1",
+				"similarity": 0.3687931,
+				"logit": -11.2419662
+			},
+			{
+				"id": "M2",
+				"similarity": 0.3475527,
+				"logit": -11.1099758
+			},
+			{
+				"id": "B1",
+				"similarity": 0.2108612,
+				"logit": -11.3469753
+			},
+			{
+				"id": "B2",
+				"similarity": 0.226748,
+				"logit": -11.3072243
+			},
+			{
+				"id": "C1",
+				"similarity": 0.2206885,
+				"logit": -11.3339252
+			},
+			{
+				"id": "C2",
+				"similarity": 0.1639871,
+				"logit": -11.2206326
+			},
+			{
+				"id": "F1",
+				"similarity": 0.1080302,
+				"logit": -11.3595219
+			},
+			{
+				"id": "F2",
+				"similarity": 0.1220984,
+				"logit": -11.1666613
+			}
+		]
+	}
+]

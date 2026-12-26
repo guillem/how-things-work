@@ -6586,6 +6586,26 @@
 				rx="2"
 			/></g
 		>
+	{:else if slug === 'retrieval-augmented-generation'}
+		<g stroke={accent} fill="none" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"
+			><path d="M25 25H13V103H80V94M40 11H28V89H93V77" /><rect
+				x="44"
+				y="12"
+				width="72"
+				height="65"
+				rx="6"
+				fill={accent}
+				fill-opacity=".08"
+			/><path d="M57 28H103M57 42H93M57 56H86" /><circle
+				cx="127"
+				cy="65"
+				r="29"
+				fill="var(--surface)"
+			/><path d="M149 86l28 22" stroke-width="9" /><path
+				d="M112 65l11 9 18-21"
+				stroke-width="4"
+			/></g
+		>
 	{:else}
 		<circle cx="100" cy="60" r="30" fill="none" stroke={accent} stroke-width="2" />
 		<circle cx="100" cy="60" r="5" fill={accent} />

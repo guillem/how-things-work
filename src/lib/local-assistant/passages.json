@@ -1,0 +1,66 @@
+[
+	{
+		"id": "M1",
+		"lesson": "Memory",
+		"slug": "local-model-memory",
+		"step": "context",
+		"title": "Window size",
+		"text": "A runner can reserve a cache for the entire window before your first message. With SmolLM2 at FP16, 1,024 slots cost 22.5 MiB."
+	},
+	{
+		"id": "M2",
+		"lesson": "Memory",
+		"slug": "local-model-memory",
+		"step": "pair",
+		"title": "Per token",
+		"text": "SmolLM2 saves three groups of 64 key numbers and 64 value numbers in each of 30 layers. At two bytes per number the cache grows by 22.5 KiB per token."
+	},
+	{
+		"id": "B1",
+		"lesson": "Bits",
+		"slug": "weight-quantization",
+		"step": "cost",
+		"title": "Block size",
+		"text": "A Q4_0 block needs 18 bytes for 32 weights with its scale. That’s 4.5 bits each, even before accounting for the rest of the file."
+	},
+	{
+		"id": "B2",
+		"lesson": "Bits",
+		"slug": "weight-quantization",
+		"step": "nibbles",
+		"title": "Packed codes",
+		"text": "Now open the actual Q4_0 file. Its first query block has a two-byte scale followed by 16 bytes of codes."
+	},
+	{
+		"id": "C1",
+		"lesson": "Chat",
+		"slug": "chat-templates",
+		"step": "room",
+		"title": "History cost",
+		"text": "Try a deliberately tiny 64-token window. With history on, the prompt uses 58 slots. Even a request for 16 more tokens leaves just six slots for the answer."
+	},
+	{
+		"id": "C2",
+		"lesson": "Chat",
+		"slug": "chat-templates",
+		"step": "history",
+		"title": "Prior turns",
+		"text": "The earlier messages are part of the next prompt. A program can send them again, or keep compatible cached work for the shared beginning."
+	},
+	{
+		"id": "F1",
+		"lesson": "Files",
+		"slug": "model-downloads",
+		"step": "match",
+		"title": "Which files",
+		"text": "For the usual Transformers folder, take the weights, settings and tokenizer files together. For llama.cpp, one compatible GGUF here already contains all three."
+	},
+	{
+		"id": "F2",
+		"lesson": "Files",
+		"slug": "model-downloads",
+		"step": "preview",
+		"title": "Revision",
+		"text": "The long revision ID pins a particular snapshot, even if the publisher changes the default branch."
+	}
+]

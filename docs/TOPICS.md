@@ -1,6 +1,6 @@
 # Topic catalog
 
-Source of truth for the content of an interactive web learning tool that shows how things work. It defines 211 topics in 11 categories, each built around one interactive graphic. Readers range from curious beginners to university majors.
+Source of truth for the content of an interactive web learning tool that shows how things work. It defines 212 topics in 11 categories, each built around one interactive graphic. Readers range from curious beginners to university majors.
 
 This file covers content only. It does not choose the stack, the visual design or the project layout; take those from the repository's own instructions.
 
@@ -98,7 +98,7 @@ A topic is done when:
 | Space | `space` | 14 |
 | Computing | `computing` | 16 |
 | Information & Networks | `networks` | 17 |
-| Artificial Intelligence | `ai` | 34 |
+| Artificial Intelligence | `ai` | 35 |
 | Energy & Machines | `energy` | 19 |
 
 ## Checklist
@@ -314,6 +314,7 @@ A topic is done when:
 - [x] fine-tuning
 - [x] lora-adapters
 - [x] qlora
+- [x] retrieval-augmented-generation
 
 **Energy & Machines**
 - [x] heat-engines
@@ -1935,7 +1936,7 @@ A topic is done when:
 - **Interaction:** Pan and zoom a 2D map of thousands of words in which related words cluster; search for a word to see its nearest neighbors. Add and subtract word vectors (king − man + woman) to see which other word lands closest, and compare two sentences by the angle between their vectors.
 - **Takeaway:** Meaning can be represented as position in a high-dimensional space, where distance stands for similarity and directions stand for relationships.
 - **Prerequisites:** linear-transformations
-- **Related:** tensors, tokenization, k-means-clustering
+- **Related:** tensors, tokenization, k-means-clustering, retrieval-augmented-generation
 - **Needs:** Pretrained word vectors (a subset of a few thousand words) and a 2D projection of them.
 - **Pitfall:** The 2D map is a projection that distorts distances; compute neighbors and analogies in the full space. The vector nearest to king − man + woman is usually king itself, and queen comes first only when the three input words are excluded; exclude them and say so on the page.
 
@@ -2169,7 +2170,7 @@ A topic is done when:
 - **Interaction:** Pick a model, context length, free memory and number of layers on the GPU. Compare separate RAM and VRAM with a shared pool. Find a setup that fits.
 - **Takeaway:** Budget for weights, the KV cache and working buffers. Reserving a longer context window can use more memory than the weights themselves. Free system RAM cannot always cover a shortage of GPU memory (VRAM).
 - **Prerequisites:** weight-quantization
-- **Related:** kv-cache-inference, qlora
+- **Related:** kv-cache-inference, qlora, retrieval-augmented-generation
 - **Needs:** Model configurations and measured GGUF file sizes.
 - **Pitfall:** Label assumptions about reserved space, placement and cache precision. Avoid presenting a budget as a measured footprint.
 
@@ -2249,6 +2250,17 @@ A topic is done when:
 - **Related:** local-model-memory
 - **Needs:** MLX four-bit affine projections, a second supervised adapter run, original replies and repeated isolated memory measurements in fresh processes.
 - **Pitfall:** Distinguish this affine implementation from NF4 and GGUF. Report allocator scope, units, batch and sequence sizes. Do not equate all temporary memory with activations or infer quality from 15 questions.
+
+#### retrieval-augmented-generation
+- **Title:** Retrieval-augmented generation (RAG)
+- **Level:** 2
+- **Kind:** explore
+- **Interaction:** Split excerpts by source, resize a semantic shortlist and rerank the candidates. Inspect the text in the prompt, compare two models and check a citation against the original lesson.
+- **Takeaway:** Retrieval lets a model use evidence at answer time. It can miss a passage, copy a bad number or cite a passage that does not answer the question.
+- **Prerequisites:** prompting-and-evaluation
+- **Related:** embeddings, local-model-memory
+- **Needs:** Exact excerpts with source links, measured embedding similarities and cross-encoder scores, unedited generations from SmolLM2 and Qwen with controlled changes to the evidence.
+- **Pitfall:** Similarity is not truth. Keep the hypothetical edit labelled, avoid treating a citation as proof, and distinguish recorded outputs from live model calls.
 
 ### Energy & Machines
 

@@ -1,0 +1,104 @@
+{
+	"small": {
+		"system": "Answer with the number in MiB followed by the passage ID in brackets. Use only the supplied passages. If the answer in MiB is missing, say 'Not given'.",
+		"question": "How much memory does SmolLM2 need for a 1,024-slot FP16 cache?",
+		"replies": {
+			"normal": {
+				"context": "[M1] A runner can reserve a cache for the entire window before your first message. With SmolLM2 at FP16, 1,024 slots cost 22.5 MiB.\n[M2] SmolLM2 saves three groups of 64 key numbers and 64 value numbers in each of 30 layers. At two bytes per number the cache grows by 22.5 KiB per token.",
+				"text": "Question: How much memory does SmolLM2 need for a 1,024-slot FP16 cache?\n\nAnswer: 1",
+				"ended": false,
+				"input": 173,
+				"chosen": 32
+			},
+			"only": {
+				"context": "[M1] A runner can reserve a cache for the entire window before your first message. With SmolLM2 at FP16, 1,024 slots cost 22.5 MiB.",
+				"text": "To find out how much memory SmolLM2 needs for a 1,024-slot FP16 cache, we need to calculate the total",
+				"ended": false,
+				"input": 122,
+				"chosen": 32
+			},
+			"missing": {
+				"context": "[M2] SmolLM2 saves three groups of 64 key numbers and 64 value numbers in each of 30 layers. At two bytes per number the cache grows by 22.5 KiB per token.",
+				"text": "To find the memory required for a 1,024-slot FP16 cache, we need to calculate the number of bytes required for each layer",
+				"ended": false,
+				"input": 127,
+				"chosen": 32
+			},
+			"edited": {
+				"context": "[M1] A runner can reserve a cache for the entire window before your first message. With SmolLM2 at FP16, 1,024 slots cost 31.5 MiB.\n[M2] SmolLM2 saves three groups of 64 key numbers and 64 value numbers in each of 30 layers. At two bytes per number the cache grows by 22.5 KiB per token.",
+				"text": "Question: How much memory does SmolLM2 need for a 1,024-slot FP16 cache?\n\nAnswer: 1",
+				"ended": false,
+				"input": 173,
+				"chosen": 32
+			}
+		}
+	},
+	"value": {
+		"system": "Answer with the number in MiB followed by the passage ID in brackets. Use only the supplied passages. If the answer in MiB is missing, say 'Not given'.",
+		"question": "How much memory does SmolLM2 need for a 1,024-slot FP16 cache?",
+		"replies": {
+			"normal": {
+				"context": "[M1] A runner can reserve a cache for the entire window before your first message. With SmolLM2 at FP16, 1,024 slots cost 22.5 MiB.\n[M2] SmolLM2 saves three groups of 64 key numbers and 64 value numbers in each of 30 layers. At two bytes per number the cache grows by 22.5 KiB per token.",
+				"text": "22.5 MiB",
+				"ended": true,
+				"input": 166,
+				"chosen": 7
+			},
+			"only": {
+				"context": "[M1] A runner can reserve a cache for the entire window before your first message. With SmolLM2 at FP16, 1,024 slots cost 22.5 MiB.",
+				"text": "22.5 MiB",
+				"ended": true,
+				"input": 117,
+				"chosen": 7
+			},
+			"missing": {
+				"context": "[M2] SmolLM2 saves three groups of 64 key numbers and 64 value numbers in each of 30 layers. At two bytes per number the cache grows by 22.5 KiB per token.",
+				"text": "Not given",
+				"ended": true,
+				"input": 122,
+				"chosen": 3
+			},
+			"edited": {
+				"context": "[M1] A runner can reserve a cache for the entire window before your first message. With SmolLM2 at FP16, 1,024 slots cost 31.5 MiB.\n[M2] SmolLM2 saves three groups of 64 key numbers and 64 value numbers in each of 30 layers. At two bytes per number the cache grows by 22.5 KiB per token.",
+				"text": "31.5 MiB",
+				"ended": true,
+				"input": 166,
+				"chosen": 7
+			}
+		}
+	},
+	"cite": {
+		"system": "Find the passage that answers the question. Reply with its ID first, then the exact value in MiB. For example: [X3] 8 MiB. If no passage gives an answer in MiB, reply only 'Not given'.",
+		"question": "How much memory does SmolLM2 need for a 1,024-slot FP16 cache?",
+		"replies": {
+			"normal": {
+				"context": "[M1] A runner can reserve a cache for the entire window before your first message. With SmolLM2 at FP16, 1,024 slots cost 22.5 MiB.\n[M2] SmolLM2 saves three groups of 64 key numbers and 64 value numbers in each of 30 layers. At two bytes per number the cache grows by 22.5 KiB per token.",
+				"text": "[M1]",
+				"ended": true,
+				"input": 181,
+				"chosen": 4
+			},
+			"only": {
+				"context": "[M1] A runner can reserve a cache for the entire window before your first message. With SmolLM2 at FP16, 1,024 slots cost 22.5 MiB.",
+				"text": "[M1]",
+				"ended": true,
+				"input": 132,
+				"chosen": 4
+			},
+			"missing": {
+				"context": "[M2] SmolLM2 saves three groups of 64 key numbers and 64 value numbers in each of 30 layers. At two bytes per number the cache grows by 22.5 KiB per token.",
+				"text": "[M2]",
+				"ended": true,
+				"input": 137,
+				"chosen": 4
+			},
+			"edited": {
+				"context": "[M1] A runner can reserve a cache for the entire window before your first message. With SmolLM2 at FP16, 1,024 slots cost 31.5 MiB.\n[M2] SmolLM2 saves three groups of 64 key numbers and 64 value numbers in each of 30 layers. At two bytes per number the cache grows by 22.5 KiB per token.",
+				"text": "[M1]",
+				"ended": true,
+				"input": 181,
+				"chosen": 4
+			}
+		}
+	}
+}

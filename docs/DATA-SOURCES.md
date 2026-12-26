@@ -1121,3 +1121,33 @@ full decomposition of the peak.
 | ------------------ | -------------: | -----------------: | -------------------: |
 | BF16               |         319.48 |             417.48 |               799.45 |
 | Four-bit affine    |         262.78 |             262.85 |               623.92 |
+
+### Retrieval, reranking and checking the source
+
+Eight [short passages](../src/lib/local-assistant/passages.json) use exact
+excerpts from four lessons. The [four questions](../scripts/data/local-assistant/retrieval.json)
+are illustrative selections from exploratory queries. They show a helpful
+reordering, an unhelpful one, an ambiguous help request and a specific fact.
+They do not form a search benchmark.
+
+- [all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/tree/1110a243fdf4706b3f48f1d95db1a4f5529b4d41)
+  produces 384-dimensional token representations. We averaged unpadded tokens,
+  normalized the vectors to length one and computed cosine similarities. The
+  ONNX file hashes to `6fd5d72fe4589f189f8ebc006442dbb529bb7ce38f8082112682524616046452`.
+- [ms-marco-MiniLM-L6-v2](https://huggingface.co/cross-encoder/ms-marco-MiniLM-L6-v2/tree/233902d25c440f23af6f7d6e94d2946bac0bee0a)
+  scored each query and passage together. We use its raw logits. The ONNX
+  SHA-256 is `5d3e70fd0c9ff14b9b5169a51e957b7a9c74897afd0a35ce4bd318150c1d4d4a`.
+  The [search recordings](../src/lib/local-assistant/search.json) include
+  all 32 pairs so the reader can resize the shortlist. Only shortlisted
+  passages take part in reranking. See the [Sentence Transformers guide](https://www.sbert.net/examples/sentence_transformer/applications/retrieve_rerank/README.html).
+- [Qwen2.5-0.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/tree/7ae557604adf67be50417f59c2c2f167def9a775)
+  was loaded from the original weights with SHA-256
+  `fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe`.
+  All three model cards identify Apache 2.0. No model files are served to readers.
+  See the [reproduction instructions](../scripts/data/local-assistant/README.md#find-passages-and-generate-answers).
+- The [recorded replies](../src/lib/local-assistant/retrieved.json) use each
+  generator’s chat template. SmolLM2 hit the cap. Qwen gave 22.5 MiB from M1,
+  declined when left with M2 and copied 31.5 MiB when we deliberately edited
+  M1 inside the prompt. Asking for an ID first produced an ID alone. M2 gives
+  a rate in KiB per token and cannot serve as a direct quotation of the total.
+  The original memory lesson and all eight excerpts stay intact.

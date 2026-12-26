@@ -111,3 +111,41 @@ the first example of each of those batches. Both measured batches have 102
 input positions per chat. The script checks the real array sizes and measures
 a sample activation separately. It also checks all 64 packed values against
 MLX dequantization. Peak readings can vary across repetitions.
+
+## Find passages and generate answers
+
+The next recordings use eight short passages taken directly from existing
+lessons. The model tests compare them with the current source text. The four
+queries are teaching examples chosen to illustrate the rankings we observed.
+
+Continue in the same external scratch directory. The retrieval run uses a
+separate Python 3.13 environment with `numpy==2.5.5`, `tokenizers==1.0.1`
+and `onnxruntime==1.32.0`. Set `SEARCH_PY` to that environment’s Python.
+The generation commands use the original MLX environment.
+
+```sh
+unset HF_HUB_OFFLINE TRANSFORMERS_OFFLINE
+ENC=1110a243fdf4706b3f48f1d95db1a4f5529b4d41
+CROSS=233902d25c440f23af6f7d6e94d2946bac0bee0a
+QA=7ae557604adf67be50417f59c2c2f167def9a775
+hf download sentence-transformers/all-MiniLM-L6-v2 tokenizer.json onnx/model.onnx \
+  1_Pooling/config.json --revision "$ENC"
+hf download cross-encoder/ms-marco-MiniLM-L6-v2 tokenizer.json onnx/model.onnx \
+  --revision "$CROSS"
+hf download Qwen/Qwen2.5-0.5B-Instruct config.json generation_config.json \
+  model.safetensors tokenizer.json tokenizer_config.json --revision "$QA"
+export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
+E="$HF_HOME/hub/models--sentence-transformers--all-MiniLM-L6-v2/snapshots/$ENC"
+R="$HF_HOME/hub/models--cross-encoder--ms-marco-MiniLM-L6-v2/snapshots/$CROSS"
+Q="$HF_HOME/hub/models--Qwen--Qwen2.5-0.5B-Instruct/snapshots/$QA"
+PASSAGES=src/lib/local-assistant/passages.json
+"$SEARCH_PY" "$HERE/search.py" "$E" "$R" "$PASSAGES" "$HERE/retrieval.json" \
+  "$WORK/results/search.json"
+python3 "$HERE/retrieve.py" "$SNAP" "$Q" "$PASSAGES" "$WORK/results/search.json" \
+  "$WORK/results/retrieved.json"
+```
+
+The first system instruction requests the amount before the citation. The
+second puts the ID first. The lesson keeps the two responses separate.
+Each generation stops at the end marker or a limit of 32 new tokens.
+The edited context is a deliberate error in the experimental prompt only.
