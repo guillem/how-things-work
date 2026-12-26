@@ -1851,6 +1851,15 @@ const explainers: Explainer[] = [
 		accent: '#5b66bd',
 		steps: 6,
 		minutes: 12
+	},
+	{
+		slug: 'weight-quantization',
+		title: 'Weight quantization',
+		summary:
+			'Unpack two weights from a byte, see what the shared scale costs and measure how rounding changes a calculation in a real model.',
+		accent: '#8a54bc',
+		steps: 6,
+		minutes: 12
 	}
 ];
 

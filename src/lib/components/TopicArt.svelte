@@ -6417,6 +6417,16 @@
 			<rect x="132" y="46" width="56" height="52" rx="5" />
 			<path d="M142 62h36m-36 11h20m-20 11h28" />
 		</g>
+	{:else if slug === 'weight-quantization'}
+		<g stroke={accent} fill="none" stroke-width="2.5">
+			<path d="M22 86H178 M28 80v12m24-12v12m24-12v12m24-12v12m24-12v12m24-12v12m24-12v12" />
+			{#each [37, 65, 112, 139, 166] as left, i (i)}
+				{@const x = [28, 76, 100, 148, 172][i]}
+				<path d="M{left} {i % 2 ? 46 : 27}L{x} 86" stroke-dasharray="4 4" />
+				<circle cx={left} cy={i % 2 ? 46 : 27} r="6" />
+				<rect x={x - 5} y="81" width="10" height="10" fill={accent} rx="2" />
+			{/each}
+		</g>
 	{:else}
 		<circle cx="100" cy="60" r="30" fill="none" stroke={accent} stroke-width="2" />
 		<circle cx="100" cy="60" r="5" fill={accent} />

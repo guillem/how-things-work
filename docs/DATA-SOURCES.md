@@ -935,3 +935,12 @@ node --input-type=module -e '
 ' > "$WORK/directories.json"
 python3 scripts/data/local-model/weights.py "$GGUF" "$WORK/header.bin" "$WORK/query.bin" "$WORK/directories.json"
 ```
+
+[Weight quantization](../src/routes/weight-quantization/rounding.ts) retains 36 bytes
+from those two Q4_0 blocks. Its decoder follows
+[GGML’s dequantize_row_q4_0](https://github.com/ggml-org/llama.cpp/blob/7b923e60a/ggml/src/ggml-quants.c).
+The Python comparison reads the scales independently as binary16. Column 4 changes
+from 1.171875 to 1.091796875. Summing all 64 entries gives −3.725433349609375 before
+conversion and −3.5394287109375 after. The initial adjustable grid, amplified outlier
+and probe inputs are teaching experiments. They do not reproduce the converter or
+predict response quality.

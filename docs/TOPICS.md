@@ -305,7 +305,7 @@ A topic is done when:
 - [x] teach-a-machine
 - [x] model-downloads
 - [x] model-files
-- [ ] weight-quantization
+- [x] weight-quantization
 - [ ] local-model-memory
 - [ ] chat-templates
 - [ ] local-inference
