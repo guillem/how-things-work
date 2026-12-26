@@ -6376,3 +6376,19 @@ kbd {
 	--tl-bad: #ff6b6b;
 	--tl-bad-text: #ff8787;
 }
+
+/* The local language-model chapters carry the same colours from disk to the reply. */
+:root {
+	--lm-hub: #2068af;
+	--lm-weights: #734bbb;
+	--lm-local: #08776c;
+	--lm-token: #ae4b14;
+	--lm-limit: #bd344a;
+}
+:root[data-theme='dark'] {
+	--lm-hub: #7abaff;
+	--lm-weights: #bc9aff;
+	--lm-local: #55d5b9;
+	--lm-token: #ffad70;
+	--lm-limit: #ff8997;
+}

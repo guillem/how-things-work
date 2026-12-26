@@ -88,6 +88,8 @@ export interface Step {
 	body: string;
 	/** Optional "Go deeper" HTML shown in a collapsible block. */
 	notes?: string;
+	/** Optional plain-text example. Only a reader can copy it into their own terminal. */
+	command?: { label: string; text: string };
 	/** Which scene of the stage to show. The stage decides what that means. */
 	scene: string;
 	/**

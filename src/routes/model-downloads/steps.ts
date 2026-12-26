@@ -1,0 +1,134 @@
+import type { ExplainerSpec } from '#lib/explainer/index.ts';
+import { conversion, original } from '#lib/local-model/smol.ts';
+import { preview, download, run } from '#lib/local-model/commands.ts';
+
+export const spec: ExplainerSpec = {
+	slug: 'model-downloads',
+	title: 'Downloading a model from Hugging Face',
+	summary:
+		'Choose one file from a real Hugging Face repository, see how much it transfers and follow a second request into the local cache.',
+	chapters: [
+		{ id: 'choose', title: 'Choose a file' },
+		{ id: 'save', title: 'Keep a local copy' },
+		{ id: 'use', title: 'Use it again' }
+	],
+	steps: [
+		{
+			id: 'repo',
+			chapter: 'choose',
+			title: 'Which download button?',
+			scene: 'hub',
+			body: `<p>You want a small model that can answer a question on your laptop. On Hugging Face, search for <strong>SmolLM2-135M-Instruct</strong>. Why do several results have nearly the same name?</p>
+<p>The name before the slash tells you who published the files. Switch from <a href="https://huggingface.co/${original.repo}/tree/${original.revision}">the original team</a> to <a href="https://huggingface.co/${conversion.repo}/tree/${conversion.revision}">a community conversion</a>. Each <dfn data-def="A versioned collection of files under one owner and name on the Hub.">repository</dfn> offers choices. You usually need only a few of its files.</p>`,
+			notes: `<p>135M rounds the count of learned numbers to millions. A base model learns to continue text. An Instruct model gets extra training to respond to instructions. A conversion repackages the trained model and may round its numbers.</p><p>Read the model card for the intended use, licence and limitations. Check who made the conversion and which original it names. Both examples are public and list Apache 2.0. Other models can require access approval. File counts here include supporting files at the linked revisions.</p>`,
+			controls: [
+				{
+					type: 'select',
+					id: 'repo',
+					label: 'Publisher',
+					default: 'conversion',
+					options: [
+						{ label: 'HuggingFaceTB', value: 'original' },
+						{ label: 'bartowski', value: 'conversion' }
+					]
+				}
+			]
+		},
+		{
+			id: 'match',
+			chapter: 'choose',
+			title: 'Match the files to the program',
+			scene: 'hub',
+			body: `<p>A <dfn data-def="The program that reads the model and performs its calculations.">runtime</dfn> turns the downloaded numbers into a working model. Try both programs with just the weights. What else do they need?</p>
+<p>For the usual Transformers folder, take the weights, settings and tokenizer files together. For llama.cpp, one compatible <strong>GGUF</strong> here already contains all three. Pick <strong>Q4_0</strong>, a compact version. The other GGUF sizes are alternatives.</p>`,
+			notes: `<p>The six-file example includes model.safetensors, config.json, generation_config.json, tokenizer.json, tokenizer_config.json and special_tokens_map.json. Other models can split weights into numbered shards. Use the index and all required shards together.</p><p>These are the standard loading routes for this example. <a href="https://huggingface.co/docs/transformers/gguf">Transformers can also import some GGUFs</a> through a separate conversion path. An adapter labelled LoRA generally needs its matching base model too.</p>`,
+			controls: [
+				{
+					type: 'select',
+					id: 'runtime',
+					label: 'Program',
+					default: 'llama',
+					options: [
+						{ label: 'llama.cpp', value: 'llama' },
+						{ label: 'Transformers', value: 'hf' }
+					]
+				},
+				{
+					type: 'select',
+					id: 'pack',
+					label: 'What you saved',
+					default: 'gguf',
+					options: [
+						{ label: 'Weights only', value: 'weights' },
+						{ label: 'Six files', value: 'bundle' },
+						{ label: 'GGUF · Q4_0', value: 'gguf' }
+					]
+				}
+			]
+		},
+		{
+			id: 'preview',
+			chapter: 'save',
+			title: 'Check before you download',
+			scene: 'transfer',
+			body: `<p>Our target is <strong>one Q4_0 file</strong>. Compare it with the whole conversion repository. The long revision ID pins a particular snapshot, even if the publisher changes the default branch.</p>
+<p>Trying it yourself is optional. In a Mac or Linux terminal with the <a href="https://huggingface.co/docs/huggingface_hub/guides/cli">hf tool</a> installed, start in a writable folder on your chosen drive. Stay there for the next commands. This preview contacts the Hub and reports how much is missing. It leaves the weights on the Hub.</p>`,
+			command: { label: 'Preview · POSIX shell', text: preview },
+			notes: `<p>The example puts the Hub and transfer caches under <code>hf-cache</code> in the current folder. The parentheses keep these settings local to this command. A public file needs no login here. Run commands only after checking their source and destination.</p><p>The repository has 23 GGUF variants plus supporting files. The totals use the listed file sizes at this revision. A different tool can store its own copy.</p>`,
+			controls: [{ type: 'toggle', id: 'cached', label: 'Already cached', default: false }]
+		},
+		{
+			id: 'transfer',
+			chapter: 'save',
+			title: 'How long will it take?',
+			scene: 'transfer',
+			body: `<p>Slide the link speed. An internet plan quotes <strong>bits</strong> per second, but the file is measured in <strong>bytes</strong>. Each byte takes eight bits. At 100 megabits per second the file alone takes about 7.4 seconds.</p>
+<p>The animation compresses time. The command below really downloads about <strong>92 MB</strong> if missing and prints the file’s path. The page itself downloads no model.</p>`,
+			command: { label: 'Save Q4_0 · same folder', text: download },
+			notes: `<p>The calculation assumes a steady transfer from an empty cache. It leaves out connection setup, competing traffic and disk writes. This file is 91,893,088 bytes. That is 91.9 decimal MB or 87.6 MiB, where one MiB is 1,048,576 bytes.</p>`,
+			controls: [
+				{
+					type: 'range',
+					id: 'rate',
+					label: 'Link speed',
+					min: 10,
+					max: 500,
+					step: 10,
+					default: 100,
+					unit: ' Mb/s'
+				}
+			]
+		},
+		{
+			id: 'cache',
+			chapter: 'use',
+			title: 'Where did the file go?',
+			scene: 'cache',
+			body: `<p>Start each trial with Q4_0 saved. On a system with file links, the <dfn data-def="A local store of downloads that later requests can reuse.">cache</dfn> stores the bytes in a blob. The filename under <code>snapshots</code> points to it. Following that link uses one copy of the contents.</p><p>Request Q8_0 instead. With the network off, the new file is missing. Switch back to Q4_0. It still works.</p>`,
+			notes: `<p>A request online can check metadata even if the weights are already there. A second revision pointing to identical content can reuse the same blob. On systems without link support the <a href="https://huggingface.co/docs/huggingface_hub/guides/manage-cache">cache layout</a> can differ. The counter tracks model payloads only. Different caches, partial downloads and transfer chunks can use extra space.</p>`,
+			controls: [
+				{
+					type: 'select',
+					id: 'wanted',
+					label: 'Requested file',
+					default: 'Q4_0',
+					options: [
+						{ label: 'Q4_0', value: 'Q4_0' },
+						{ label: 'Q8_0', value: 'Q8_0' }
+					]
+				},
+				{ type: 'toggle', id: 'offline', label: 'Offline', default: true }
+			]
+		},
+		{
+			id: 'offline',
+			chapter: 'use',
+			title: 'Ask it a question offline',
+			scene: 'cache',
+			body: `<p>With the Q4_0 file saved and <a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a> installed, try this in the same folder. The first command looks up the cached path offline. If it succeeds, <code>llama-cli</code> runs one turn on your CPU.</p>
+<p>The question goes to the local program. Our run started with “The capital of France is Paris.” Change the question in your terminal and see what you get.</p>`,
+			command: { label: 'Run offline · same folder', text: run },
+			notes: `<p>We tested <code>hf</code> 2.8.0 and llama.cpp build 13368. Use <code>hf version</code> and <code>llama-cli --help</code> to check your tools. On Windows, use a compatible shell such as WSL with the tools installed there.</p><p>“Command not found” points to a missing executable or PATH setting. If the file lookup fails offline, check the folder, filename and revision and repeat the download online. The generated words can differ across builds. The rest of the path opens this file and traces the reply.</p>`
+		}
+	]
+};

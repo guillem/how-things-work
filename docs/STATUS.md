@@ -6,9 +6,11 @@ is live.** The next suggested work is in the
 
 ## Current development
 
-The December review and phone fixes are live. The first proposed feature is
-**A day outdoors**, a four-lesson beginner path through shadows, sky colour,
-clouds and sea breezes.
+The December review and phone fixes are live. Work on the language-model path
+now follows one small model from Hugging Face to an offline reply. The six new
+topics cover downloads, file contents, quantization, memory, chat formatting
+and local inference. The proposed beginner path **A day outdoors** remains
+in the backlog.
 
 ### Phone scrolling · v1.3.9
 

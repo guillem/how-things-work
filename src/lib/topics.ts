@@ -1833,6 +1833,15 @@ const explainers: Explainer[] = [
 		accent: '#f08c00',
 		steps: 8,
 		minutes: 9
+	},
+	{
+		slug: 'model-downloads',
+		title: 'Downloading a model from Hugging Face',
+		summary:
+			'Choose one file from a real Hugging Face repository, see how much it transfers and follow a second request into the local cache.',
+		accent: '#197b88',
+		steps: 6,
+		minutes: 10
 	}
 ];
 

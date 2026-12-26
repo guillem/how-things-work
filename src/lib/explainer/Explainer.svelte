@@ -10,6 +10,7 @@
 	import { glossary } from './glossary';
 	import Controls from './Controls.svelte';
 	import ParamControls from './ParamControls.svelte';
+	import Command from './Command.svelte';
 	import type { ExplainerSpec, Params, ParamValue, StageProps } from './types';
 	import { Readouts, provideReadouts } from './readouts.svelte';
 	import ReadoutPanel from './ReadoutPanel.svelte';
@@ -396,6 +397,9 @@
 				<div class="body">{@html step.body}</div>
 				{#if step.controls?.length}
 					<ParamControls {ready} controls={step.controls} {params} />
+				{/if}
+				{#if step.command}
+					<Command {...step.command} {ready} />
 				{/if}
 				{#if step.notes}
 					<details class="notes">

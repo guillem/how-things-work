@@ -873,3 +873,33 @@ for the citation. Its download points to the same report as the lesson. On 26 De
 ### Final physics topic reviews (2026-10-24)
 
 Claude’s topic reviews were checked against the primary references before application. The tiling definition was corrected to allow nonperiodic coverings ([Oxford Mathematical Institute masterclass notes, §1.1](https://people.maths.ox.ac.uk/ritter/masterclasses/ritter-lectures-on-penrose-tilings.pdf)); rejected regular shapes now display their actual fan and uncovered angular sector rather than arbitrary spaced copies. The catalogue describes the pentagon classification as a computer-assisted proof ([CNRS’s account](https://images.cnrs.fr/video/6461)). The audio caveat distinguishes model frequency from perceived/device loudness ([ISO 226:2023 abstract](https://www.iso.org/standard/83117.html)); no contour data or uncalibrated gain compensation is bundled. [COMSOL’s wall-transmission example](https://doc.comsol.com/6.1/doc/com.comsol.help.models.aco.sound_transmission_loss_concrete/models.aco.sound_transmission_loss_concrete.pdf) distinguishes incident and transmitted power and states its acoustic-field assumptions; it does not justify a universal pressure-squared outside-power law for a bell jar, so the model retains its explicitly labelled inside-air source power.
+
+## Local language models · 2026-12-26
+
+### Downloads
+
+The six examples follow one public instruction-tuned model, SmolLM2-135M-Instruct.
+Both model cards identify Apache 2.0. The site does not distribute a model or call
+the Hub or a local inference server. The examples below use optional local tools.
+
+- [HuggingFaceTB, original](https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac) at
+  `12fd25f77366fa6b3b4b768ec3050bf629380bac`. The 25 files list 1,969,841,187 bytes.
+  The example Transformers set includes `model.safetensors`, `config.json`,
+  `generation_config.json`, `tokenizer.json`, `tokenizer_config.json` and
+  `special_tokens_map.json`. Together they occupy 271,170,520 bytes.
+- [bartowski, GGUF conversion](https://huggingface.co/bartowski/SmolLM2-135M-Instruct-GGUF/tree/09816acd5d99df7be770d85ea30822623dab342c) at
+  `09816acd5d99df7be770d85ea30822623dab342c`. The 26 files include 23 GGUF variants.
+  `SmolLM2-135M-Instruct-Q4_0.gguf` has 91,893,088 bytes and SHA-256
+  `bcc3af2849ad6095af57e9b5cd43775256efdc66e306acb529172f92d0c04b03`.
+  File totals are sums of the repository entries with a file size, excluding directories.
+  Filesystem allocation, cache links and network protocol overhead are outside this model.
+- Recheck each revision with `hf models ls OWNER/REPO --revision COMMIT --recursive --json`.
+  With hf 2.8.0, the commands in [commands.ts](../src/lib/local-model/commands.ts)
+  reported 91.9 MB for an empty cache and zero on a second request. The cached snapshot
+  resolved offline to a link into the same repository's blob store. See the Hub guides to
+  [downloads](https://huggingface.co/docs/huggingface_hub/guides/download),
+  [cache layout](https://huggingface.co/docs/huggingface_hub/guides/manage-cache) and
+  [offline mode](https://huggingface.co/docs/huggingface_hub/package_reference/environment_variables).
+  The CPU run used [llama.cpp](https://github.com/ggml-org/llama.cpp/blob/master/tools/cli/README.md)
+  build 13368, commit `7b923e60a`. Start in a writable directory on the intended drive.
+  The shell examples scope their cache settings to one command group.

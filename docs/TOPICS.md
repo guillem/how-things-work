@@ -1,6 +1,6 @@
 # Topic catalog
 
-Source of truth for the content of an interactive web learning tool that shows how things work. It defines 200 topics in 11 categories, each built around one interactive graphic. Readers range from curious beginners to university majors.
+Source of truth for the content of an interactive web learning tool that shows how things work. It defines 206 topics in 11 categories, each built around one interactive graphic. Readers range from curious beginners to university majors.
 
 This file covers content only. It does not choose the stack, the visual design or the project layout; take those from the repository's own instructions.
 
@@ -98,7 +98,7 @@ A topic is done when:
 | Space | `space` | 14 |
 | Computing | `computing` | 16 |
 | Information & Networks | `networks` | 17 |
-| Artificial Intelligence | `ai` | 23 |
+| Artificial Intelligence | `ai` | 29 |
 | Energy & Machines | `energy` | 19 |
 
 ## Checklist
@@ -303,6 +303,12 @@ A topic is done when:
 - [x] next-word-guessing-game
 - [x] spam-filter-word-counts
 - [x] teach-a-machine
+- [x] model-downloads
+- [ ] model-files
+- [ ] weight-quantization
+- [ ] local-model-memory
+- [ ] chat-templates
+- [ ] local-inference
 
 **Energy & Machines**
 - [x] heat-engines
@@ -2114,6 +2120,66 @@ A topic is done when:
 - **Related:** spam-filter-word-counts
 - **Needs:** Optional: a hand-checked subset of doodles (a few hundred per class) from the Quick, Draw! dataset (Google, CC BY 4.0) as a ready pile of examples; the reader's own drawings need nothing.
 - **Pitfall:** The machine does not know what a cat is; it compares squares. Do not call the neighbour vote a neural network; neural-networks comes later. If the wolves-in-snow story is told, tell it accurately: researchers (Ribeiro et al., 2016) built that trap on purpose, picking photos where every wolf had snow behind it, to show how a model can learn the background; it was not an accident discovered in a real product.
+
+#### model-downloads
+- **Title:** Downloading a model from Hugging Face
+- **Level:** 1
+- **Kind:** explore
+- **Interaction:** Choose between the original SmolLM2 repository and a GGUF conversion. Select one runtime’s files and see which bytes move on the first download and on a second request, including an offline miss. Try the pinned commands on an external drive.
+- **Takeaway:** A repository can hold many versions of the same model. A local run needs a compatible file and a program that can load it.
+- **Prerequisites:** none
+- **Needs:** File inventories and byte sizes at two pinned Hugging Face revisions.
+- **Pitfall:** Keep the simulated transfer separate from the optional terminal commands. A cache hit can still involve a metadata check online.
+
+#### model-files
+- **Title:** Inside a model file
+- **Level:** 2
+- **Kind:** explore
+- **Interaction:** Open SmolLM2’s tensor directory, choose a layer and matrix, count the parameters and trace one weight into the bytes of a checkpoint. Compare the records in a GGUF conversion.
+- **Takeaway:** The architecture tells the program how to combine named arrays of numbers. A tokenizer and instructions for formatting a chat do different jobs.
+- **Prerequisites:** model-downloads
+- **Needs:** The pinned SmolLM2 configuration, Safetensors header and GGUF directory.
+- **Pitfall:** Count a tied input and output matrix once. Container format and number format are separate choices.
+
+#### weight-quantization
+- **Title:** Weight quantization
+- **Level:** 2
+- **Kind:** manipulate
+- **Interaction:** Unpack a real block of four-bit weights, select a position and use the scale to recover its value. Change the range of a group and compare the rounding error and a dot product with the original values.
+- **Takeaway:** A few bits can represent each weight if a group shares a scale. This saves bytes at the cost of changing the numbers.
+- **Prerequisites:** model-files
+- **Needs:** A matching sample from the original SmolLM2 weights and its Q4_0 conversion.
+- **Pitfall:** Distinguish a teaching quantizer from an exact decoder. Include scales, mixed precision and metadata in file comparisons.
+
+#### local-model-memory
+- **Title:** Will the model fit?
+- **Level:** 2
+- **Kind:** simulate
+- **Interaction:** Pick a model, context length, free memory and number of layers on the GPU. Compare separate RAM and VRAM with a shared pool. Find a setup that fits.
+- **Takeaway:** Weights are one part of a memory budget. The cache and working buffers also need room, and a free byte on one device may be unavailable on another.
+- **Prerequisites:** weight-quantization
+- **Needs:** Model configurations and measured GGUF file sizes.
+- **Pitfall:** Label assumptions about reserved space, placement and cache precision. Avoid presenting a budget as a measured footprint.
+
+#### chat-templates
+- **Title:** From chat messages to tokens
+- **Level:** 2
+- **Kind:** step
+- **Interaction:** Assemble a short chat, switch between the plain text and the model’s own template, change the assistant cue and inspect the resulting token IDs. Count history and formatting against the context limit.
+- **Takeaway:** A chat is serialized into one token sequence. Roles and turn boundaries have to match the convention the model learned.
+- **Prerequisites:** model-downloads
+- **Needs:** The SmolLM2 chat template and token sequences checked with its tokenizer.
+- **Pitfall:** Keep the prompt and the generated tokens distinct. Special tokens and defaults differ between models.
+
+#### local-inference
+- **Title:** Running a language model locally
+- **Level:** 2
+- **Kind:** simulate
+- **Interaction:** Follow an offline llama.cpp run from a pinned file through the prompt and successive tokens. Step through a recorded reply, change the output limit, and separate startup, prompt work and generation.
+- **Takeaway:** Local inference loads fixed weights and repeatedly chooses a token from a new prediction. The time to the first token and the rate of later tokens measure different work.
+- **Prerequisites:** local-model-memory, chat-templates
+- **Needs:** Short recorded runs from the pinned SmolLM2 GGUF with the chat template, generation settings and runtime documented.
+- **Pitfall:** Distinguish deterministic replay, estimates and a live local run. A token budget can cut off a sentence.
 
 ### Energy & Machines
 

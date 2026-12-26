@@ -254,3 +254,12 @@ interaction kind (new shared components), less once components exist. All 100 to
 | Index search/filters; faster browser tests          | 2026-10-16 23:00 | 2026-10-17 00:05 | ~1 h        | Includes profiling the suite (4 min 9 s → 2 min 46 s)                                                                                   |
 | Backlog round (11 packages, one agent each)         | 2026-10-17 00:30 | 2026-10-17 04:15 | ~3 h 45 min | Up to 6 agents at once; merges, docs and the export cleanup by the lead; full suite 2,195 green                                         |
 | Topic proposal: phase A (19 generator lenses)       | 2026-10-17 10:30 | 2026-10-17 22:50 | ~3 h active | Four workflow runs, two killed by the usage limit and recovered from the journals; 557 candidates; handoff in docs/proposals/topics-200 |
+
+## Local language models · 26 December 2026
+
+Elapsed UTC times include source checks, implementation, automated tests and visual review.
+The final combined path checks are recorded separately.
+
+| Topic           | UTC         | Work                                                                                 |
+| --------------- | ----------- | ------------------------------------------------------------------------------------ |
+| model-downloads | 11:57–12:14 | Pinned inventories, offline run, shell examples, shared drawing tools and six steps. |

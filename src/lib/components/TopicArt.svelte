@@ -6394,6 +6394,18 @@
 			/>
 		{/each}
 		<path d="M44 15 L61 27 L80 15" fill="none" stroke={accent} stroke-width="3" />
+	{:else if slug === 'model-downloads'}
+		<g
+			stroke={accent}
+			fill="none"
+			stroke-width="3.5"
+			stroke-linejoin="round"
+			stroke-linecap="round"
+		>
+			<path d="M24 33H71L84 47H163V99H24Z" fill={accent} fill-opacity=".08" />
+			<path d="M43 69h103v24H43Z M55 81h36 M119 81h11" />
+			<path d="M129 11V54m-15-15 15 15 15-15" stroke-width="6" />
+		</g>
 	{:else}
 		<circle cx="100" cy="60" r="30" fill="none" stroke={accent} stroke-width="2" />
 		<circle cx="100" cy="60" r="5" fill={accent} />
