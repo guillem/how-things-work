@@ -173,9 +173,11 @@ test(
 		// No count line until something is filtered.
 		await expect(result).toHaveCount(0);
 
+		// The static catalogue can finish loading before search and its shortcut are enabled.
+		const search = page.getByRole('searchbox', { name: 'Search the explainers' });
+		await expect(search).toBeEnabled();
 		// "/" jumps to the search box; words match titles regardless of case and apostrophes.
 		await page.keyboard.press('/');
-		const search = page.getByRole('searchbox', { name: 'Search the explainers' });
 		await expect(search).toBeFocused();
 		await page.keyboard.type('Photosynth');
 		await expect(cards).toHaveCount(1);
