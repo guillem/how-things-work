@@ -26,7 +26,7 @@ test('the textbook R-134a refrigerator between 0.14 and 0.8 MPa has a COP of abo
 	expect(c.copHeating).toBeCloseTo(c.copCooling + 1, 9);
 });
 
-test('the COP never beats Carnot, and falls as the temperature lift grows', () => {
+test('with saturated inlets the COP stays below Carnot and falls as the lift grows', () => {
 	for (const fluid of ['r134a', 'propane'] as const) {
 		let prev = Infinity;
 		for (const tc of [30, 40, 50, 60]) {
@@ -83,7 +83,7 @@ test('settings that do not make the boiling cycle are flagged, never shown as od
 	expect(off.valid).toBe(false);
 });
 
-test('every valid setting stays below its Carnot reference, superheat and subcooling included', () => {
+test('the sampled wide lifts and endpoint settings stay below their Carnot reference', () => {
 	for (const fluid of ['r134a', 'propane'] as const)
 		for (const te of [-30, -10, 0, 15])
 			for (const tc of [25, 40, 70])
@@ -99,4 +99,16 @@ test('every valid setting stays below its Carnot reference, superheat and subcoo
 						});
 						if (c.valid) expect(c.copHeating).toBeLessThan(c.carnotHeating);
 					}
+});
+
+test('subcooling to 10 °C can put the heating COP above the 25 °C reference', () => {
+	const c = cycle({
+		fluid: 'r134a',
+		tEvap: C(9),
+		high: { tCond: C(25) },
+		subcool: 15
+	});
+	expect(c.valid).toBe(true);
+	expect(c.copHeating).toBeCloseTo(19.14, 2);
+	expect(c.carnotHeating).toBeCloseTo(18.63, 2);
 });

@@ -44,6 +44,53 @@ test('efficiency: the heat delivered is the work plus the heat moved in', async 
 	await expect(stage(page)).toContainText('heat from outside 4.3');
 });
 
+test('on a phone the two heat inputs span the delivered heat bar as the lift changes', async ({
+	page
+}) => {
+	await page.setViewportSize({ width: 320, height: 740 });
+	await open(page, './heat-pumps-refrigeration/#efficiency', 'heat delivered 5.3');
+	const chart = stage(page);
+	const work = chart.getByRole('img', { name: /Compressor work/ });
+	const outside = chart.getByRole('img', { name: /Heat from outside/ });
+	const out = chart.getByRole('img', { name: /Heat delivered/ });
+	await expect(out).toHaveAccessibleName('Heat delivered, 5.34 units');
+	await page.locator('input[data-control=tevap]').fill('15');
+	await page.locator('input[data-control=tcond]').fill('25');
+	await expect(out).toHaveAccessibleName('Heat delivered, 22.04 units');
+	await expect(work).toBeVisible();
+	await expect(outside).toBeVisible();
+	await expect(out).toBeVisible();
+	const a = (await work.boundingBox())!;
+	const b = (await outside.boundingBox())!;
+	const delivered = (await out.boundingBox())!;
+	expect(a.x).toBeCloseTo(delivered.x, 1);
+	expect(a.x + a.width).toBeCloseTo(b.x, 1);
+	expect(b.x + b.width).toBeCloseTo(delivered.x + delivered.width, 1);
+});
+
+test('the subcooling example crosses the reference and recovers from an invalid cycle', async ({
+	page
+}) => {
+	await open(page, './heat-pumps-refrigeration/#losses', 'heating COP 5.34');
+	const set = (id: string, value: string) => page.locator(`input[data-control=${id}]`).fill(value);
+	await set('eta', '1');
+	await set('superheat', '0');
+	await set('subcool', '15');
+	for (const step of ['propane', 'co2', 'efficiency']) {
+		await page.getByRole('button', { name: 'Next step' }).click();
+		await expect(page).toHaveURL(new RegExp(`#${step}$`));
+	}
+	await set('tevap', '9');
+	await set('tcond', '25');
+	await expect(stage(page)).toContainText('heat delivered 19.14');
+	await expect(stage(page)).toContainText('Carnot reference 18.63');
+	await set('tevap', '15');
+	await expect(stage(page)).toContainText('These settings don’t make a working cycle.');
+	await expect(stage(page)).not.toContainText('heat delivered');
+	await set('tevap', '9');
+	await expect(stage(page)).toContainText('heat delivered 19.14');
+});
+
 test('dragging on the diagram: the condenser line moves the condensing temperature', async ({
 	page
 }) => {

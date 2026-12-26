@@ -53,6 +53,21 @@ test('compare: ABS stops shorter than a locked wheel but not shorter than the fl
 	await expect(stage(page)).toContainText('34 m');
 });
 
+test('phone stopping distances keep their bars and respond to snow', async ({ page }) => {
+	await page.setViewportSize({ width: 320, height: 740 });
+	await open(page, './abs-brakes/#compare', 'dry asphalt');
+	const bars = stage(page).getByRole('img');
+	await expect(bars).toHaveCount(4);
+	await expect(stage(page).getByRole('img', { name: 'ABS, 40 m' })).toBeVisible();
+	await page.locator('[data-control=surface][data-value=snow]').click();
+	const locked = stage(page).getByRole('img', { name: 'Wheel locked, 302 m' });
+	const abs = stage(page).getByRole('img', { name: 'ABS, 216 m' });
+	await expect(locked).toBeVisible();
+	await expect(abs).toBeVisible();
+	expect((await abs.boundingBox())!.width).toBeLessThan((await locked.boundingBox())!.width);
+	await expect(page.getByRole('group', { name: 'Readouts' })).toContainText('216 m (full press)');
+});
+
 test('steer: with ABS the car swerves past; without, it slides straight into the stopped car', async ({
 	page
 }) => {

@@ -78,6 +78,9 @@
 			/>
 		</g>
 		<Readout id="ev{e.i}" order={e.i} label="{e.year} · {e.who}" value="{e.a} {e.b}" opacity={o}>
+			{#snippet narrow()}
+				<Label x={e.cx} y={top + 59} text={String(e.year)} size={40} weight={700} opacity={o} />
+			{/snippet}
 			<Label x={e.cx} y={top + 20} text={String(e.year)} size={13} weight={700} opacity={o} />
 			<Label x={e.cx} y={top + 38} text={e.who} size={11} muted opacity={o} />
 			<Label x={e.cx} y={top + 58} text={e.a} size={12} opacity={o} />

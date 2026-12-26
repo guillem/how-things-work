@@ -76,6 +76,7 @@
 	});
 	const sourceKind = (i: number): Kind =>
 		source && i >= source.s0 && i < source.s1 ? 'copy' : 'muted';
+	const excerptKind = (i: number): Kind => (copy && i < copy.length ? 'copy' : 'muted');
 
 	const copyMax = $derived(ms ? Math.max(100, ...ms.map((x) => x.copy.length)) : 100);
 	const CARD = $derived(copyPhase ? { y: 16, h: 380 } : { y: 16, h: 568 });
@@ -97,6 +98,28 @@
 			label="The machine writes"
 			value={m.sample.text.slice(0, 300) + '…'}
 		>
+			{#snippet narrow()}
+				<Label
+					x={34}
+					y={58}
+					size={32}
+					weight={650}
+					text="Window of {n} · Sample {seed}"
+					anchor="start"
+				/>
+				<TextBlock
+					x={34}
+					y={114}
+					w={592}
+					chars={cs.slice(0, shown)}
+					{kind}
+					size={32}
+					lineH={42}
+					maxLines={copyPhase ? 7 : 11}
+					focus={copyPhase && copy ? copy.start : -1}
+					tail={!copyPhase && !reduced}
+				/>
+			{/snippet}
 			<rect
 				x="24"
 				y={CARD.y}
@@ -148,6 +171,26 @@
 				label="Copied from the plays"
 				value="{copy?.length} letters, from letter {fmt(source.at)}"
 			>
+				{#snippet narrow()}
+					<Label
+						x={44}
+						y={450}
+						size={30}
+						weight={650}
+						anchor="start"
+						text="From the plays · {copy.length} letters"
+					/>
+					<TextBlock
+						x={44}
+						y={498}
+						w={574}
+						chars={source.chars.slice(source.s0)}
+						kind={excerptKind}
+						size={31}
+						lineH={38}
+						maxLines={3}
+					/>
+				{/snippet}
 				<Label
 					anchor="start"
 					tabular

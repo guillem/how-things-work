@@ -18,6 +18,7 @@
 	 */
 	import { Axes, clamp, Label, scale, smoothstep } from '#lib/draw/index.ts';
 	import { Readout, type StageProps } from '#lib/explainer/index.ts';
+	import { useReadouts } from '#lib/explainer/readouts.svelte.ts';
 	import {
 		bytesMoved,
 		compare,
@@ -93,8 +94,10 @@
 
 	// ---- compare --------------------------------------------------------------------------
 	const totals = $derived(totalsOf(rows));
-	const BAR_X = 330;
-	const BAR_W = 440;
+	const readouts = useReadouts();
+	const narrow = $derived(readouts?.out ?? false);
+	const BAR_X = $derived(narrow ? 200 : 330);
+	const BAR_W = $derived(narrow ? 525 : 440);
 </script>
 
 <g opacity={fadeIn}>
@@ -342,6 +345,15 @@
 		]}
 		{#each lines as ln (ln.id)}
 			<Readout id="title-{ln.id}">
+				{#snippet narrow()}
+					<Label
+						x={480}
+						y={ln.y - 12}
+						size={31}
+						weight={600}
+						text={ln.id === 'rec' ? 'Recompute the whole window' : 'Use the KV cache'}
+					/>
+				{/snippet}
 				<Label
 					x={X0 - 6}
 					y={ln.y - 14}
@@ -381,6 +393,15 @@
 			label="Characters that agree"
 			value="{c.cached === c.recomputed ? N : 0} of {N}"
 		>
+			{#snippet narrow()}
+				<Label
+					x={480}
+					y={233}
+					size={34}
+					weight={650}
+					text={c.cached === c.recomputed ? `Same ${N} characters` : 'The two texts differ'}
+				/>
+			{/snippet}
 			<Label
 				x={480}
 				y={216}
@@ -436,30 +457,50 @@
 				label={g.id === 'flops' ? 'Arithmetic in total' : 'Bytes moved in total'}
 				value="{g.f(g.r)} recomputing, {g.f(g.k)} cached"
 			>
-				<Label x={X0 - 6} y={g.y} anchor="start" size={14} weight={700} text={g.title} />
-				{#each [{ id: 'r', v: g.r, label: 'recomputing', color: 'var(--kv-recompute)' }, { id: 'k', v: g.k, label: 'with the cache', color: 'var(--kv-compute)' }] as b, j (b.id)}
-					{@const y = g.y + 18 + j * 40}
-					<Label x={BAR_X - 12} y={y + 18} anchor="end" size={13} text={b.label} />
-					<rect
-						x={BAR_X}
-						{y}
-						width={Math.max(2, (BAR_W * b.v) / m) * smoothstep(0.3, 1.2, reduced ? 2 : t)}
-						height="26"
-						rx="3"
-						fill={b.color}
-						opacity="0.85"
-					/>
+				{#snippet narrow()}
 					<Label
-						x={BAR_X + Math.max(2, (BAR_W * b.v) / m) + 8}
-						y={y + 18}
+						x={36}
+						y={g.y}
 						anchor="start"
-						size={13}
-						weight={600}
-						tabular
-						text="{g.f(b.v)}{g.unit ? ' ' + g.unit : ''}"
+						size={32}
+						weight={700}
+						text={g.id === 'flops' ? 'Arithmetic · FLOPs' : 'Bytes moved'}
 					/>
-				{/each}
+				{/snippet}
+				<Label x={X0 - 6} y={g.y} anchor="start" size={14} weight={700} text={g.title} />
 			</Readout>
+			{#each [{ id: 'r', v: g.r, label: 'recomputing', color: 'var(--kv-recompute)' }, { id: 'k', v: g.k, label: 'with the cache', color: 'var(--kv-compute)' }] as b, j (b.id)}
+				{@const y = g.y + 18 + j * 40}
+				<Label
+					x={BAR_X - 12}
+					y={y + (narrow ? 24 : 18)}
+					anchor="end"
+					size={narrow ? 31 : 13}
+					text={narrow ? (j ? 'Cached' : 'Full') : b.label}
+				/>
+				<rect
+					role="img"
+					aria-label="{g.id === 'flops' ? 'Arithmetic' : 'Bytes'}, {b.label}, {g.f(b.v)}{g.unit
+						? ' ' + g.unit
+						: ''}"
+					x={BAR_X}
+					{y}
+					width={Math.max(2, (BAR_W * b.v) / m) * smoothstep(0.3, 1.2, reduced ? 2 : t)}
+					height="26"
+					rx="3"
+					fill={b.color}
+					opacity="0.85"
+				/>
+				<Label
+					x={BAR_X + Math.max(2, (BAR_W * b.v) / m) + 8}
+					y={y + (narrow ? 24 : 18)}
+					anchor="start"
+					size={narrow ? 30 : 13}
+					weight={600}
+					tabular
+					text="{g.f(b.v)}{g.unit && !narrow ? ' ' + g.unit : ''}"
+				/>
+			{/each}
 		{/each}
 		<Readout
 			id="ratio"

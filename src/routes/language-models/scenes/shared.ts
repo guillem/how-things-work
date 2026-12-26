@@ -13,6 +13,13 @@ export const str = (v: unknown, d: string) => (typeof v === 'string' ? v : d);
 
 export const label = (t: string) => tokenLabel(t);
 
+/** A single line for the small stage. Full continuations stay in the phone readouts. */
+export function excerpt(text: string, limit: number, end = false) {
+	const chars = [...text.replace(/\s+/g, ' ').trim()];
+	if (chars.length <= limit) return chars.join('');
+	return end ? '…' + chars.slice(1 - limit).join('') : chars.slice(0, limit - 1).join('') + '…';
+}
+
 /** The message typed on the tokenizer steps. */
 export const message = (params: Params) => str(params.msg, DEFAULT_MESSAGE);
 export const MAX_LENGTH = 120;

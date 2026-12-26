@@ -34,6 +34,9 @@
 <g>
 	<rect {x} {y} width={w} height={H} rx="12" fill="var(--surface)" stroke="var(--border)" />
 	<Readout id="{id}-text">
+		{#snippet narrow()}
+			<Label x={x + w / 2} y={y + 38} size={30} weight={650} text={title} />
+		{/snippet}
 		<Label anchor="start" x={x + 16} y={y + 24} size={13} weight={650} text={title} halo={false} />
 		<Label
 			anchor="end"

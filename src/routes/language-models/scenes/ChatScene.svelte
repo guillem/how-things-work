@@ -8,7 +8,7 @@
 	import { Readout, type StageProps } from '#lib/explainer/index.ts';
 	import { Label, smoothstep } from '#lib/draw/index.ts';
 	import { percent } from '../lm';
-	import { label, lm, str } from './shared';
+	import { excerpt, label, lm, str } from './shared';
 	import TextCard from './TextCard.svelte';
 
 	let { t, params, reduced }: StageProps = $props();
@@ -30,6 +30,9 @@
 
 <g>
 	<Readout id="base-title">
+		{#snippet narrow()}
+			<Label anchor="start" x={L.x} y={34} size={31} weight={650} text="GPT-2" />
+		{/snippet}
 		<Label anchor="start" x={L.x} y={30} size={14} weight={650} text="GPT-2, a base model" />
 	</Readout>
 	<rect
@@ -42,6 +45,16 @@
 		stroke="var(--border)"
 	/>
 	<Readout id="prompt" order={1} label="Prompt" value={lm.text(prompt.ids.slice(1))}>
+		{#snippet narrow()}
+			<Label
+				anchor="start"
+				x={L.x}
+				y={82}
+				size={31}
+				mono
+				text={excerpt(lm.text(prompt.ids.slice(1)), 27)}
+			/>
+		{/snippet}
 		<TextCard
 			x={L.x}
 			y={64}
@@ -110,9 +123,20 @@
 		<Readout
 			id="out-{i}"
 			order={3 + i}
-			label={i === 0 ? o.label : undefined}
-			value={i === 0 ? lm.text(o.run.steps.slice(0, 20).map((s) => s.pick)) : undefined}
+			label={o.label}
+			value={lm.text(o.run.steps.slice(0, 20).map((s) => s.pick))}
 		>
+			{#snippet narrow()}
+				<Label anchor="start" x={L.x} y={y + 31} size={29} weight={650} text={o.label} />
+				<Label
+					anchor="start"
+					x={L.x}
+					y={y + 66}
+					size={31}
+					mono
+					text={excerpt(lm.text(o.run.steps.slice(0, shown).map((s) => s.pick)), 27)}
+				/>
+			{/snippet}
 			<Label
 				anchor="start"
 				tabular
@@ -145,6 +169,9 @@
 			label="A chat assistant"
 			value="the same next-token loop, after further training on conversations and on people’s preferences"
 		>
+			{#snippet narrow()}
+				<Label anchor="start" x={620} y={50} size={31} weight={650} text="Chat assistant" />
+			{/snippet}
 			<Label anchor="start" x={620} y={30} size={14} weight={650} text="A chat assistant" />
 			<Label
 				anchor="start"

@@ -143,6 +143,10 @@
 			label="A bacterium’s memory"
 			value="spacers in its chromosome: copied at every division, so every descendant is protected"
 		>
+			{#snippet narrow()}
+				<Label x={786} y={181} text="Bacterium" size={34} weight={600} />
+				<Label x={786} y={237} text="Inherited" size={34} weight={700} color="var(--cr-match)" />
+			{/snippet}
 			<Label x={648} y={152} text="A bacterium’s memory" size={15} weight={600} anchor="start" />
 			<Label x={648} y={182} text="spacers, written in its DNA" size={13} anchor="start" />
 			<Label x={648} y={210} text="copied at every division:" size={13} anchor="start" muted />
@@ -163,6 +167,17 @@
 			label="Our immune memory"
 			value="memory B and T cells: they protect us, but our children start with a fresh immune system"
 		>
+			{#snippet narrow()}
+				<Label x={786} y={371} text="Our memory" size={34} weight={600} />
+				<Label
+					x={786}
+					y={427}
+					text="Not inherited"
+					size={34}
+					weight={700}
+					color="var(--cr-mismatch)"
+				/>
+			{/snippet}
 			<Label x={648} y={342} text="Our immune memory" size={15} weight={600} anchor="start" />
 			<Label x={648} y={372} text="memory B and T cells" size={13} anchor="start" />
 			<Label x={648} y={400} text="they protect us for years," size={13} anchor="start" muted />

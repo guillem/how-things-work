@@ -9,7 +9,7 @@
 	import { Readout, type StageProps } from '#lib/explainer/index.ts';
 	import { Label, smoothstep } from '#lib/draw/index.ts';
 	import { drawIndex, percent } from '../lm';
-	import { label, lm, num, str } from './shared';
+	import { excerpt, label, lm, num, str } from './shared';
 	import TextCard from './TextCard.svelte';
 
 	let { step, t, params, reduced }: StageProps = $props();
@@ -91,6 +91,35 @@
 		/>
 	</Readout>
 	<Readout id="text" order={2} label="Text so far" value={fullText}>
+		{#snippet narrow()}
+			<Label
+				x={44}
+				y={68}
+				anchor="start"
+				size={34}
+				weight={650}
+				text="Text so far · Step {cur + 1} of {N}"
+			/>
+			<Label x={44} y={146} anchor="start" size={34} mono text={excerpt(fullText, 41, true)} />
+			<Label
+				x={44}
+				y={235}
+				anchor="start"
+				size={32}
+				weight={600}
+				text={greedy ? 'Most likely token' : 'Draw a token'}
+			/>
+			{#if greedy || u > 0.6}
+				<Label
+					x={916}
+					y={235}
+					anchor="end"
+					size={32}
+					mono
+					text="{excerpt(label(lm.token(s.pick)), 16)} · {percent(s.pp)}"
+				/>
+			{/if}
+		{/snippet}
 		<rect
 			x="24"
 			y="16"

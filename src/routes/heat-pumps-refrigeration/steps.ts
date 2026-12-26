@@ -223,7 +223,9 @@ export const spec: ExplainerSpec = {
 			controls: [tEvap, tCond],
 			body: `
 <p>A COP of 5 is sometimes advertised as “500% efficient”. It breaks no law. The electricity is not turned into five times its energy as heat: one unit of work moves four units of heat that were already outside and delivers all five indoors. The bars show the split.</p>
-<p>The second law still sets the limit: no cycle boiling and condensing at these two temperatures can beat the Carnot COP shown, and the real limit, for the outdoor air and the radiator water themselves, is only a little higher. A heat pump is efficient because it moves heat instead of making it, and it moves heat more cheaply the smaller the temperature gap it has to climb.</p>`
+<p>The dashed line uses the refrigerant’s boiling and condensing temperatures. It gives the Carnot limit for exchanging all the heat at those two fixed temperatures. A heat pump can also give off heat as the liquid cools below its condensing temperature. Then the line is a reference. To find the actual limit, we need to know the temperatures at which the source gives up heat and the sink receives it.</p>
+<p>The smaller the temperature gap the pump has to climb, the less work it takes to move a unit of heat.</p>`,
+			notes: `<p>Try an ideal compressor, 0 K of superheat and 15 K of subcooling on the losses step. Here, set the boiling temperature to 9 °C and the condensing temperature to 25 °C. The model delivers 19.14 units of heat per unit of work. The line marks 18.63. Part of the heat leaves the liquid as it cools from 25 °C to 10 °C, so treating all the heat as delivered at 25 °C would overstate what the pump achieves.</p>`
 		}
 	]
 };

@@ -127,14 +127,19 @@
 
 <g>
 	{#if !fit}
-		<Label
-			anchor="start"
-			x={24}
-			y={40}
-			text="Q: {prompt.question}  Which answer is better?"
-			size={15}
-			weight={600}
-		/>
+		<Readout id="question" order={-1} label="Question" value={prompt.question}>
+			{#snippet narrow()}
+				<Label x={480} y={43} text="Choose the better answer" size={34} weight={650} />
+			{/snippet}
+			<Label
+				anchor="start"
+				x={24}
+				y={40}
+				text="Q: {prompt.question}  Which answer is better?"
+				size={15}
+				weight={600}
+			/>
+		</Readout>
 		{#each cards as c (c.k)}
 			<g
 				class="card"
@@ -149,22 +154,35 @@
 				<desc id="{descriptionId}-{c.k}">{prompt.answers[c.i].text}</desc>
 				<rect class="ring" x="-4" y="-4" width="452" height="232" rx="14" />
 				<rect width="444" height="224" rx="10" fill="var(--surface)" stroke="var(--border)" />
-				<Label
-					anchor="start"
-					x={16}
-					y={26}
-					text="#{c.i + 1}"
-					size={12}
-					muted
-					halo={false}
-					tabular
-				/>
 				<Readout
 					id="card{c.k}"
 					order={c.k}
 					label="{c.k === 0 ? 'Left' : 'Right'} (#{c.i + 1}): tap the card"
 					value={prompt.answers[c.i].text}
 				>
+					{#snippet narrow()}
+						<Label
+							anchor="start"
+							x={16}
+							y={38}
+							size={32}
+							weight={700}
+							text="{c.k === 0 ? 'Left' : 'Right'} · #{c.i + 1}"
+						/>
+						{#each wrap(prompt.answers[c.i].text, 20, 3) as line, j (j)}
+							<Label anchor="start" x={16} y={80 + j * 38} size={30} mono text={line} />
+						{/each}
+					{/snippet}
+					<Label
+						anchor="start"
+						x={16}
+						y={26}
+						text="#{c.i + 1}"
+						size={12}
+						muted
+						halo={false}
+						tabular
+					/>
 					{#each c.lines as line, j (j)}
 						<Label anchor="start" x={16} y={56 + j * 22} text={line} size={14} halo={false} />
 					{/each}

@@ -125,9 +125,14 @@ test.describe('on a phone', () => {
 	test('the greedy texts read out as the 20 tokens the cards show', async ({ page }) => {
 		const panel = page.getByRole('group', { name: 'Readouts' });
 		await page.goto('./language-models/#compare');
+		await expect(stage(page)).toContainText('Token 1 · ␣woman');
+		await expect(stage(page)).toContainText('Token 3 · ␣most');
 		await expect(panel).toContainText("Now, it's a place of chaos");
 		// greedy decoding goes on past token 20 (“… and chaos. The world is …”)
 		await expect(panel).not.toContainText('The world is');
+		await option(page, 'rt', '0').click();
+		await expect(stage(page)).toContainText('Every run matches greedy');
+		await expect(stage(page)).not.toContainText('Token 1 · ␣woman');
 		await page.goto('./language-models/#base');
 		await expect(panel).toContainText('the water boils. The boiling point of');
 		await expect(panel).not.toContainText('the water boils. The boiling point of water');

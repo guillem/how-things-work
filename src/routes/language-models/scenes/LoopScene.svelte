@@ -7,7 +7,7 @@
 	import { Readout, type StageProps } from '#lib/explainer/index.ts';
 	import { along, Label, smooth } from '#lib/draw/index.ts';
 	import { percent } from '../lm';
-	import { label, lm } from './shared';
+	import { excerpt, label, lm } from './shared';
 	import TextCard from './TextCard.svelte';
 
 	let { t, reduced }: StageProps = $props();
@@ -21,6 +21,7 @@
 	const cur = $derived(Math.min(N - 1, k));
 	const s = $derived(run.steps[cur]);
 	const gen = $derived(run.steps.slice(0, k).map((x) => x.pick));
+	const text = $derived(lm.text([...prompt.ids.slice(1), ...gen]));
 
 	// stations of the loop
 	const S = {
@@ -66,12 +67,11 @@
 		fill="var(--surface)"
 		stroke="var(--border)"
 	/>
-	<Readout
-		id="s-text"
-		order={1}
-		label="1 The text so far"
-		value={lm.text([...prompt.ids.slice(1), ...gen])}
-	>
+	<Readout id="s-text" order={1} label="1 The text so far" value={text}>
+		{#snippet narrow()}
+			<Label x={250} y={110} size={34} weight={650} text="1  Text so far" />
+			<Label x={250} y={178} size={32} mono text={excerpt(text, 19, true)} />
+		{/snippet}
 		<Label
 			anchor="start"
 			x={S.text.x + 16}
@@ -109,6 +109,10 @@
 		label="2 Tokens"
 		value="{prompt.ids.length - 1 + k} tokens, each a number"
 	>
+		{#snippet narrow()}
+			<Label x={730} y={91} size={34} weight={650} text="2  Tokenize" />
+			<Label x={730} y={136} size={32} tabular text="{prompt.ids.length - 1 + k} tokens" />
+		{/snippet}
 		<Label
 			anchor="start"
 			tabular
@@ -161,6 +165,10 @@
 		label="3 The network"
 		value="a transformer of 124 million learned numbers scores all 50,257 tokens"
 	>
+		{#snippet narrow()}
+			<Label x={730} y={299} size={34} weight={650} text="3  Network" />
+			<Label x={730} y={344} size={32} text="12 blocks" />
+		{/snippet}
 		<Label
 			anchor="start"
 			x={S.net.x + 16}
@@ -214,6 +222,18 @@
 		label="4 Pick a token"
 		value="{label(lm.token(s.pick))} ({percent(s.pp)}), appended to the text"
 	>
+		{#snippet narrow()}
+			<Label x={250} y={390} size={34} weight={650} text="4  Pick and add" />
+			<Label
+				x={250}
+				y={449}
+				size={36}
+				weight={650}
+				mono
+				text={excerpt(label(lm.token(s.pick)), 16)}
+			/>
+			<Label x={250} y={502} size={32} tabular text={percent(s.pp)} />
+		{/snippet}
 		<Label
 			anchor="start"
 			x={S.prob.x + 16}

@@ -1529,6 +1529,51 @@ test.describe('chart axes on a phone', () => {
 test.describe('at the narrowest phone width', () => {
 	test.use({ viewport: { width: 320, height: 720 }, hasTouch: true, reducedMotion: 'reduce' });
 
+	for (const [url, caption, detail] of [
+		['./consensus-blockchains/#two-ways', 'Most work', 'the chain with the most work wins'],
+		['./dark-matter/#candidates', 'New particles', 'axions'],
+		['./crispr/#history', '1987', 'Ishino'],
+		['./crispr/#inherit', 'Bacterium', 'A bacterium’s memory'],
+		['./language-models/#summary', '12 blocks', '50,257 tokens'],
+		['./training-a-tiny-language-model/#loop', '4 Update', 'AdamW moves every weight'],
+		['./ngram-text-models/#shakespeare', 'Real words', '1,003,854 letters']
+	] as const) {
+		test(`${url}: cards have a short caption above the full explanation`, async ({ page }) => {
+			await page.goto(url);
+			await expect(readouts(page)).toContainText(detail);
+			await expect(drawing(page).getByText(caption, { exact: true })).toBeVisible();
+		});
+	}
+
+	test('a phone shows both the savings and the extra memory traffic of a KV cache', async ({
+		page
+	}) => {
+		await page.goto('./kv-cache-inference/#same');
+		const chart = drawing(page);
+		await expect(readouts(page)).toContainText('31 times less arithmetic, 27% more bytes moved');
+		const bars = chart.getByRole('img');
+		await expect(bars).toHaveCount(4);
+		const width = async (label: string) => {
+			const bar = chart.getByRole('img', { name: new RegExp(`^${label},`) });
+			await expect(bar).toBeVisible();
+			return (await bar.boundingBox())!.width;
+		};
+		expect(await width('Arithmetic, with the cache')).toBeLessThan(
+			await width('Arithmetic, recomputing')
+		);
+		expect(await width('Bytes, with the cache')).toBeGreaterThan(await width('Bytes, recomputing'));
+	});
+
+	test('a reader can preview and choose an answer on the phone stage', async ({ page }) => {
+		await page.goto('./rlhf-alignment/#compare');
+		const first = drawing(page)
+			.getByRole('button', { name: /^Prefer answer #/ })
+			.first();
+		await expect(first.getByText('This is a common', { exact: true })).toBeVisible();
+		await first.tap();
+		await expect(readouts(page)).toContainText('1 by you');
+	});
+
 	test('hash tables: the limit under the plot tracks when the table grows', async ({ page }) => {
 		await page.goto('./hash-tables-bloom-filters/#resize');
 		await expect(readouts(page)).toContainText('load limit of 0.75');

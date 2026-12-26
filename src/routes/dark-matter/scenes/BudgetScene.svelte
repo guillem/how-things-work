@@ -84,6 +84,7 @@
 		{
 			id: 'out',
 			title: 'Ruled out as the main part',
+			short: ['Ordinary matter', 'Too little of it'],
 			color: 'var(--dm-visible)',
 			lines: [
 				'dim stars, planets, cold gas: all ordinary',
@@ -95,6 +96,7 @@
 		{
 			id: 'search',
 			title: 'Searched for, not yet found',
+			short: ['New particles', 'Search under way'],
 			color: 'var(--dm-halo)',
 			lines: [
 				'new particles that feel gravity but not light:',
@@ -106,6 +108,7 @@
 		{
 			id: 'alt',
 			title: 'The alternative: change gravity',
+			short: ['Change gravity?', 'Another explanation'],
 			color: 'var(--dm-model)',
 			lines: [
 				'MOND (Milgrom 1983) fits rotation curves well',
@@ -241,6 +244,10 @@
 				<Card x={24} y={y0} w={600} h={156} />
 				<rect x={24} y={y0 + 14} width="5" height={128} rx="2" fill={c.color} />
 				<Readout id="card-{c.id}" order={2 + i} label={c.title} value={c.lines.join(' ')}>
+					{#snippet narrow()}
+						<Label x={58} y={y0 + 65} text={c.short[0]} size={36} weight={650} anchor="start" />
+						<Label x={58} y={y0 + 115} text={c.short[1]} size={32} anchor="start" muted />
+					{/snippet}
 					<Label
 						anchor="start"
 						x={44}
@@ -283,6 +290,17 @@
 		{/if}
 	{/each}
 	<Readout id="ring-ratio">
+		{#snippet narrow()}
+			<Label
+				x={RCX}
+				y={RCY + 13}
+				text="{cosmic.ratio.toFixed(1)} ×"
+				size={40}
+				weight={700}
+				opacity={ringU}
+			/>
+			<Label x={RCX} y={RCY + RR + 60} text="dark ÷ ordinary" size={32} opacity={ringU} />
+		{/snippet}
 		<Label
 			x={RCX}
 			y={RCY - 4}

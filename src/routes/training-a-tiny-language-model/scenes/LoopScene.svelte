@@ -269,6 +269,9 @@
 				label={s.title.replace(/^\d\s+/, '')}
 				value={s.lines.join(' ')}
 			>
+				{#snippet narrow()}
+					<Label x={PX + 24} y={y + 56} anchor="start" size={36} weight={650} text={s.title} />
+				{/snippet}
 				<Label x={PX + 16} y={y + 26} anchor="start" size={14} weight={650} text={s.title} />
 				{#each s.lines as line, j (j)}
 					<Label x={PX + 16} y={y + 50 + j * 18} anchor="start" size={12} text={line} />
