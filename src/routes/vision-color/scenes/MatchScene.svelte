@@ -3,7 +3,7 @@
 	 * A colour-matching experiment: a split circle, the target light (`params.target`) on the
 	 * left half and a mixture of three laser lines (`params.r`, `params.g`, `params.b`) on the
 	 * right. Bars compare the two halves' L, M and S cone signals; the spectra underneath show
-	 * that the two lights share no wavelengths. Both halves go through the same display pipeline
+	 * how a mixture can mimic a very different spectrum. Both halves use the same display pipeline
 	 * (colour.ts), so equal cone signals give identical pixels.
 	 *
 	 * Phases (`step.hints.phase`):
@@ -38,6 +38,14 @@
 
 	const tc = $derived(response(target.lines));
 	const mc = $derived(response(mixture(...rgb)));
+	const wavelengths = $derived(
+		PRIMARIES.filter((_, i) => rgb[i] > 0)
+			.map((p) => p.nm)
+			.sort((a, b) => a - b)
+	);
+	const laserLight = $derived(
+		wavelengths.length ? `${wavelengths.join(' · ')} nm` : 'all lasers off'
+	);
 	const expose = $derived(exposureFor(tc, 0.85));
 	const targetColour = $derived(cssColour(tc, expose));
 	const mixColour = $derived(cssColour(mc, expose));
@@ -51,12 +59,18 @@
 		{ k: 1, id: 'M', color: 'var(--vc-m)' },
 		{ k: 2, id: 'S', color: 'var(--vc-s)' }
 	] as const;
-	const scale = $derived(Math.max(...tc));
+	// Fit both lights on the same axis, even at full laser power. Keep the numbers
+	// in fixed units of target L + M so they can be compared with the verdict.
+	const scale = $derived(Math.max(...tc, ...mc));
+	function signal(value: number): string {
+		const v = value / (tc[0] + tc[1]);
+		return v > 0 && v < 0.001 ? '<0.001' : v.toFixed(3);
+	}
 	const worst = $derived(
 		KINDS.reduce((w, kd) => (Math.abs(mc[kd.k] - tc[kd.k]) > Math.abs(mc[w.k] - tc[w.k]) ? kd : w))
 	);
 	const verdict = $derived.by(() => {
-		if (matched) return 'match: all three cone signals within 2%';
+		if (matched) return `match: all three gaps below ${MATCHED * 100}% of target L + M`;
 		const kd = worst;
 		const more = mc[kd.k] > tc[kd.k];
 		return `${kd.id} cones get ${more ? 'too much' : 'too little'} from the mix`;
@@ -234,7 +248,7 @@
 	{#each KINDS as kd (kd.id)}
 		{@const gx = BARS.x + kd.k * BARS.group}
 		{@const ht = (BARS.h * tc[kd.k]) / scale}
-		{@const hm = Math.min(BARS.h * 1.08, (BARS.h * mc[kd.k]) / scale)}
+		{@const hm = (BARS.h * mc[kd.k]) / scale}
 		<line
 			x1={gx - 8}
 			y1={BARS.top + BARS.h}
@@ -263,7 +277,7 @@
 		<Readout
 			id="cone-{kd.id}"
 			label="{kd.id}: lamp vs lasers"
-			value="{(tc[kd.k] / scale).toFixed(2)} vs {(mc[kd.k] / scale).toFixed(2)}"
+			value="{signal(tc[kd.k])} vs {signal(mc[kd.k])}"
 			color={kd.color}
 			order={10 + kd.k}
 		>
@@ -277,14 +291,14 @@
 			<Label
 				x={gx + BARS.w / 2}
 				y={BARS.top + BARS.h + 40}
-				text={(tc[kd.k] / scale).toFixed(2)}
+				text={signal(tc[kd.k])}
 				size={11}
 				muted
 			/>
 			<Label
 				x={gx + 1.5 * BARS.w + BARS.gap}
 				y={BARS.top + BARS.h + 40}
-				text={(mc[kd.k] / scale).toFixed(2)}
+				text={signal(mc[kd.k])}
 				size={11}
 			/>
 		</Readout>
@@ -322,12 +336,17 @@
 				color="var(--vc-bad)"
 			/>
 		</Readout>
-	{:else if matched && off > 0.001}
-		<Readout id="close">
+	{:else if matched}
+		<Readout
+			id="close"
+			label="Largest gap"
+			value="{(off * 100).toFixed(2)}% of target L + M"
+			order={0}
+		>
 			<Label
 				x={BARS.x + (3 * BARS.group) / 2 - 20}
 				y={BARS.top + BARS.h + 96}
-				text="all three signals within {Math.max(0.1, off * 100).toFixed(1)}%"
+				text="largest gap: {(off * 100).toFixed(2)}% of target L + M"
 				size={12}
 				muted
 			/>
@@ -404,11 +423,11 @@
 			{/each}
 		{/each}
 	{/if}
-	<Readout id="sp-mix">
+	<Readout id="sp-mix" label="Laser light" value={laserLight} order={2}>
 		<Label
 			x={RIGHT}
 			y={SP.y0 - SP.h - 14}
-			text="the lasers’ light: three wavelengths"
+			text="laser light: {laserLight}"
 			anchor="start"
 			size={12}
 			muted

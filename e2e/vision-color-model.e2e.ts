@@ -1,5 +1,5 @@
 // Checks the models behind the vision-color explainer: the Gullstrand–Emsley schematic eye
-// (eye.ts) and colour from the three cone types (colour.ts, CVRL cone fundamentals). Runs in
+// (eye.ts) and colour from the three cone types (colour.ts, CIE cone fundamentals). Runs in
 // Node; no browser.
 import { expect, test } from '@playwright/test';
 import {
@@ -145,13 +145,27 @@ test('the measured cone curves peak at 570, 543 and 442 nm, and L and M overlap'
 	expect(cones(580)[2]).toBeLessThan(0.001);
 });
 
-test('the CIE 170-2 matrix turns the cone curves into CVRL’s 2012 XYZ functions', () => {
+test('the cone responses agree with the separately published CIE 170-1 table', () => {
+	// CIE 2006, table 6.7. Independent 5 nm samples from doi:10.25039/CIE.DS.tijidesg
+	// (CC BY-SA 4.0). The lesson uses the higher-resolution 2015 observer.
+	for (const [nm, l, m, s] of [
+		[440, 0.04025595, 0.06477837, 0.9910145],
+		[500, 0.2889615, 0.4277598, 0.12284],
+		[545, 0.919073, 0.9971948, 0.003168911],
+		[590, 0.9276625, 0.492595, 0.00004390257]
+	]) {
+		const actual = cones(nm);
+		[l, m, s].forEach((value, i) => expect(actual[i]).toBeCloseTo(value, 4));
+	}
+});
+
+test('the cone curves reproduce the CIE 170-2 spectral tristimulus values', () => {
 	let worst = 0;
 	LMS.forEach((row, i) => {
 		const xyz = toXYZ([row[0], row[1], row[2]]);
 		for (let k = 0; k < 3; k++) worst = Math.max(worst, Math.abs(xyz[k] - XYZ[i][k]));
 	});
-	expect(worst).toBeLessThan(1e-4);
+	expect(worst).toBeLessThan(1e-5);
 	// ȳ (brightness) peaks near 555 nm.
 	const yPeak = XYZ.reduce((b, r, i) => (r[1] > XYZ[b][1] ? i : b), 0) + NM0;
 	expect(Math.abs(yPeak - 555)).toBeLessThanOrEqual(2);
@@ -187,6 +201,8 @@ test('three laser lines match sunlight exactly: different light, same cone signa
 
 test('red and green laser light match a sodium lamp’s yellow to within a fraction of a per cent', () => {
 	const na = target('sodium');
+	// The lamp has a small, measurable S response at 589 nm.
+	expect(cones(589)[2]).toBeCloseTo(0.00004802, 7);
 	// Matching it exactly would need a little negative blue (blue light added to the lamp).
 	const w = matchFor(na.c);
 	expect(w[2]).toBeLessThan(0);
@@ -195,11 +211,21 @@ test('red and green laser light match a sodium lamp’s yellow to within a fract
 	expect(best.rgb[2]).toBe(0);
 	expect(best.mismatch).toBeGreaterThan(0.0025); // "about 0.3%"
 	expect(best.mismatch).toBeLessThan(0.0035);
-	// The only difference left is in the S cones.
+	// The largest difference left is in the S cones.
 	const mix = response(mixture(...best.rgb));
+	expect(mix[2]).toBeGreaterThan(na.c[2]);
 	const d = [0, 1, 2].map((k) => Math.abs(mix[k] - na.c[k]));
 	expect(d[2]).toBeGreaterThan(d[0]);
 	expect(d[2]).toBeGreaterThan(d[1]);
+});
+
+test('the best bulb match uses the nearest mixture on the actual slider grid', () => {
+	const bulb = target('bulb');
+	const best = bestMatch(bulb.c);
+	// Exhaustively checked against all 101³ settings. Rounding each independent
+	// laser power to the nearest tick misses this better match.
+	expect(best.rgb).toEqual([0.76, 0.51, 0.16]);
+	expect(best.mismatch).toBeCloseTo(0.001966, 5);
 });
 
 test('no mixture of the three lasers matches the 490 nm blue-green laser', () => {

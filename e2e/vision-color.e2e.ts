@@ -17,7 +17,7 @@ test('rounding the lens brings a near object into focus', async ({ page }) => {
 	await slider(page, 'shape').fill('0.48');
 	await expect(stage(page)).toContainText('on the retina');
 	// Fully rounded (the handle on the lens, with the keyboard) overshoots.
-	await page.getByRole('slider', { name: 'Shape of the lens' }).focus();
+	await stage(page).getByRole('slider', { name: 'Shape of the lens' }).focus();
 	await page.keyboard.press('End');
 	await expect(slider(page, 'shape')).toHaveValue('1');
 	await expect(stage(page)).toContainText('in front');
@@ -74,20 +74,40 @@ test('red and green lasers match the sodium lamp; nothing matches the 490 nm las
 }) => {
 	await page.goto('./vision-color/#match');
 	await expect(stage(page)).toContainText('L cones get too little from the mix');
+	await expect(stage(page)).toContainText('all lasers off');
 	await slider(page, 'r').fill('0.75');
+	await expect(stage(page)).toContainText('laser light: 630 nm');
 	await slider(page, 'g').fill('0.33');
-	await expect(stage(page)).toContainText('match: all three cone signals within 2%');
+	await expect(stage(page)).toContainText('laser light: 532 · 630 nm');
+	await expect(stage(page)).toContainText('match: all three gaps below 2% of target L + M');
+	await expect(stage(page)).toContainText('largest gap: 0.32%');
 	// Sunlight needs all three.
 	await option(page, 'target', 'sun').click();
 	await expect(stage(page)).not.toContainText('match: all three');
 	await slider(page, 'r').fill('0.7');
 	await slider(page, 'g').fill('0.75');
 	await slider(page, 'b').fill('0.74');
-	await expect(stage(page)).toContainText('match: all three cone signals within 2%');
+	await expect(stage(page)).toContainText('laser light: 467 · 532 · 630 nm');
+	await expect(stage(page)).toContainText('match: all three gaps below 2% of target L + M');
+	await expect(stage(page)).toContainText('largest gap: 0.06%');
 	// On the next step, the blue-green laser is out of reach.
 	await page.goto('./vision-color/#screens');
 	await option(page, 'target', 'cyan').click();
 	await expect(stage(page)).toContainText('closest the three lasers can get: 5% off');
+});
+
+test('phone readouts distinguish a tiny sodium signal from the stronger laser mix', async ({
+	page
+}) => {
+	await page.setViewportSize({ width: 320, height: 844 });
+	await page.goto('./vision-color/#match');
+	const panel = page.getByRole('group', { name: 'Readouts' });
+	await expect(panel).toContainText(/S: lamp vs lasers\s*<0\.001 vs 0\.000/);
+	await slider(page, 'r').fill('0.75');
+	await slider(page, 'g').fill('0.33');
+	await expect(panel).toContainText(/S: lamp vs lasers\s*<0\.001 vs 0\.003/);
+	await expect(panel).toContainText(/Laser light\s*532 · 630 nm/);
+	await expect(panel).toContainText(/Largest gap\s*0\.32% of target L \+ M/);
 });
 
 test('the chessboard illusion’s reveal says squares A and B are the same grey', async ({

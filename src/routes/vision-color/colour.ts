@@ -2,18 +2,18 @@
  * Colour from the three cone types: measured cone sensitivities, mixtures of lights, the
  * opponent channels, and how to show a light's colour on a screen.
  *
- * Cone sensitivities: Stockman & Sharpe (2000) 2° cone fundamentals (CIE 170-1:2006), from CVRL,
+ * Cone sensitivities: the 2° Stockman & Sharpe fundamentals from the CIE 170-2 observer,
  * in linear energy units, each normalised to a peak of 1 (cone-data.ts). A light is a list of
  * spectral lines (wavelength, power); a cone's response is the sum of power × sensitivity.
  *
- * Display: L, M, S → CIE 2012 2° XYZ with the matrix of CIE 170-2:2015 (checked against CVRL's
- * XYZ table in the model tests) → linear sRGB with the IEC 61966-2-1 matrix → the sRGB curve.
+ * Display: L, M, S → CIE 2012 2° XYZ with the matrix of CIE 170-2:2015, then linear sRGB
+ * with the IEC 61966-2-1 matrix, then the sRGB curve.
  * sRGB is defined on the 1931 XYZ functions, so feeding it 2012 XYZ is an approximation, used
  * only to choose pixel colours. Colours outside the screen's range are brought into it (negative
  * channels are set to zero), the same way for every light, so two lights with equal cone responses always
  * get identical pixels.
  */
-import { LMS, NM0, NM1 } from './cone-data';
+import { LMS, LMS_TO_XYZ, NM0, NM1 } from './cone-data';
 
 export type Cones = [number, number, number];
 interface Line {
@@ -50,12 +50,6 @@ export function peak(k: 0 | 1 | 2): number {
 
 // ------------------------------------------------------------------ display
 
-/** CIE 170-2:2015: the 2012 2° XYZ functions as combinations of the 2006 2° L, M, S. */
-const LMS_TO_XYZ = [
-	[1.94735469, -1.41445123, 0.36476327],
-	[0.68990272, 0.34832189, 0],
-	[0, 0, 1.93485343]
-] as const;
 /** IEC 61966-2-1 (sRGB): XYZ → linear R, G, B. */
 const XYZ_TO_RGB = [
 	[3.2406, -1.5372, -0.4986],
@@ -173,8 +167,8 @@ function powersFor(c: Cones): Cones {
 }
 
 /**
- * One unit of each slider is the power of that laser in the mixture that matches equal-energy
- * white, scaled so that 1, 1, 1 matches a white of total power 1.
+ * At (1, 1, 1) the lasers match the cone signals from one unit of power per nanometre
+ * across 390–780 nm. Each slider measures a fraction of that laser's contribution.
  */
 const UNIT: Cones = powersFor(EQUAL_ENERGY);
 
@@ -241,26 +235,35 @@ export function mismatch(a: Cones, target: Cones): number {
 export const MATCHED = 0.02;
 
 /**
- * The best match the three lasers can make with zero or positive powers, on a 0.01 grid of the
- * sliders: the smallest `mismatch`, by trying every point of the grid (about a million
- * mixtures). Exact, with no search, for targets inside the lasers' range.
+ * Search the actual slider settings, even when a continuous match exists. Each laser
+ * stimulates several cones, so rounding their powers independently can miss the best
+ * mixture. Cache the contribution of every tick to make the full search cheap.
  */
 export function bestMatch(c: Cones): { rgb: Cones; mismatch: number } {
-	const exact = matchFor(c);
-	if (exact.every((v) => v >= 0)) {
-		const rgb = exact.map((v) => Math.round(v * 100) / 100) as Cones;
-		return { rgb, mismatch: mismatch(response(mixture(...rgb)), c) };
-	}
-	let best = { rgb: [0, 0, 0] as Cones, mismatch: Infinity };
+	const [red, green, blue] = PRIMARY_CONES.map((primary, i) =>
+		Array.from({ length: 101 }, (_, tick) => primary.map((v) => v * ((tick / 100) * UNIT[i])))
+	);
+	let best = Infinity;
+	let rgb: Cones = [0, 0, 0];
 	for (let r = 0; r <= 100; r++)
 		for (let g = 0; g <= 100; g++) {
+			const l = red[r][0] + green[g][0];
+			const m = red[r][1] + green[g][1];
+			const s = red[r][2] + green[g][2];
 			for (let b = 0; b <= 100; b++) {
-				const rgb: Cones = [r / 100, g / 100, b / 100];
-				const m = mismatch(response(mixture(...rgb)), c);
-				if (m < best.mismatch) best = { rgb, mismatch: m };
+				// The denominator in mismatch is constant for this target.
+				const gap = Math.max(
+					Math.abs(l + blue[b][0] - c[0]),
+					Math.abs(m + blue[b][1] - c[1]),
+					Math.abs(s + blue[b][2] - c[2])
+				);
+				if (gap < best) {
+					best = gap;
+					rgb = [r / 100, g / 100, b / 100];
+				}
 			}
 		}
-	return best;
+	return { rgb, mismatch: mismatch(response(mixture(...rgb)), c) };
 }
 
 // ------------------------------------------------------------------ opponent channels

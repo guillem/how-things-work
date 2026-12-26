@@ -3,7 +3,7 @@ import { TARGETS } from './colour';
 
 // Every number quoted in the text comes from the two models and is checked in
 // e2e/vision-color-model.e2e.ts: eye.ts (the Gullstrand–Emsley schematic eye, traced
-// paraxially) and colour.ts (the Stockman & Sharpe 2° cone fundamentals from CVRL).
+// paraxially) and colour.ts (the Stockman & Sharpe 2° cone fundamentals from the CIE).
 
 /** The colour name of a wavelength, as in the light-optics explainer. */
 export function colourName(nm: number): string {
@@ -260,7 +260,7 @@ export const spec: ExplainerSpec = {
 <p>The retina has two kinds of light-sensitive cell. About 92 million <dfn data-def="Very sensitive cells of the retina that work in dim light. There is only one kind, so they can't tell colours apart.">rods</dfn> work in dim light. About 4.6 million <dfn data-def="Cells of the retina that work in daylight. There are three kinds, each most sensitive to a different range of wavelengths.">cones</dfn>, packed most tightly at the centre of your gaze, work in daylight, and they come in <strong>three kinds</strong>.</p>
 <p>Each kind contains a pigment that catches some wavelengths of light better than others. The chart shows their measured sensitivities. They are called by where they peak: <strong class="tag cone-l">L</strong> (long wavelengths, peak at 570 nm), <strong class="tag cone-m">M</strong> (medium, 543 nm) and <strong class="tag cone-s">S</strong> (short, 442 nm).</p>
 <p>Drag the line across the spectrum. Light of any one wavelength makes each kind of cone respond by a different amount, and the bars show the three signals. Notice that L peaks in the yellow, not the red, and that L and M overlap almost everywhere. Red light isn't seen by "red cones": it is light that excites L clearly more than M.</p>`,
-			notes: `<p>The curves are the Stockman and Sharpe (2000) cone fundamentals for a 2° field, adopted by the CIE in 2006, from the Colour &amp; Vision Research Laboratory at UCL. Each is normalised to a peak of 1 and given for equal energy at each wavelength; how strongly each kind of cone signals in absolute terms is set elsewhere in the eye, and cancels out of colour. People differ: the L:M ratio ranges from about 1:1 to over 10:1 between people with normal colour vision, and S cones are only about 5–10% of all cones. The cell counts are from Curcio and colleagues (1990).</p>`
+			notes: `<p>The curves follow the Stockman and Sharpe (2000) cone fundamentals for a 2° field. We derived the three sensitivities at each nanometre from the <a href="https://doi.org/10.25039/CIE.DS.548rw69q">International Commission on Illumination (CIE) 2015 colour table</a> and checked them against the <a href="https://doi.org/10.25039/CIE.DS.tijidesg">2006 cone table</a>. Our selection and conversion of the 390–780 nm data retain the <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0 licence</a>.</p><p>Each curve is normalised to a peak of 1 for equal energy at each wavelength. People differ: the L:M ratio ranges from about 1:1 to over 10:1 between people with normal colour vision, and S cones are only about 5–10% of all cones. The cell counts are from Curcio and colleagues (1990).</p>`
 		},
 		{
 			id: 'one-cone',
@@ -280,16 +280,17 @@ export const spec: ExplainerSpec = {
 		{
 			id: 'match',
 			chapter: 'mixing',
-			title: 'Mix three lights to match any colour',
+			title: 'How closely can red and green match yellow?',
 			scene: 'match',
 			hints: { phase: 'match' },
 			duration: 40,
 			controls: [target, ...lasers],
 			body: `
-<p>Three kinds of cone means the brain gets just <strong>three numbers</strong> for each point of the image. So any two lights that give the same three numbers must look the same, however different they are.</p>
-<p>Test it. On the left is a low-pressure sodium street lamp, whose light is a single wavelength, 589 nm. On the right, mix three lasers: red (630 nm), green (532 nm) and blue (467 nm). The bars compare the cone signals of the two sides. Get all three pairs of bars level and the two patches turn into the same colour, although the lamp's spectrum and the mix's have no wavelength in common.</p>
-<p>Red and green light make yellow: not because yellow is "between" red and green in the light, but because the mix excites L and M in the same proportion as yellow light does. Try the other lights. Sunlight, which contains every wavelength, is matched by just three.</p>`,
-			notes: `<p>Two lights that look identical but have different spectra are called <em>metamers</em>. The best sodium match is off by about 0.3%: the green laser excites the S cones very slightly, and the lamp doesn't at all. Matching it exactly needs a negative amount of blue, which in a real experiment means shining a little blue light onto the lamp's side. That is how William Wright and John Guild measured colour matching in 1928–31 with volunteers, and their results became the CIE's 1931 standard for colour. The screen can only show colours inside its range, so equal lights always get equal pixels, but colours outside that range are pushed inside it and small differences between them may not show. Sunlight and the light bulb are modelled as ideal glowing bodies (black bodies) at 5800 K and 2700 K, which is close to, but not exactly, their real spectra.</p>`
+<p>In daylight we can describe the effect of a light on the cones with <strong>three numbers</strong>. Two lights that give the same three numbers look alike when you see them side by side against the same background.</p>
+<p>On the left, a single yellow line at 589 nm stands in for a low-pressure sodium lamp. Try to make the same yellow on the right with red (630 nm) and green (532 nm) lasers. Watch the bars. Each outline shows the target signal for one kind of cone. Can you bring the solid bars level with the outlines?</p>
+<p>We count it as a match when all three gaps are below 2% of the target’s combined L and M signal. The numbers below the bars use that same signal as one unit. The mix can look yellow even though it has no light at 589 nm. It excites the L and M cones in almost the same proportion as the lamp does.</p>
+<p>Now choose sunlight. How close can you get with all three lasers, including blue (467 nm)?</p>`,
+			notes: `<p>Two lights that look identical but have different spectra are called <em>metamers</em>. A real low-pressure sodium lamp has <a href="https://physics.nist.gov/PhysRefData/Handbook/Tables/sodiumtable2.htm">two strong yellow lines</a> near 589.0 and 589.6 nm. For our one-line model the closest mix on these sliders uses red 0.75, green 0.33 and no blue. The S cones respond very weakly to the lamp and a little more to the mix. Their gap is about 0.32% of the lamp’s L + M signal.</p><p>Matching the lamp exactly needs a negative amount of blue, which in a real experiment means shining a little blue light onto the lamp's side. That is how William Wright and John Guild measured colour matching in 1928–31 with volunteers, and their results became the CIE's 1931 standard for colour. The screen can only show colours inside its range, so equal lights always get equal pixels, but colours outside that range are pushed inside it and small differences between them may not show. Sunlight and the light bulb are modelled as ideal glowing bodies (black bodies) at 5800 K and 2700 K, which is close to, but not exactly, their real spectra.</p>`
 		},
 		{
 			id: 'screens',
@@ -300,9 +301,9 @@ export const spec: ExplainerSpec = {
 			duration: 30,
 			controls: [target, ...lasers],
 			body: `
-<p>This is the trick every screen uses. Look closely at a phone or a monitor and each pixel is three tiny lights, red, green and blue. They never make yellow light, or orange, or white: they make light that stimulates your cones the way yellow, orange or white light would.</p>
+<p>Most colour screens use tiny red, green and blue lights called subpixels. To show yellow, a screen can light up red and green subpixels together. From a normal viewing distance their light blends in your eye.</p>
 <p>Three lights can't match everything, though. Pick the blue-green 490 nm laser and try. The green laser that the mix needs also excites the L cones more than the target does, and there is no way to take some red away. The best mix is always paler than the target (your screen can't show the target's true colour either, so here you see the difference mainly in the bars). Every screen has colours it can't show, and the pure colours of the spectrum are the hardest.</p>
-<p>A camera works like the eye too: its sensor has red, green and blue filters over its pixels, so it also turns each point of the picture into three numbers.</p>`,
+<p>Many cameras also use red, green and blue filters. The camera combines readings from neighbouring sensors to estimate the three numbers for each pixel.</p>`,
 			notes: `<p>The three lasers here are the primary colours of the ITU-R BT.2020 standard for ultra-high-definition television, chosen as pure wavelengths so that they can show more colours than any older standard. Ordinary screens use broader, less saturated primaries and show fewer still. Printing works differently: inks absorb light, so mixing cyan, magenta and yellow ink takes colours away from white paper, but the end result again only has to match the three cone signals.</p>`
 		},
 		// ------------------------------------------------------------------ brain

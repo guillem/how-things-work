@@ -1,6 +1,6 @@
 <script lang="ts">
 	/**
-	 * The measured sensitivities of the three cone types (Stockman & Sharpe 2000, CVRL) over the
+	 * The measured sensitivities of the three cone types (Stockman & Sharpe, CIE 2015) over the
 	 * visible spectrum, and the cones' responses to light.
 	 *
 	 * Phases (`step.hints.phase`):
@@ -418,7 +418,7 @@
 		<Label
 			x={C.x0}
 			y={584}
-			text="Stockman & Sharpe (2000) cone sensitivities, CVRL; each scaled to a peak of 1"
+			text="Stockman & Sharpe cone sensitivities (CIE 2015), each scaled to a peak of 1"
 			anchor="start"
 			size={11}
 			muted

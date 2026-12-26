@@ -1,7 +1,7 @@
 <script lang="ts">
 	/**
 	 * From light to colour: a light of one wavelength (`params.nm`, drag it along the spectrum),
-	 * the three cone signals it produces (CVRL cone fundamentals), the three opponent channels the
+	 * the three cone signals it produces (CIE cone fundamentals), the three opponent channels the
 	 * brain builds from them (colour.ts `opponent`), and the colour it looks. Pulses run along the
 	 * wires, thicker for stronger signals.
 	 *
