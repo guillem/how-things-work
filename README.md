@@ -6,13 +6,15 @@ GitHub Pages: **[Explore the explainers](https://guillem.github.io/how-things-wo
 See [`docs/STATUS.md`](docs/STATUS.md) for the current release and catalogue progress.
 
 The [language-model path](https://guillem.github.io/how-things-work/?path=language-models)
-on GitHub Pages has 22 stops in v1.3.11. The [30-stop version on main](docs/PATHS.md)
+on GitHub Pages has 22 stops in v1.3.11. The [31-stop version on main](docs/PATHS.md)
 opens with a nine-minute chat. Use chapter 5 for a [Hugging Face download](https://guillem.github.io/how-things-work/model-downloads/),
 chapter 6 for a [local reply](https://guillem.github.io/how-things-work/local-model-memory/),
-chapter 7 to teach a task and chapter 8 to build an assistant that consults sources and calls a calculator.
+chapter 7 to teach a task and chapter 8 to build an assistant that consults sources,
+calls a calculator and tests a code change.
 
-For a shorter tour, try [three experiments on quantization, KV caches and looping](docs/AI-WALKTHROUGH.md)
-or [compare a model before and after fine-tuning](docs/AI-WALKTHROUGH.md#what-did-the-model-learn).
+For a shorter tour, try [three experiments on quantization, KV caches and looping](docs/AI-WALKTHROUGH.md),
+[compare a model before and after fine-tuning](docs/AI-WALKTHROUGH.md#what-did-the-model-learn)
+or [try one model with three agent harnesses](docs/AI-WALKTHROUGH.md#which-file-works).
 The lessons replay recorded model outputs and work without a model installation.
 On Apple silicon, the [optional training guide](scripts/data/local-assistant/README.md)
 lets you store the model and checkpoints on an external drive and
@@ -145,7 +147,7 @@ src/
       steps.ts             the narrative: chapters, steps, controls
       PhotosynthesisStage.svelte   picks and lazy-loads a scene per step
       scenes/*.svelte      the animated SVG scenes
-docs/TOPICS.md             the topic catalogue: 214 topics in 11 categories (content only)
+docs/TOPICS.md             the topic catalogue: 215 topics in 11 categories (content only)
 docs/PATHS.md              ordered reading paths, chapters and authoring rules
 docs/STATUS.md             where the work stands and how to resume it (the self-handover)
 docs/BACKLOG.md            what to build next, known gaps

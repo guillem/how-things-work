@@ -14,9 +14,45 @@ focus to the chapter.
 
 ### A first conversation and a practical AI path · on main, unreleased
 
-The catalogue on `main` has **214 explainers, 2,039 steps and 37 AI topics**.
-The [reading order](PATHS.md) covers 30 stops and 239 steps in an estimated
-7 h 49 min. All 22 earlier stops keep their relative order and their progress keys.
+The catalogue on `main` has **215 explainers, 2,047 steps and 38 AI topics**.
+The [reading order](PATHS.md) covers 31 stops and 247 steps in an estimated
+8 h 5 min. All 22 earlier stops keep their relative order and their progress keys.
+
+#### Agent harnesses · stop 31
+
+- **[One job, three harnesses](AI-WALKTHROUGH.md#which-file-works).** The new
+  16-minute lesson asks Qwen to fix a file and calculate a KV-cache budget.
+  Compare full responses in chat, with a calculator and with a file editor
+  and tests. Approve an edit, test your own fix, spot a repeated proposal
+  and choose what a fresh reviewer sees. The preceding lesson links to the
+  comparison from its agent loop.
+- **[Evidence](DATA-SOURCES.md#agent-harnesses).** Two complete recordings
+  matched. At 4,096 slots the coding run reported 90 MiB while its file
+  returned 92.16 MiB. At 8,192 it fixed both factors and passed all three
+  tests. Chrome downloaded the original data at four widths. We rebuilt
+  the 29 calls from that export and checked every token count with the
+  original tokenizer. The site includes no model weights.
+- **Reading path.** A continuous walk on a phone and laptop opened all
+  247 steps, followed all 30 lesson links and kept 31 completions after
+  reload. Returning readers from the 22-stop version kept their theme,
+  bookmark and completed lessons. We checked the headers of all 31
+  lessons at ten widths.
+- **Lesson checks.** All eight steps played, paused and resumed from
+  direct links on phone and laptop. We reviewed both themes, motion
+  and still frames. In Chrome Stable, 2,922 comparisons across 768
+  states at six widths matched the examples and test calculations.
+  The automated accessibility scan covered 44 combinations of screen
+  width, theme and page state. We followed the keyboard controls in
+  both directions at eight sizes. Five searches found the lesson and its
+  card resumed a saved step on phone and laptop.
+- **Validation.** At `62bd6f5b`, `make changed BASE=d9105d84` passed the
+  full local checks for the catalogue change, with no type errors or
+  warnings, 2,349 model tests and 4,181 production browser tests. All
+  15 workflow tests passed separately. After adding a check of the
+  downloaded JSON against the complete recording, `make changed`
+  passed all four affected browser tests and the static checks.
+
+#### The first 30 stops · through `d9105d84`
 
 - **Where to start.** The nine-minute introduction uses real replies to
   “And France?” with and without the earlier conversation about Japan. It

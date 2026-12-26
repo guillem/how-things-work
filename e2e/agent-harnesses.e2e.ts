@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import recordings from '../src/routes/agent-harnesses/recordings.json' with { type: 'json' };
 
 test.use({ reducedMotion: 'reduce' });
 const stage = (page: Page) => page.locator('.stage svg > g:not([data-leaving])');
@@ -113,8 +114,12 @@ test('on a phone a shorter handoff changes the verdict and the transcript preser
 	await choose(page, 'Calculator');
 	await expect(stage(page)).toContainText('Message 4 of 4');
 	await expect(panel).toContainText('the cache needs 90 MiB.');
-	await expect(page.getByRole('link', { name: /Save all three experiments/ })).toHaveAttribute(
-		'href',
-		'./runs.json'
-	);
+	const link = page.getByRole('link', { name: /Save all three experiments/ });
+	await expect(link).toHaveAttribute('href', './runs.json');
+	const download = page.waitForEvent('download');
+	await link.click();
+	const saved = await download;
+	expect(saved.suggestedFilename()).toBe('agent-harnesses.json');
+	const bytes = (await (await saved.createReadStream()).toArray()) as Uint8Array[];
+	expect(JSON.parse(Buffer.concat(bytes).toString())).toEqual(recordings);
 });

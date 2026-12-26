@@ -291,3 +291,17 @@ The tool experiment began while the JSON lesson’s review finished.
 | New question                   | 19:51–19:54 | Tested reader-supplied prompts and matched both adapters to all 16 before-and-after recordings.                        |
 | Integrated checks              | 19:54–20:02 | Reviewed playback, lesson links, bookmarks, recorded values and the keyboard path.                                     |
 | Beginner charts                | 20:02–20:12 | Restored the phone chart labels, clarified validation and checked all eight steps and the full reading path.           |
+
+## 2026-12-26 · Agent harnesses
+
+One builder on `main`. The times include local model runs, visual review
+and checks on the production build. Models and scratch files stayed on
+the external drive.
+
+| Work           | UTC         | Result                                                                                                                              |
+| -------------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Recordings     | 21:15–21:24 | Tried prompts, compared the same Qwen checkpoint in three harnesses, checked the actual file edits and repeated all 29 calls.       |
+| Lesson         | 21:24–21:30 | Built the eight steps, connected the preceding agent loop and updated the path, catalogue and interaction tests.                    |
+| Review         | 21:30–21:40 | Checked motion, mobile layouts and returning readers. Added full replies and separate checks for the two unit conversions.          |
+| Integration    | 21:40–21:49 | Ran the full suite, walked 247 steps, rebuilt the inputs from the download, verified all token counts and tested the Node exercise. |
+| Download check | 21:49–21:51 | Compared every downloaded field to the recording in the phone test and ran the affected checks.                                     |

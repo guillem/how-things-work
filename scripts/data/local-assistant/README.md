@@ -264,3 +264,24 @@ the previous answer, the answer with the test message or the test message
 alone. These are three deliberately assembled handoffs. The reviewer has
 no tools, shared conversation or authority over whether the tests pass.
 The file checks remain authoritative.
+
+### Run the file checks without a model
+
+You can test the actual proposed edit on any machine with the checkout
+and Node 26. Start in the project root. This command picks the recorded
+request for the 4,096-slot question. The test runner creates a temporary
+file, calls it with all three inputs, prints the source and results and
+removes its own temporary copy.
+
+```sh
+export TMPDIR="$(node scripts/project-temp.mjs)"
+node -e '
+  const { runs } = require("./src/routes/agent-harnesses/recordings.json");
+  const { editor } = runs.find(r => r.slots === 4096);
+  console.log(JSON.stringify({ request: editor.request.text, permit: true }));
+' | node scripts/data/local-assistant/check-cache.mjs
+```
+
+Read the middle result. The file returns 92.16 MiB instead of the expected 90. Change `permit` to `false` to leave the original in place, which gives
+102.4 MiB. Then try `8192` with permission enabled. The edit selected by
+that conversation passes all three tests, including the 4,096-slot one.

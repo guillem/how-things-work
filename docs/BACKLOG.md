@@ -5,8 +5,8 @@
 Reviewed 25–26 December 2026. The [live release](STATUS.md#published-site) has 206
 explainers in 11 subjects and 1,986 steps. Six new lessons extend the
 [language-model path](https://guillem.github.io/how-things-work/?path=language-models)
-from 16 to 22 stops. The [expanded reading on main](PATHS.md) now has 30 stops.
-The [catalogue](TOPICS.md) on main has 214 explainers and 2,039 steps.
+from 16 to 22 stops. The [expanded reading on main](PATHS.md) now has 31 stops.
+The [catalogue](TOPICS.md) on main has 215 explainers and 2,047 steps.
 
 ### From a download to a local reply
 
@@ -26,8 +26,8 @@ prioritize a short setup guide for the affected platform.
 
 ### What to do with a local model
 
-**Built on main, awaiting release.** A nine-minute opening chat and seven
-practical lessons add 53 steps. The opening lesson takes away the earlier
+**Built on main, awaiting release.** A nine-minute opening chat and eight
+practical lessons add 61 steps. The opening lesson takes away the earlier
 turn before asking “And France?” and offers three routes. Follow the whole
 reading, jump to chapter 5 for a download or go to chapter 7 to teach a task.
 The next lesson connects the prediction to a curve you can draw. Its phone
@@ -38,7 +38,9 @@ The [practice walkthrough](AI-WALKTHROUGH.md#what-did-the-model-learn)
 asks which lesson to recommend when a downloaded model runs out of memory.
 Readers compare the same question and instruction before and after training.
 The last chapter uses short excerpts from those lessons, then hands a real
-calculation to the existing memory model.
+calculation to the existing memory model. In the [final exercise](AI-WALKTHROUGH.md#which-file-works),
+readers decide whether to accept a change to the calculator by comparing
+a model’s reply with the result of running the code.
 
 | Order | Lesson                               | What the reader can try                                                                                                                                                     |
 | ----- | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -49,6 +51,7 @@ calculation to the existing memory model.
 | 5     | Retrieval-augmented generation (RAG) | Split lesson text into passages, search by meaning, rerank and show the passages the model sees. Remove the supporting paragraph or change a number and check the citation. |
 | 6     | Structured output                    | Ask for a lesson ID and a quote. Constrain the output to valid JSON, then check whether the lesson exists and the quote actually supports the answer.                       |
 | 7     | Tools and agents                     | Let the model request the existing memory calculator. Inspect the arguments, send the result back and try a missing value, an error and a limit on repeated calls.          |
+| 8     | Agent harnesses                      | Compare chat, calculator and coding runs of the same model. Block a write, fix the file, catch a repeated edit and change what a second reviewer sees.                      |
 
 **First experiment.** On [15 reserved questions](DATA-SOURCES.md#what-the-regular-training-run-measured)
 the instruction alone routed zero correctly, five examples routed three and
@@ -58,9 +61,10 @@ are available for inspection. Readers can try the lessons without installing a m
 
 **Next reader check.** Ask a newcomer to try a question with no good lesson.
 Can they explain why an answer can pass a format check and still be useless?
-Then ask which change would help with an outdated fact, a recurring response
-format and a new calculation. Use their answers to decide where another
-worked example would help.
+Show them the 4,096-slot run. What evidence would persuade them to keep or
+reject the edit? Then ask which change would help with an outdated fact,
+a recurring response format and a new calculation. Use their answers
+to decide where another worked example would help.
 
 **Other uses for downloaded models.** A separate [audio and vision route](https://huggingface.co/tasks)
 could transcribe a recording, identify speakers, read a scanned receipt, find objects
@@ -70,13 +74,14 @@ requests, translate subtitles, suggest a code completion or summarize a long mee
 Implementation references include [supervised training](https://huggingface.co/docs/trl/en/sft_trainer),
 [LoRA](https://huggingface.co/docs/peft/en/package_reference/lora), [QLoRA](https://arxiv.org/abs/2305.14314),
 [retrieval and reranking](https://huggingface.co/learn/cookbook/en/advanced_rag),
-[output grammars](https://github.com/ggml-org/llama.cpp/blob/master/grammars/README.md)
-and [tool calling](https://huggingface.co/docs/transformers/en/chat_extras).
+[output grammars](https://github.com/ggml-org/llama.cpp/blob/master/grammars/README.md),
+[tool calling](https://huggingface.co/docs/transformers/en/chat_extras)
+and the [agent harness experiment](DATA-SOURCES.md#agent-harnesses).
 
 ### Recommended order
 
 1. **Try a short beginner path.** “Start here” offers 40 choices on main. The language-model
-   path begins at level 0 and takes an estimated 7 hours 49 minutes in full. Offer **A day outdoors**
+   path begins at level 0 and takes an estimated 8 hours 5 minutes in full. Offer **A day outdoors**
    alongside the beginner list, keeping `?level=0` intact. Its 33 steps follow sunlight
    from a shadow to the breeze at the shore. All four lessons are level 0 and have no
    prerequisites. Test whether a reader can start on a phone, leave midway, resume from
@@ -134,7 +139,7 @@ Implement selected readings in [PATHS.md](PATHS.md) and update the path tests.
 
 **Resuming a long path.** On main, the first four chapters take 37, 62, 99
 and 108 minutes. Downloads and local inference take 34 minutes each. Teaching
-a task adds 54 minutes and building an assistant adds 41. The path offers
+a task adds 54 minutes and building an assistant adds 57. The path offers
 the first unfinished bookmark in reading order. If there are no bookmarks,
 it points just past the furthest completed stop and returns to earlier gaps
 at the end. Progress still uses the existing lesson keys. A returning reader

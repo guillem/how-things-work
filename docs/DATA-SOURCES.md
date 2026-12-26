@@ -1189,3 +1189,49 @@ matched exactly, including the reply to a simulated calculator error.
 The model repeated the count without reporting a capacity. The app’s fallback,
 the edits to two requests and the repeated-call exercise are teaching examples
 separate from those model recordings.
+
+### Agent harnesses
+
+We ran [Qwen2.5-0.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/tree/7ae557604adf67be50417f59c2c2f167def9a775)
+locally in three small harnesses. The [recording](../src/routes/agent-harnesses/recordings.json)
+contains 29 model outputs, including requests, denied edits, retries and
+separate reviews. The [reproduction guide](../scripts/data/local-assistant/README.md#compare-agent-harnesses)
+uses the same pinned weights and chat template as the tool lesson.
+Two complete runs matched byte for byte before formatting.
+
+For each slot count we fixed the user message, base instruction, model,
+greedy decoding and limit of 96 new tokens per call. The base instruction
+supplies both conversion factors. The question asks for a repair and a
+memory estimate. At 4,096 slots the first inputs were 94 tokens for chat,
+276 with the calculator and 370 with the editor, file and initial failure.
+Tool descriptions and chat formatting count towards these totals.
+
+| Slots in the question | Chat reply | Calculator reply |          Coding reply | File after the approved edit | Tests passed |
+| --------------------: | ---------: | ---------------: | --------------------: | ---------------------------: | -----------: |
+|                 1,024 |  59.33 MiB |         22.5 MiB | 22.5 MiB **per slot** |                    23.04 MiB |          0/3 |
+|                 4,096 |  59.33 MiB |           90 MiB |              90.0 MiB |                    92.16 MiB |          0/3 |
+|                 8,192 |  59.33 MiB |          180 MiB |             180.0 MiB |                      180 MiB |          3/3 |
+
+The table shows amounts from the replies. In the first row the model
+used “per slot” for a total. Chat and the calculator lack write access.
+The original file returned 25.6, 102.4 and 204.8 MiB respectively.
+Our [Node runner](../scripts/data/local-assistant/check-cache.mjs) wrote
+and executed the small teaching file in a temporary directory. The editor
+accepts two bounded numbers in a fixed template. All three test inputs
+use the [SmolLM2 capacity calculation](../src/routes/local-model-memory/memory.ts)
+as the reference. The [browser exercise](../src/routes/agent-harnesses/workshop.ts)
+recomputes the numbers without running code from a recording.
+
+Both retries repeated the proposed edit, so the harness stopped before
+writing again. For each approved edit, three fresh calls reviewed the
+answer alone, the answer with the test message or the test message alone.
+For 4,096 slots those replies were PASS, PASS and FAIL. The file failed
+all three tests throughout. These handoffs were selected explicitly.
+No automatic summarizer wrote them.
+
+We chose teaching examples after trying prompts. Each harness changes
+several inputs at once. These observations cannot isolate the effect of
+one change or rank products. For larger examples of the surrounding
+software, see the [Codex agent loop](https://openai.com/index/unrolling-the-codex-agent-loop/),
+[Claude Code’s context and tools](https://code.claude.com/docs/en/how-claude-code-works)
+and [subagent contexts](https://code.claude.com/docs/en/sub-agents).

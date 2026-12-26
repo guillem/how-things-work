@@ -154,3 +154,48 @@ an assistant**, open **Tool calling and AI agents**. On step 5 choose
 4,096 slots and switch on **Send the result**. Which part of the system
 computed 90 MiB? On step 6, see what the model said when the calculation
 failed.
+
+## Which file works?
+
+Open **Agent harnesses** at the end of **Building an assistant** in the
+[local preview](../README.md#develop). Qwen has two jobs. Fix a JavaScript
+file and tell you how much memory to reserve for another model’s KV cache.
+A slot holds the keys and values for one token position.
+
+1. Keep **4,096** selected. Turn on **Show full replies**. Which replies
+   would you trust for the memory budget? Which version of the file would
+   you keep?
+2. On step 2, switch between the three harnesses. Who actually sees the
+   file? On step 4, allow the write. Did Qwen change both numbers?
+3. On step 5, select **Your edit**. Keep **22.5 KiB per slot**. How many
+   KiB make one MiB? Try your answer, then try moving both sliders all
+   the way to the right. What can three passing tests miss?
+4. Step 6 goes back to Qwen’s recorded edit. Ask for a retry. On step 7,
+   change the handoff from **Answer** to **Both** and then **Log only**.
+   Would you trust a second model call to sign off on the change?
+5. On the last step, choose **8,192** and **Coding**. Trace the messages
+   to find the first piece of evidence that the file works.
+
+<details>
+<summary>Compare your decision with the recorded results</summary>
+
+For 4,096 slots the correct total is 90 MiB. Chat says 59.33 MiB.
+The calculator gives Qwen 90 MiB. Neither can edit the file, so both
+leave it returning 102.4 MiB. The coding harness can apply Qwen’s edit,
+but the file then returns 92.16 MiB. Qwen still reports 90.0 MiB.
+
+Use 1,024 KiB per MiB. The two sliders at their rightmost positions
+double both factors to 45 and 2,048. The ratio survives and all three
+outputs match, even though both unit labels are false.
+
+The retry proposes the same edit. A fresh call returns PASS when sent
+the answer alone and even when sent both the answer and a failing log.
+It returns FAIL for the log alone. The tests still fail in all three cases.
+
+The 8,192-slot coding run changes both numbers. Message 3 comes from the
+test runner and reports that all tests passed. Message 4 is Qwen’s own
+answer, 180.0 MiB. See the [experiment notes](DATA-SOURCES.md#agent-harnesses)
+for the original records. You can also [rerun the file checks with Node](../scripts/data/local-assistant/README.md#run-the-file-checks-without-a-model)
+without downloading Qwen.
+
+</details>
