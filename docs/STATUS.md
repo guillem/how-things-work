@@ -1,14 +1,58 @@
 # Status
 
-Last updated 2026-12-26. **[v1.3.6](https://github.com/guillem/how-things-work/actions/runs/51908154706)
+Last updated 2026-12-26. **[v1.3.8](https://github.com/guillem/how-things-work/actions/runs/51914286504)
 is live.** The next suggested work is in the
 [backlog](BACKLOG.md#recommended-order). Open the [dashboard](full-picture.html) for an overview.
 
 ## Current development
 
-The live walkthrough found two more issues in tokenization. On a phone the language
-comparison shows counts without bars. With reduced motion a long emoji preview can
-overflow for one frame. Both have local fixes under test.
+The December review and phone chart fixes are live. A follow-up test reproduced a
+scroll jump when a text download finishes after tapping Next. The local fix is under
+validation. The first proposed feature is a four-lesson beginner path through shadows,
+sky colour, clouds and sea breezes.
+
+### Live review · v1.3.8
+
+- **Phone diagrams.** Across ten lessons the drawings now keep their charts, short
+  labels or previews when full captions move below them. The restored bars show
+  stopping distances, heat flows and cache costs. The language-model comparison
+  marks the first token where each run differs from greedy decoding.
+- **Heat pumps.** The final chart and its readouts agree to two decimal places. The
+  [worked example](https://guillem.github.io/how-things-work/heat-pumps-refrigeration/#efficiency) shows how the model
+  can deliver 19.14 units of heat for one unit of work when the reference reads 18.63.
+  Some of the heat leaves the liquid below the condensing temperature.
+- **Release checks.** Fresh formatting, lint and type checks passed, together with
+  15 workflow, 2,289 model and 4,001 production browser tests. The release archive
+  contained 202 HTML files and 125 stylesheets. All 6,267 references checked in
+  those files resolved, and all 201 public pages were in the sitemap.
+- **Live interactions.** All 182 selected tests passed on GitHub Pages. An isolated
+  Chrome profile reopened the v1.3.7 search and continued from the saved language
+  comparison in dark mode on v1.3.8. The next step marked the lesson complete.
+  The updated drawings passed 113 layout and control checks at 320, 390, 640, 641 and
+  1,280 px. The emoji preview stayed inside the stage across 26 reduced-motion trials.
+- **Walkthroughs.** Chrome Stable 159.0.8154.113 visited all 1,950 steps with the
+  keyboard at 1,280 px and again using touch emulation at 320 px. Both runs found all
+  820 related-topic links and 464 internal links in the lesson text, including 250
+  links to individual steps. An extra check of the actual viewport caught the scroll
+  jump above. A screenshot clipped to the stage can scroll it into view first.
+- **Accessibility.** Checked 17 updated steps at 320 and 1,280 px in light and dark
+  themes. Of 68 axe scans, 64 reported no issues. The four remaining scans flagged
+  both answer cards in `rlhf-alignment/#compare`. Chrome exposed the action and
+  answer number in the name and the full answer in the description. Enter and Space
+  worked at both widths. The [backlog](BACKLOG.md#recommended-order) retains the
+  hands-on VoiceOver and Voice Control check.
+- **External links.** The 56 citation links in the lessons point to 51 destinations.
+  Of these, 43 responded directly and six requested verification. Zenodo timed out
+  or denied automated access, though the DOI was registered. The NIST report was
+  intermittently unavailable. Its [catalogue entry](DATA-SOURCES.md#touch-and-dissolving)
+  identifies the same PDF.
+
+### Live review · v1.3.7
+
+- The tokenization comparison keeps all eleven bars visible on phones, with each
+  translation below the drawing. Long emoji examples fit from the first frame when
+  reduced motion is on. The release passed 15 workflow, 2,288 model and 3,989 browser
+  tests. Both live walkthroughs reached every step and 133 interaction tests passed.
 
 ### December review · v1.3.6
 
@@ -85,6 +129,17 @@ overflow for one frame. Both have local fixes under test.
 
 ## Published site
 
+- The [v1.3.8 release](https://github.com/guillem/how-things-work/actions/runs/51914286504)
+  deployed build `1798269397619` from `0c091158` on 2026-12-26. A stylesheet
+  returned HTTP 503 on the first smoke test. The [smoke test rerun](https://github.com/guillem/how-things-work/actions/runs/51914286504/job/160510090552)
+  verified the home page, all 200 topics and 455 assets without a second deployment.
+  An independent SHA-256 comparison matched all 1,625 public files to the tested
+  GitHub Pages archive, including the stylesheet. Pages returned HTTP 429 when
+  several live checks overlapped. We paused requests and resumed one check at a time.
+- The [v1.3.7 release](https://github.com/guillem/how-things-work/actions/runs/51910847650)
+  deployed build `1798267422180` from `65018744` on 2026-12-26. The live smoke test
+  covered the home page, all 200 topics and 455 assets. All 1,625 live files matched
+  the tested build.
 - The [v1.3.6 release](https://github.com/guillem/how-things-work/actions/runs/51908154706)
   deployed build `1798265887142` from `82a3427b` on 2026-12-26. The live smoke test
   covered the home page, all 200 topics and 454 assets. The SHA-256 hashes of all
@@ -97,9 +152,11 @@ overflow for one frame. Both have local fixes under test.
   Reading progress and the theme preference stay in the reader’s browser.
 - [MIT](../LICENSE) covers code and [CC BY 4.0](../LICENSE-CONTENT.md) covers original
   content. Third-party data keep their [own terms](DATA-SOURCES.md).
-- Releases, newest first: v1.3.6 (December review), v1.3.5 (security and touch drawing), v1.3.2 (audit 156–200), v1.3.1 (fixes), v1.3.0 (200 topics), v1.2.5 (194), v1.2.4 (181), v1.2.3 (175), v1.2.2 (170; level 0 and the "Start here" link), v1.2.1 (155; Paths v1),
-  v1.1.2 (154), v1.0.0 (the 100 plus index search and filters), v0.1.21 (housekeeping and public
-  polish), v0.1.19 (the external audit, `docs/codex-fact-check-complete.md`).
+- Earlier releases include v1.3.2 (audit of topics 156–200), v1.3.1 (fixes),
+  v1.3.0 (200 topics), v1.2.5 (194), v1.2.4 (181), v1.2.3 (175), v1.2.2 (170,
+  level 0 and the “Start here” link), v1.2.1 (155 and Paths v1), v1.1.2 (154),
+  v1.0.0 (100, index search and filters), v0.1.21 (housekeeping and public polish)
+  and v0.1.19 (the [external audit](codex-fact-check-complete.md)).
 
 ## History
 

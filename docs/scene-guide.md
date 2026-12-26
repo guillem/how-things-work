@@ -161,6 +161,12 @@ SVG and the text is listed in an HTML panel under the stage, in real 12–15 px 
   At 320 px, verify the drawing itself as well as the numbers below it. The
   [language comparison](../src/routes/tokenization/scenes/LanguagesScene.svelte) keeps all
   eleven bars on the stage and offers full translations below it.
+- If moving a caption leaves an empty card, use `narrow` for a short label or preview.
+  Keep the full text below the drawing. Try a change of setting and resize across
+  640 px to check that both views still agree. See the [run comparison](../src/routes/language-models/scenes/CompareScene.svelte).
+- When a download adds readouts, tap Next and check the drawing in the viewport
+  before and after the data arrives. A screenshot of the stage alone can scroll it
+  into view and hide a jump. See the [delayed sample test](../e2e/ngram-text-models.e2e.ts).
 - For inputs that would shrink inside the SVG, pass a `panel` snippet and a `label` to
   `Readout`. The snippet renders as an HTML group above the phone readouts. Keep the wide
   controls in the children and bind both to the same parameters. Check typing, focus and a

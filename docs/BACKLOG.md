@@ -1,6 +1,6 @@
 # Backlog
 
-## Roadmap after v1.3.6
+## Roadmap after v1.3.8
 
 Reviewed 25–26 December 2026. The [catalogue](TOPICS.md) is complete. Its 200 explainers span
 11 subjects and 1,950 steps. See the [release checks](STATUS.md#published-site) for what
@@ -80,6 +80,11 @@ and try opening a shared link halfway through a reading.
 
 ### Open work and decisions
 
+- **Live verification.** Keep the full browser suite on the production build in CI.
+  For an exhaustive check on Pages, space out requests and save completed lessons.
+  The December review hit HTTP 429 when live walkthroughs and file checks ran
+  together. A resumable check could key progress to the build version, pause on
+  rate limits and still report every failed request.
 - **Visual design.** Choose how to show the fusion field line winding around the plasma.
   The earlier attempts are described [below](#open-choices-from-the-original-catalogue).
 - **Model fidelity.** The cochlea model compresses loud sounds less than measurements of the
@@ -104,6 +109,14 @@ and try opening a shared link halfway through a reading.
 
 ### Closed or corrected in this review
 
+- v1.3.8 restored the phone charts for stopping distance, heat delivered and the
+  cost of caching. Short labels and previews now identify cards whose full text
+  moves below the stage. The heat-pump lesson also explains why strong subcooling
+  can put the displayed result above its two-temperature reference. A browser test
+  follows that example from compressor settings to the final chart and back from
+  an invalid cycle.
+- v1.3.7 restored all eleven bars in the phone tokenization comparison and fixed
+  a first-frame overflow for emoji with reduced motion.
 - v1.3.1 released the last six topics' polish. The [earlier audit](status-history.md)
   covered 101–155 and v1.3.2 released the fixes for 156–200 on 2026-10-30.
 - At 320 px, **145 of 1,950 steps** extended beyond the viewport before the review.
