@@ -6427,6 +6427,25 @@
 				<rect x={x - 5} y="81" width="10" height="10" fill={accent} rx="2" />
 			{/each}
 		</g>
+	{:else if slug === 'local-model-memory'}
+		<g fill="none" stroke={accent} stroke-width="2.3">
+			{#each [23, 72] as y, j (y)}
+				<rect x="22" {y} width="156" height="27" rx="6" />
+				{#each Array(j ? 4 : 6).keys() as i (i)}
+					<rect
+						x={27 + i * 21}
+						y={y + 5}
+						width="17"
+						height="17"
+						rx="2"
+						stroke="none"
+						fill={accent}
+						opacity={i > 2 ? 0.45 : 0.9}
+					/>
+				{/each}
+				<path d="M140 {y - 6}v39" stroke-width="3" />
+			{/each}
+		</g>
 	{:else}
 		<circle cx="100" cy="60" r="30" fill="none" stroke={accent} stroke-width="2" />
 		<circle cx="100" cy="60" r="5" fill={accent} />

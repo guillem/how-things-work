@@ -1860,6 +1860,15 @@ const explainers: Explainer[] = [
 		accent: '#8a54bc',
 		steps: 6,
 		minutes: 12
+	},
+	{
+		slug: 'local-model-memory',
+		title: 'Will the model fit?',
+		summary:
+			'Budget space for weights, a growing conversation and working memory. Move layers between the CPU and GPU or put both on a shared pool.',
+		accent: '#107c68',
+		steps: 6,
+		minutes: 12
 	}
 ];
 

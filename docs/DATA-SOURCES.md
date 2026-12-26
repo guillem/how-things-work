@@ -944,3 +944,33 @@ from 1.171875 to 1.091796875. Summing all 64 entries gives −3.725433349609375 
 conversion and −3.5394287109375 after. The initial adjustable grid, amplified outlier
 and probe inputs are teaching experiments. They do not reproduce the converter or
 predict response quality.
+
+### Memory budgets
+
+The second example uses the [Qwen2.5-7B-Instruct configuration](https://huggingface.co/Qwen/Qwen2.5-7B-Instruct/blob/a09a35458c702b33eeacc393d103063234e8bc28/config.json)
+and [bartowski’s Q4_K_M file](https://huggingface.co/bartowski/Qwen2.5-7B-Instruct-GGUF/blob/8911e8a47f92bac19d6f5c64a2e2095bd2f7d031/Qwen2.5-7B-Instruct-Q4_K_M.gguf).
+The Hub reports 4,683,074,240 bytes. We checked the GGUF metadata and 339 tensor
+entries with a range request, without downloading the full file. We summed successive
+array offsets by transformer layer. The 28 layers vary from 131,135,488 to 149,112,832
+bytes. Outside them are 753,643,520 bytes of tensors and the 5,954,240-byte prefix.
+Repeat the check with the same `GGUF` and `WORK` as above.
+
+```sh
+url=https://huggingface.co/bartowski/Qwen2.5-7B-Instruct-GGUF/resolve/8911e8a47f92bac19d6f5c64a2e2095bd2f7d031/Qwen2.5-7B-Instruct-Q4_K_M.gguf
+curl -fsSL --range 0-5954239 --max-filesize 5954240 "$url?part=header" -o "$WORK/qwen.bin"
+node --input-type=module -e '
+  import {profiles} from "./src/routes/local-model-memory/memory.ts";
+  console.log(JSON.stringify(profiles));
+' > "$WORK/profiles.json"
+python3 scripts/data/local-model/memory.py "$GGUF" "$WORK/qwen.bin" "$WORK/profiles.json"
+```
+
+We budget for one full copy of the stored arrays, plus a dense key and value cache for
+one sequence. See the [Transformers cache explanation](https://huggingface.co/docs/transformers/en/cache_explanation)
+and [llama.cpp memory options](https://github.com/ggml-org/llama.cpp/blob/master/tools/cli/README.md).
+The SmolLM2 CPU run logged 1,024 cells in 30 layers, 11.25 MiB each for keys and values
+in FP16. The same llama-server run reported 15.64 MiB of CPU compute buffers
+and 84.22 MiB in CPU_REPACK in addition to mapped data. These are allocation
+reports. They don’t measure the process’s resident size.
+The GPU placement, extra space, free memory and unified-memory scenarios
+are assumptions for exploring tradeoffs. They aren’t measurements on a particular GPU.

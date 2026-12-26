@@ -265,3 +265,4 @@ The final combined path checks are recorded separately.
 | model-downloads     | 11:57–12:14 | Pinned inventories, offline run, shell examples, shared drawing tools and six steps.    |
 | model-files         | 12:14–12:24 | Verified both tensor directories, sample bytes, address calculations and scene layouts. |
 | weight-quantization | 12:24–12:33 | Decoded two original blocks, measured rounding and partial products, checked 160 views. |
+| local-model-memory  | 12:33–12:40 | Checked 58 layer sizes, cache and placement estimates, GPU constraints and 176 views.   |

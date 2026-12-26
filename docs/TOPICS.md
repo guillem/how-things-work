@@ -306,7 +306,7 @@ A topic is done when:
 - [x] model-downloads
 - [x] model-files
 - [x] weight-quantization
-- [ ] local-model-memory
+- [x] local-model-memory
 - [ ] chat-templates
 - [ ] local-inference
 
