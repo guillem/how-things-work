@@ -116,7 +116,7 @@ export const spec: ExplainerSpec = {
 			body: `
 <p>Each dot on this map is a strong earthquake — magnitude 5.5 or more — recorded somewhere on Earth between 2015 and 2024: 4,516 of them. Watch them flash up as the years go by. Each orange triangle is a volcano that has erupted in the last 12,000 years or so.</p>
 <p>They are not scattered at random. They crowd into long, narrow belts: all the way round the Pacific Ocean (the "Ring of Fire"), down the middle of the Atlantic, and across from the Mediterranean to the Himalayas. Huge areas — most of Africa, Australia, Brazil, the middle of the oceans — barely shake at all. Drag the map round and look for the pattern.</p>`,
-			notes: `<p>The earthquakes are from the <dfn data-def="The US Geological Survey's catalogue of earthquakes worldwide, built from thousands of seismometers.">USGS earthquake catalogue</dfn>, the volcanoes from the Smithsonian's Global Volcanism Program list of the 1,214 volcanoes active since the last ice age (the Holocene). The map stretches the polar regions sideways, as every flat map of the whole globe has to distort something.</p>`
+			notes: `<p>The earthquakes are from the <dfn data-def="The US Geological Survey's catalogue of earthquakes worldwide, built from thousands of seismometers.">USGS earthquake catalogue</dfn>, the 1,214 volcanoes active since the last ice age (the Holocene) from <a href="https://volcano.si.edu/gvp_votw.cfm">Volcanoes of the World</a> (2026, series 5.4, compiled by E. Venzke for the <a href="https://volcano.si.edu/">Global Volcanism Program, Smithsonian Institution</a>). The map stretches the polar regions sideways, as every flat map of the whole globe has to distort something.</p>`
 		},
 		{
 			id: 'plates',

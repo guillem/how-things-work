@@ -4,11 +4,12 @@
  *
  * Source: LibreTexts Chemistry, Reference Tables, Electrochemistry Tables,
  * "P1: Standard Reduction Potentials by Element"
- * (chem.libretexts.org/Ancillary_Materials/Reference/Reference_Tables/Electrochemistry_Tables),
+ * https://chem.libretexts.org/Ancillary_Materials/Reference/Reference_Tables/Electrochemistry_Tables/P1%3A_Standard_Reduction_Potentials_by_Element
  * which compiles A. J. Bard, R. Parsons and J. Jordan, "Standard Potentials in Aqueous
  * Solution" (Marcel Dekker, 1985), G. Milazzo, S. Caroli and V. K. Sharma, "Tables of
  * Standard Electrode Potentials" (Wiley, 1978) and Swift and Butler (1972). Values
- * copied as printed there (October 2026), with the precision printed; licence CC BY-NC-SA.
+ * checked against that table on 2026-12-25. The subset retains CC BY-NC-SA 4.0
+ * (https://creativecommons.org/licenses/by-nc-sa/4.0/).
  * The subset: the metals' simple M^n+ + n e⁻ ⇌ M couples, 2H⁺/H₂ and O₂/H₂O.
  */
 

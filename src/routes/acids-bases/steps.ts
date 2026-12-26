@@ -187,7 +187,7 @@ export const spec: ExplainerSpec = {
 			body: `
 <p>Here is the scale with liquids you know. Lemon juice sits at about pH 2.3, which means about <strong>50 000 times</strong> as many hydrogen ions as pure water. Milk is barely acidic, blood and seawater are slightly basic.</p>
 <p>Pick a liquid to compare it with pure water. Notice how the factors grow: one step is ×10, two steps ×100, five steps ×100 000. Even rain is acidic: carbon dioxide from the air dissolves in it and makes a little carbonic acid, bringing it to pH 5.6.</p>`,
-			notes: `<p>Foods are measured ranges from the US Food and Drug Administration's table <i>Approximate pH of Foods and Food Products</i> (2007); blood from the MSD Manual (normal 7.35–7.45); seawater from Jiang et al., <i>Scientific Reports</i> (2019), a global average of 8.07 for the year 2000, about 0.1 lower than before the industrial revolution: the ocean is absorbing CO₂ too. The solutions marked "computed" are worked out on this page from the amounts named, with the same equilibrium model as the rest of the page.</p>`
+			notes: `<p>The US Food and Drug Administration compiled the food ranges in its <a href="https://web.archive.org/web/20080917123409/http://www.cfsan.fda.gov/~comm/lacf-phs.html">April 2007 pH table</a>. The orange juice range is for California juice and the milk is cow’s milk. The MSD Manual gives the normal blood range of 7.35–7.45. For seawater, Jiang et al. (<i>Scientific Reports</i>, 2019) estimated a global average of 8.07 for the year 2000, about 0.1 lower than before the industrial revolution as the ocean absorbs CO₂. The solutions marked "computed" are worked out on this page from the amounts named, with the same equilibrium model as the rest of the page.</p>`
 		},
 		{
 			id: 'weak',

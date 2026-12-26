@@ -103,6 +103,18 @@ test('zooming down to the time since farming shows 0.0003% of the history', asyn
 	await expect(stage(page)).toContainText('12,000 years ago');
 });
 
+test('the phone timeline identifies its tick units as the reader zooms', async ({ page }) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await open(page, './deep-time/#zoom');
+	const panel = page.getByRole('group', { name: 'Readouts' });
+	await expect(panel).toContainText(/Time axis\s*million years ago/);
+	await choose(page, 'zoom', 'holocene');
+	await expect(panel).toContainText(/Time axis\s*thousand years ago/);
+	await expect(panel).toContainText('12,000 years ago');
+	await choose(page, 'zoom', 'all');
+	await expect(panel).toContainText(/Time axis\s*million years ago/);
+});
+
 test('one calendar year: the dinosaurs die out on 26 December, humans at 23:23', async ({
 	page
 }) => {
@@ -127,7 +139,7 @@ test.describe('with motion', () => {
 		// time moves only when the test says so
 		await page.clock.pauseAt(Date.now() + 1000);
 		const slider = range(page, 'tDrift');
-		const readout = page.locator('label:has(input[data-control=tDrift]) output');
+		const readout = page.locator('.control', { has: slider }).locator('output');
 		await expect(readout).toHaveText('250 million years ago');
 		const play = page.locator('input[type=checkbox][data-control=driftPlay]');
 		await play.focus();

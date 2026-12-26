@@ -7,7 +7,10 @@
  * - CO₂ concentrations: Meinshausen et al. (2020), GMD 13, 3571 (CMIP6 input4MIPs)
  * - CO₂ emissions (fossil + land use): Gidden et al. (2019), GMD 12, 1443 (SSP
  *   markers harmonised for CMIP6), historical CEDS / Global Carbon Project; both
- *   read from the RCMIP protocol v5.1.0 (Nicholls et al. 2020, GMD 13, 5175)
+ *   read from the RCMIP protocol v5.1.0 (Nicholls et al. 2020, GMD 13, 5175).
+ *   Z. Nicholls & J. Lewis, https://doi.org/10.5281/zenodo.4589726. The extracted,
+ *   interpolated and rounded ppm and emissions series retain CC BY-SA 4.0:
+ *   https://creativecommons.org/licenses/by-sa/4.0/
  * - Effective radiative forcing: AR6 WG1 Chapter 7 (Forster et al. 2021),
  *   best estimates, C. Smith, https://doi.org/10.5281/zenodo.5211357 (MIT licence)
  * - GMST: AR6 WG1 assessed 4-dataset mean, relative to 1850–1900

@@ -141,6 +141,15 @@ test('the spectrum recovers a sine: period and amplitude', () => {
 	expect(top.amp).toBeCloseTo(2, 1);
 });
 
+test('Dome C means include temperature estimates even where deuterium is blank', () => {
+	// Jouzel et al. (2007), bags 170, 219 and 536. The published temperature
+	// column gives 0.20, 0.95 and 0.36 °C for those samples. Include them
+	// in the respective 500-year means (28, 25 and 26 readings).
+	expect(valueAt(TEMPERATURE, 2.249)).toBeCloseTo(-0.46, 2);
+	expect(valueAt(TEMPERATURE, 3.248)).toBeCloseTo(-0.25, 2);
+	expect(valueAt(TEMPERATURE, 9.25)).toBeCloseTo(-0.61, 2);
+});
+
 test('the Antarctic temperature record beats mostly at about 100,000 years, then at 41,000', () => {
 	const temp = resample(TEMPERATURE, 800, 0);
 	const [first, second] = topPeriods(temp, 2);

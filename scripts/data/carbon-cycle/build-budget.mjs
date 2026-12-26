@@ -10,9 +10,9 @@
  * data file Global_Carbon_Budget_2025_v1.0.xlsx, sheet "Historical Budget"
  * (https://doi.org/10.18160/GCP-2025), licence CC BY 4.0.
  *
- * The ICOS portal serves the xlsx only behind a licence click-through, so this
- * script reads openclimatedata's CSV conversion of that sheet (same numbers,
- * full precision):
+ * The input is openclimatedata's full-precision CSV conversion of that sheet.
+ * The header and all 275 rows match cells A16:H291 in the project's v1.1
+ * workbook at https://globalcarbonbudget.org/archive/ (checked 2026-12-25).
  * https://openclimatedata.github.io/global-carbon-budget/data/global-carbon-budget-2025-historical-budget.csv
  * The script checks the conversion against the paper: the 2015–2024 means must
  * reproduce Table 7 (9.8, 1.4, 5.6, 3.2, 2.4 GtC/yr) and the 1850–2024 sums
@@ -26,6 +26,7 @@
  * 280 GtC for 1750–2024 against 250 for 1850–2024, so the missing 30 GtC is
  * spread evenly over 1750–1849 (0.3 GtC/yr), flagged in `lucFilled`.
  */
+import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
@@ -36,7 +37,7 @@ const OUT = path.resolve(import.meta.dirname, '../../../src/routes/carbon-cycle/
 const text = process.argv[2]
 	? readFileSync(process.argv[2], 'utf8')
 	: await (await fetch(URL)).text();
-const lines = text.split('\n').filter((l) => l.trim() && !l.startsWith('#'));
+const lines = text.split(/\r?\n/).filter((l) => l.trim() && !l.startsWith('#'));
 const header = lines[0].split(',');
 const col = (name) => {
 	const i = header.indexOf(name);
@@ -50,18 +51,34 @@ const iO = col('ocean sink');
 const iS = col('land sink');
 const iC = col('cement carbonation sink');
 
-const rows = lines.slice(1).map((l) => {
+// The model looks up a year by its array offset. A dropped row silently
+// shifts every later year, even when the decade averages still agree.
+const rows = lines.slice(1).map((l, index) => {
 	const c = l.split(',');
-	const n = (i) => (c[i] === '' || c[i] === undefined ? null : Number(c[i]));
+	const year = 1750 + index;
+	if (Number(c[0]) !== year) throw new Error(`Expected year ${year}, found ${c[0]}`);
+	// Blanks in the early years of the Historical Budget are intentional.
+	const n = (i, since = 1750) => {
+		const raw = c[i]?.trim();
+		if (!raw && year < since) return null;
+		if (!raw || !Number.isFinite(Number(raw))) throw new Error(`${year}: invalid ${header[i]}`);
+		return Number(raw);
+	};
 	return {
-		year: Number(c[0]),
-		fos: (n(iF) ?? 0) - (n(iC) ?? 0),
-		luc: n(iL),
-		atm: n(iG),
-		ocean: n(iO),
+		year,
+		fos: n(iF) - (n(iC, 1931) ?? 0),
+		luc: n(iL, 1850),
+		atm: n(iG, 1751),
+		ocean: n(iO, 1781),
 		land: n(iS)
 	};
 });
+if (rows.at(-1)?.year !== 2024) throw new Error('Expected the 1750–2024 historical budget');
+// Compare the source before rounding. Comments and line endings can differ.
+// Check any new revision against the workbook before accepting a new digest.
+const verified = '19d30332aa7cea9838148b4c37b5a8c7a1b1e9a2bdf039ed5733123ba45624e1';
+if (createHash('sha256').update(lines.join('\n')).digest('hex') !== verified)
+	throw new Error('The CSV differs from the verified Historical Budget in GCB 2025 v1.1');
 
 const mean = (key, a, b) => {
 	const r = rows.filter((x) => x.year >= a && x.year <= b);
@@ -70,7 +87,7 @@ const mean = (key, a, b) => {
 const sum = (key, a, b) =>
 	rows.filter((x) => x.year >= a && x.year <= b).reduce((s, x) => s + (x[key] ?? 0), 0);
 const expect = (label, got, want, tol) => {
-	if (Math.abs(got - want) > tol)
+	if (!Number.isFinite(got) || Math.abs(got - want) > tol)
 		throw new Error(`${label}: ${got.toFixed(2)}, paper says ${want}`);
 };
 expect('E_FOS 2015–2024', mean('fos', 2015, 2024), 9.8, 0.05);
@@ -97,7 +114,8 @@ const out = `/**
  * Earth System Science Data 18, 3211–3288, https://doi.org/10.5194/essd-18-3211-2026;
  * data: Global_Carbon_Budget_2025_v1.0.xlsx, "Historical Budget" sheet,
  * https://doi.org/10.18160/GCP-2025 (read through openclimatedata's CSV
- * conversion, checked against the paper's Tables 7 and 8). Licence CC BY 4.0.
+ * conversion, checked against the paper's Tables 7 and 8 and the v1.1
+ * workbook at https://globalcarbonbudget.org/archive/). Licence CC BY 4.0.
  *
  * - fossil: fossil CO₂ emissions including the cement carbonation sink (E_FOS)
  * - luc: net land-use change emissions (E_LUC); before 1850 the sheet has none,

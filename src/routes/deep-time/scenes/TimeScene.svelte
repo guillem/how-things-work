@@ -1090,7 +1090,7 @@
 				>today</text
 			>
 		{/if}
-		<Readout id="axis-unit">
+		<Readout id="axis-unit" label="Time axis" value={axis.unit} order={-1}>
 			<text x={X0} y={AXIS_Y + 34} font-size="10.5" class="muted">{axis.unit}</text>
 		</Readout>
 	</g>

@@ -37,15 +37,18 @@ import { BoxRun, startSpecies } from '../src/routes/reaction-rates-equilibrium/b
 
 const at = (T: number, lowering = 0) => ({ T, lowering });
 
-test('the rate constants reproduce every one of Bodenstein’s measurements to within 25 %', () => {
+test('model and measured rate constants differ by a factor of less than 1.25 in either direction', () => {
+	// A log difference of 0.25 would permit a prediction 28.4% too high.
+	const within = (prediction: number, measured: number) =>
+		expect(Math.abs(Math.log(prediction / measured))).toBeLessThan(Math.log(1.25));
 	for (const [c, k] of FORMATION) {
-		expect(Math.abs(Math.log(kForward(c + ZERO_C) / (k / UNIT)))).toBeLessThan(0.25);
+		within(kForward(c + ZERO_C), k / UNIT);
 	}
 	for (const [c, k] of DECOMPOSITION) {
-		expect(Math.abs(Math.log(kReverse(c + ZERO_C) / (k / UNIT)))).toBeLessThan(0.25);
+		within(kReverse(c + ZERO_C), k / UNIT);
 	}
 	for (const [T, k] of OPENSTAX_DECOMPOSITION) {
-		expect(Math.abs(Math.log(kReverse(T) / k))).toBeLessThan(0.25);
+		within(kReverse(T), k);
 	}
 });
 

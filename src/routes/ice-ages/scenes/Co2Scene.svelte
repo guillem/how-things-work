@@ -184,7 +184,7 @@
 		<Readout
 			id="now"
 			order={3}
-			label="Today ({CO2_NOW.year})"
+			label="Global mean ({CO2_NOW.year})"
 			value="{CO2_NOW.ppm.toFixed(0)} ppm; the record's highest was {max.v.toFixed(0)}"
 			color="var(--ia-now)"
 		>

@@ -49,19 +49,21 @@ async function get(name) {
 		if (!res.ok) throw new Error(`${name}: HTTP ${res.status}`);
 		writeFileSync(path, await res.text());
 	}
-	const [head, ...rows] = readFileSync(path, 'utf8').trim().split('\n');
+	const [head, ...rows] = readFileSync(path, 'utf8').trim().split(/\r?\n/);
 	const cols = head.split('\t');
-	return rows.map((r) => {
+	return rows.map((r, row) => {
 		const cells = r.split('\t');
 		return (name_) => {
 			const i = cols.indexOf(name_);
 			if (i < 0) throw new Error(`${name}: no column ${name_}`);
+			if (!cells[i]?.trim() || !Number.isFinite(Number(cells[i])))
+				throw new Error(`${name}: invalid ${name_} at row ${row + 2}`);
 			return Number(cells[i]);
 		};
 	});
 }
 
-const sat = (await get('sat-t.tsv')).map((c) => [
+const saturation = (c) => [
 	c('Temperature (K)'),
 	c('Pressure (MPa)'),
 	c('Volume (l, m3/kg)'),
@@ -70,28 +72,21 @@ const sat = (await get('sat-t.tsv')).map((c) => [
 	c('Enthalpy (v, kJ/kg)'),
 	c('Entropy (l, J/g*K)'),
 	c('Entropy (v, J/g*K)')
-]);
-const [b] = await get('sat-p.tsv');
-const boiler = [
-	b('Temperature (K)'),
-	b('Pressure (MPa)'),
-	b('Volume (l, m3/kg)'),
-	b('Volume (v, m3/kg)'),
-	b('Enthalpy (l, kJ/kg)'),
-	b('Enthalpy (v, kJ/kg)'),
-	b('Entropy (l, J/g*K)'),
-	b('Entropy (v, J/g*K)')
 ];
-const superheated = (await get('isobar.tsv'))
-	.map((c) => [
-		c('Temperature (K)'),
-		c('Volume (m3/kg)'),
-		c('Enthalpy (kJ/kg)'),
-		c('Entropy (J/g*K)'),
-		c('Phase')
-	])
-	.filter((r) => r[0] > boiler[0]);
-for (const r of superheated) r.pop();
+const sat = (await get('sat-t.tsv')).map(saturation);
+if (sat.length !== 86 || sat.some(([t], i) => t !== 288.15 + i))
+	throw new Error('Expected 86 saturation temperatures from 288.15 to 373.15 K');
+const fixed = (await get('sat-p.tsv')).map(saturation);
+if (fixed.length !== 1 || fixed[0][1] !== BOILER_MPA)
+	throw new Error(`Expected one saturation state at ${BOILER_MPA} MPa`);
+const [boiler] = fixed;
+const superheated = (await get('isobar.tsv')).map((c) => {
+	if (c('Pressure (MPa)') !== BOILER_MPA || c('Temperature (K)') <= boiler[0])
+		throw new Error(`Expected superheated steam at ${BOILER_MPA} MPa`);
+	return [c('Temperature (K)'), c('Volume (m3/kg)'), c('Enthalpy (kJ/kg)'), c('Entropy (J/g*K)')];
+});
+if (superheated.length !== 62 || superheated.some(([t], i) => t !== 618.15 + i * 5))
+	throw new Error('Expected 62 superheated-steam temperatures from 618.15 to 923.15 K');
 
 const row = (r) => `[${r.join(', ')}]`;
 writeFileSync(

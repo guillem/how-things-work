@@ -2,10 +2,11 @@
  * Everyday liquids on the pH scale.
  *
  * Measured ranges (foods): US FDA / CFSAN, "Approximate pH of Foods and Food Products",
- * Acidified and Low-Acid Canned Foods, April 2007. A US government work (public
- * domain). Read from the copy at riverstonehealth.org/wp-content/uploads/
- * FDA-Approximate-pH-of-Foods.pdf (the page has left fda.gov); entries used as
- * printed: "Lemon Juice 2.00 - 2.60", "Vinegar 2.40 - 3.40", "Orange Juice,
+ * Acidified and Low-Acid Canned Foods, April 2007. On 2026-12-25 all five ranges
+ * matched the FDA page archived on 17 September 2008 and the RiverStone Health
+ * copy originally used. See docs/DATA-SOURCES.md for the copies and terms.
+ * https://web.archive.org/web/20080917123409/http://www.cfsan.fda.gov/~comm/lacf-phs.html
+ * Entries used as printed: "Lemon Juice 2.00 - 2.60", "Vinegar 2.40 - 3.40", "Orange Juice,
  * California 3.30 - 4.19", "Tomatoes 4.30 - 4.90", "Milk, cow 6.40 - 6.80".
  * Blood: "normal pH range of about 7.35 to 7.45", MSD Manual Consumer Version,
  * "Overview of Acid-Base Balance" (msdmanuals.com).

@@ -227,14 +227,14 @@
 	<Readout
 		id="co2-now"
 		order={3}
-		label="CO₂ today"
+		label="Global mean CO₂"
 		value="{CO2_NOW.ppm.toFixed(0)} ppm ({CO2_NOW.year})"
 		color="var(--ia-now)"
 	>
 		<Label
 			x={sx(0) + 16}
 			y={cy(CO2_NOW.ppm) + 4}
-			text="{CO2_NOW.ppm.toFixed(0)} ppm today, far above anything in the ice"
+			text="{CO2_NOW.ppm.toFixed(0)} ppm in {CO2_NOW.year}, far above the ice record"
 			anchor="start"
 			size={12}
 			weight={700}

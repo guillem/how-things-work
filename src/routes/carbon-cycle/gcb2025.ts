@@ -6,7 +6,8 @@
  * Earth System Science Data 18, 3211–3288, https://doi.org/10.5194/essd-18-3211-2026;
  * data: Global_Carbon_Budget_2025_v1.0.xlsx, "Historical Budget" sheet,
  * https://doi.org/10.18160/GCP-2025 (read through openclimatedata's CSV
- * conversion, checked against the paper's Tables 7 and 8). Licence CC BY 4.0.
+ * conversion, checked against the paper's Tables 7 and 8 and the v1.1
+ * workbook at https://globalcarbonbudget.org/archive/). Licence CC BY 4.0.
  *
  * - fossil: fossil CO₂ emissions including the cement carbonation sink (E_FOS)
  * - luc: net land-use change emissions (E_LUC); before 1850 the sheet has none,

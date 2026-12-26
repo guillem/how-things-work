@@ -66,7 +66,7 @@ test('the seismometer: S lags further behind P with distance, and the shadow zon
 	await control(page, 'station').fill('110');
 	await expect(stage(page)).toContainText('Nothing arrives here: the shadow zone');
 	// Drag it round with the keyboard, to the far side.
-	await page.getByRole('slider', { name: 'Seismometer' }).focus();
+	await stage(page).getByRole('slider', { name: 'Seismometer' }).focus();
 	await page.keyboard.press('End');
 	await expect(control(page, 'station')).toHaveValue('180');
 	await expect(stage(page)).toContainText('P via the inner core');

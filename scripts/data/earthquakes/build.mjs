@@ -11,8 +11,7 @@
 //     The ak135 velocity model, "travel time version" (continental crust), as used for the ak135
 //     travel-time tables: Kennett, B.L.N., Engdahl, E.R. & Buland, R. (1995), Constraints on
 //     seismic velocities in the Earth from travel times, Geophys. J. Int. 122, 108–124,
-//     doi:10.1111/j.1365-246X.1995.tb03540.x. Also distributed by the EarthScope (IRIS) Earth
-//     Model Collaboration as EMC-ak135-f (doi:10.17611/DP/9991801).
+//     doi:10.1111/j.1365-246X.1995.tb03540.x. Use the continental travel-time table.
 //   gsn.txt
 //     https://service.iris.edu/fdsnws/station/1/query?net=IU,II&level=station&format=text&endafter=2015-05-01&startbefore=2015-04-25
 //     Station coordinates of the Global Seismographic Network (networks IU and II).
@@ -31,8 +30,8 @@
 //     (doi:10.7914/SN/II, Scripps Institution of Oceanography), open access.
 //
 // What the script does:
-// - ak135: the depth, P speed and S speed of every row of the model (136 rows; the density
-//   columns are dropped). Rows repeat a depth at each discontinuity, the upper value first.
+// - ak135: depth, P speed and S speed. The 136 source rows yield 135 after removing a
+//   duplicate. Discontinuities retain both values at a depth, the upper value first.
 // - seismograms: decodes the miniSEED records (Steim-2), keeps the 1,200 seconds after the
 //   origin time, converts counts to ground velocity, applies a one-pole high-pass filter (corner
 //   50 s) to remove the slow drift of the broadband sensor, rotates the two horizontal
@@ -58,6 +57,7 @@ mkdirSync(out, { recursive: true });
 const html = readFileSync(join(raw, 'ak135t.html'), 'utf8').replace(/<[^>]*>/g, '');
 const lines = html.split('\n');
 const start = lines.findIndex((l) => /depth\s+P vel/.test(l));
+if (start < 0) throw new Error('Missing ak135 travel-time table heading');
 const rows = [];
 for (const l of lines.slice(start + 1)) {
 	const f = l.trim().split(/\s+/).map(Number);
@@ -68,7 +68,7 @@ for (const l of lines.slice(start + 1)) {
 	if (prev && prev[0] === depth && prev[1] === vp && prev[2] === vs) continue;
 	rows.push([depth, vp, vs]);
 }
-if (rows.length < 130 || rows[0][0] !== 0 || rows.at(-1)[0] !== 6371)
+if (rows.length !== 135 || rows[0][0] !== 0 || rows.at(-1)[0] !== 6371)
 	throw new Error('ak135 parse');
 writeFileSync(
 	join(out, 'ak135.ts'),
@@ -77,9 +77,8 @@ writeFileSync(
 // crust): Kennett, B.L.N., Engdahl, E.R. & Buland, R. (1995), Constraints on seismic velocities in
 // the Earth from travel times, Geophys. J. Int. 122, 108–124, doi:10.1111/j.1365-246X.1995.tb03540.x.
 // Source: http://rses.anu.edu.au/seismology/ak135/ak135t.html (Research School of Earth Sciences,
-// ANU), also distributed by the EarthScope (IRIS) Earth Model Collaboration (doi:10.17611/DP/9991801).
-// Licence: none stated at the source; the model is published for use in seismology and is cited
-// here as its authors and the EMC ask.
+// ANU). The source does not state a licence. EarthScope's DOI 10.17611/DP/9991801 describes
+// the separate ak135-F spherical average model.
 // The model is pointwise: speeds are linearly interpolated in radius between rows; a depth that
 // appears twice is a discontinuity (the upper value first).
 

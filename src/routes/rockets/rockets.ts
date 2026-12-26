@@ -42,8 +42,11 @@ export function atmosphere(h: number): { p: number; rho: number } {
 	const km = h / 1000;
 	if (km <= 0) return { p: US76[0][1], rho: US76[0][2] };
 	const last = US76[US76.length - 1];
-	if (km >= last[0]) return { p: 0, rho: 0 };
-	const i = Math.floor(km / 5);
+	if (km > last[0]) return { p: 0, rho: 0 };
+	if (km === last[0]) return { p: last[1], rho: last[2] };
+	// The printed table switches to a 2 km grid at 300 km. Up to that
+	// height the extract samples it every 5 km.
+	const i = km < 300 ? Math.floor(km / 5) : 300 / 5 + Math.floor((km - 300) / 2);
 	const a = US76[i];
 	const b = US76[i + 1];
 	const f = (km - a[0]) / (b[0] - a[0]);

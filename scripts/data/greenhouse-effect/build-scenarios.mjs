@@ -17,8 +17,10 @@
  *    (Gidden et al. 2019, GMD 12, 1443, https://doi.org/10.5194/gmd-12-1443-2019),
  *    historical emissions (CEDS / Global Carbon Project) and the SSP greenhouse-gas
  *    concentrations (Meinshausen et al. 2020, GMD 13, 3571,
- *    https://doi.org/10.5194/gmd-13-3571-2020). Licence of the RCMIP files not
- *    verified (Zenodo was unreachable); cite Nicholls et al. 2020 and the two papers above.
+ *    https://doi.org/10.5194/gmd-13-3571-2020). The RCMIP files and the CO₂
+ *    subset below are CC BY-SA 4.0 (Z. Nicholls & J. Lewis, v5.1.0,
+ *    https://doi.org/10.5281/zenodo.4589726). Cite Nicholls et al. 2020
+ *    and the two papers above.
  *    The marker scenarios: SSP1-1.9 and SSP1-2.6 (IMAGE), SSP2-4.5
  *    (MESSAGE-GLOBIOM), SSP3-7.0 (AIM/CGE), SSP5-8.5 (REMIND-MAGPIE).
  * 2. Effective radiative forcing (ERF) of every agent, AR6 WG1 Chapter 7
@@ -67,7 +69,7 @@ const SPLIT = 2015;
 
 /** Rows of an RCMIP csv: (model, scenario, variable) → values by year, linearly interpolated. */
 function rcmip(file, variable, unitScale) {
-	const lines = readFileSync(path.join(dir, file), 'utf8').split('\n');
+	const lines = readFileSync(path.join(dir, file), 'utf8').split(/\r?\n/);
 	const header = lines[0].split(',');
 	const out = {};
 	for (const line of lines.slice(1)) {
@@ -100,16 +102,22 @@ function rcmip(file, variable, unitScale) {
 function erf(scenario) {
 	const lines = readFileSync(path.join(dir, `ERF_${scenario}_1750-2500.csv`), 'utf8')
 		.trim()
-		.split('\n');
+		.split(/\r?\n/);
 	const h = lines[0].split(',');
+	const carbon = h.indexOf('co2');
+	const total = h.indexOf('total');
 	const co2 = [];
 	const other = [];
 	for (const line of lines.slice(1)) {
-		const c = line.split(',').map(Number);
-		if (c[0] > Y1) break;
-		co2.push(c[h.indexOf('co2')]);
-		other.push(c[h.indexOf('total')] - c[h.indexOf('co2')]);
+		const c = line.split(',');
+		const year = Y0 + co2.length;
+		if (year > Y1) break;
+		if (Number(c[0]) !== year || !c[carbon]?.trim() || !c[total]?.trim())
+			throw new Error(`${scenario}: missing forcing data for ${year}`);
+		co2.push(Number(c[carbon]));
+		other.push(Number(c[total]) - Number(c[carbon]));
 	}
+	if (co2.length !== Y1 - Y0 + 1) throw new Error(`${scenario}: incomplete forcing history`);
 	return { co2, other };
 }
 
@@ -142,6 +150,8 @@ const conc = rcmip(
 );
 const forcing = Object.fromEntries(SCENARIOS.map((s) => [s, erf(s)]));
 const temps = gmst();
+if (!temps.length || temps.some(([year], i) => year !== 1850 + i) || temps.at(-1)[0] < 2020)
+	throw new Error('Expected consecutive observed temperatures covering 1850–2020');
 
 // ---- checks against published numbers
 const n = SPLIT - Y0;
@@ -168,6 +178,8 @@ console.log(
 );
 
 const fmt = (arr, d) => {
+	// A NaN can pass the comparisons above. Never write it into a lesson.
+	if (!arr.every(Number.isFinite)) throw new Error('Missing or non-numeric scenario data');
 	const parts = arr.map((v) => {
 		const r = Number(v.toFixed(d));
 		return Object.is(r, -0) ? '0' : String(r);
@@ -187,7 +199,10 @@ let ts = `/**
  * - CO₂ concentrations: Meinshausen et al. (2020), GMD 13, 3571 (CMIP6 input4MIPs)
  * - CO₂ emissions (fossil + land use): Gidden et al. (2019), GMD 12, 1443 (SSP
  *   markers harmonised for CMIP6), historical CEDS / Global Carbon Project; both
- *   read from the RCMIP protocol v5.1.0 (Nicholls et al. 2020, GMD 13, 5175)
+ *   read from the RCMIP protocol v5.1.0 (Nicholls et al. 2020, GMD 13, 5175).
+ *   Z. Nicholls & J. Lewis, https://doi.org/10.5281/zenodo.4589726. The extracted,
+ *   interpolated and rounded ppm and emissions series retain CC BY-SA 4.0:
+ *   https://creativecommons.org/licenses/by-sa/4.0/
  * - Effective radiative forcing: AR6 WG1 Chapter 7 (Forster et al. 2021),
  *   best estimates, C. Smith, https://doi.org/10.5281/zenodo.5211357 (MIT licence)
  * - GMST: AR6 WG1 assessed 4-dataset mean, relative to 1850–1900

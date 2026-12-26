@@ -18,8 +18,8 @@
 //     USGS ANSS Comprehensive Catalog (ComCat), public domain.
 //   gvp_holocene.json
 //     https://webservices.volcano.si.edu/geoserver/GVP-VOTW/ows?service=WFS&version=2.0.0&request=GetFeature&typeName=GVP-VOTW:Smithsonian_VOTW_Holocene_Volcanoes&outputFormat=application/json
-//     Smithsonian Global Volcanism Program, Volcanoes of the World (5.4 series, as cited on GVP's
-//     site), doi:10.5479/si.GVP.VOTW5-2026.5.4; terms of use not retrievable (403), cited as asked.
+//     Smithsonian Global Volcanism Program, Volcanoes of the World (5.4 series),
+//     doi:10.5479/si.GVP.VOTW5-2026.5.4. CC0: https://volcano.si.edu/gvp_termsofuse.cfm.
 //
 // What the script does (all coordinates are degrees, rounded to 0.1°, i.e. ≈ 11 km):
 // - boundaries: PB2002's 5,819 digitisation steps, chained into polylines wherever consecutive
@@ -375,9 +375,9 @@ writeFileSync(
 	header(
 		`Volcanoes: every Holocene volcano (active in the last ~11,700 years) in the Smithsonian Global
 // Volcanism Program's Volcanoes of the World database, the release served by the GVP GeoServer on
-// 14 October 2026 (GVP's site cites the 5.4 series, doi:10.5479/si.GVP.VOTW5-2026.5.4; the exact
-// patch version could not be read). Licence: GVP's terms of use could not be retrieved (the site
-// returns 403 to scripted requests); the data are cited as GVP asks. Downloaded from:
+// 14 October 2026. Compiled by E. Venzke, Smithsonian Institution, doi:10.5479/si.GVP.VOTW5-2026.5.4.
+// The release dates at https://volcano.si.edu/gvp_votw.cfm indicate v5.4.0 (7 August 2026).
+// Database content: CC0, https://volcano.si.edu/gvp_termsofuse.cfm. Downloaded from:
 // https://webservices.volcano.si.edu/geoserver/GVP-VOTW/ows?service=WFS&version=2.0.0&request=GetFeature&typeName=GVP-VOTW:Smithsonian_VOTW_Holocene_Volcanoes&outputFormat=application/json
 // Only position and VOTW's tectonic setting are kept.`
 	) +

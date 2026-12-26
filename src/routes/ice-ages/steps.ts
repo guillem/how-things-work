@@ -1,5 +1,5 @@
 import type { Control, ExplainerSpec } from '#lib/explainer/index.ts';
-import { TODAY, perihelionDay } from './milankovitch';
+import { CO2_NOW, TODAY, perihelionDay } from './milankovitch';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const MONTH_START = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
@@ -22,7 +22,7 @@ const tilt: Control = {
 	label: "Tilt of Earth's axis",
 	min: 21.5,
 	max: 25,
-	step: 0.05,
+	step: 0.01,
 	default: Number(TODAY.tilt.toFixed(2)),
 	format: (v) => `${v.toFixed(2)}°`,
 	help: 'Today 23.44°. Over the last 800,000 years it stayed between 22.1° and 24.5°. Or drag the axis.'
@@ -121,7 +121,7 @@ export const spec: ExplainerSpec = {
 <p>Snow that falls on the middle of Antarctica never melts. Year after year it piles up and is pressed into ice, and each layer keeps a sample of the weather and the air of its time. At <strong>Dome C</strong> the European EPICA project drilled almost 3.3 km down, to ice that fell about 800,000 years ago.</p>
 <p>The temperature comes from the water itself. Water molecules carrying the heavier hydrogen isotope, <dfn data-def="Hydrogen with a neutron in its nucleus as well as a proton: about 1 atom in 6,400 in seawater. Water containing it is slightly heavier and condenses more readily.">deuterium</dfn>, condense out of the air a little more easily, so the colder the air, the less of it is left in the snow. Measured every 55 cm down the core, it gives the curve on the stage: the temperature of Antarctica compared with the last 1,000 years.</p>
 <p>Most of the time it was much colder than now: these are the <strong>glacial periods</strong>, the ice ages. Look at 21,000 years ago, the depth of the last one: Antarctica was about 9 °C colder. The short warm spells, like the one we live in, are the <dfn data-def="A warm period between glacials, with ice sheets about as small as today's. The present one, the Holocene, began about 11,700 years ago.">interglacials</dfn>.</p>`,
-			notes: `<p>Data: EPICA Dome C deuterium and temperature, Jouzel et al. (2007), <i>Science</i> 317, 793, on the EDC3 timescale, from the NOAA NCEI paleoclimate archive; averaged here in 500-year bins (1,478 points). The temperature conversion corrects for the changing isotopes of the ocean and the height of the ice sheet. This is a <em>local</em> temperature: the poles swing about one and a half to two times as much as the planet as a whole. The world as a whole was 5 to 7 °C colder at the last glacial maximum (IPCC AR6 WG1 §7.5.3.1), and the sea was 125–134 m lower, its water locked in ice sheets up to 3 km thick over North America and Scandinavia (AR6 WG1 §2.3.3.3).</p>`
+			notes: `<p>Data: EPICA Dome C deuterium and temperature, Jouzel et al. (2007), <i>Science</i> 317, 793, on the EDC3 timescale, from the <a href="https://www.ncei.noaa.gov/pub/data/paleo/icecore/antarctica/epica_domec/edc3deuttemp2007.txt">NOAA NCEI paleoclimate archive</a>; averaged here in 500-year bins (1,478 points). The temperature conversion corrects for the changing isotopes of the ocean and the height of the ice sheet. This is a <em>local</em> temperature: the poles swing about one and a half to two times as much as the planet as a whole. The world as a whole was 5 to 7 °C colder at the last glacial maximum (IPCC AR6 WG1 §7.5.3.1), and the sea was 125–134 m lower, its water locked in ice sheets up to 3 km thick over North America and Scandinavia (AR6 WG1 §2.3.3.3).</p>`
 		},
 		{
 			id: 'rhythm',
@@ -150,7 +150,7 @@ export const spec: ExplainerSpec = {
 <p>The <a href="../sun-earth-moon/#tilt">tilt of Earth's axis</a> makes the seasons. It is 23.44° today, but it is not fixed: the pull of the Moon, the Sun and the other planets makes it nod slowly between about <strong>22.1° and 24.5°</strong> and back, once every <strong>41,000 years</strong>.</p>
 <p>A bigger tilt leans the summer hemisphere further towards the Sun, so summers get more sunshine and winters less. The number on the stage is the classic modern measure, following Milankovitch's focus on northern summers: the sunshine reaching the top of the atmosphere at <strong>65° N</strong> on the day of the June solstice, averaged over 24 hours, in W/m² (watts per square metre). (Milankovitch himself used the total over the half-year of summer, which leans more on the tilt.)</p>
 <p>Drag the axis or the slider. Across its whole real range, the tilt alone changes that summer sunshine by about 40 W/m², roughly 9%.</p>`,
-			notes: `<p>The orbit and axis come from the La2004 solution (Laskar et al. 2004, <i>Astronomy &amp; Astrophysics</i> 428, 261), a numerical integration of the solar system computed at the IMCCE in Paris. The sunshine is the standard daily-mean formula (Berger 1978) with a total solar irradiance of 1,361 W/m²; it agrees within 1.5% with the classic tables of Berger &amp; Loutre (1991) at dates sampled across the last 800,000 years.</p>`
+			notes: `<p>The orbit and axis come from the <a href="https://ssp.imcce.fr/insola/earth/online/earth/La2004/index.html">La2004 solution</a> (Laskar et al. 2004, <i>Astronomy &amp; Astrophysics</i> 428, 261), a numerical integration of the solar system computed at the IMCCE in Paris. The sunshine is the standard daily-mean formula (Berger 1978) with a total solar irradiance of 1,361 W/m²; it agrees within 1.5% with the classic tables of Berger &amp; Loutre (1991) at dates sampled across the last 800,000 years.</p>`
 		},
 		{
 			id: 'stretch',
@@ -269,7 +269,7 @@ export const spec: ExplainerSpec = {
 			body: `
 <p>Bubbles in the ice are tiny samples of old air. Their CO₂ rose and fell with the Antarctic temperature through all eight cycles: about <strong>180–190 ppm</strong> (parts per million) at the depths of the glacial periods and <strong>240–300 ppm</strong> in the interglacials. The two curves match with a correlation of 0.9.</p>
 <p>A cold ocean dissolves more CO₂, and in glacial times the deep ocean stored more carbon; as the climate warmed, it gave it back. That is the <a href="../carbon-cycle/#ocean">ocean side of the carbon cycle</a> at work. And CO₂ is a greenhouse gas, so the release warmed the planet further: the drop from 278 to 190 ppm alone is worth about −2.2 W/m². CO₂ was both a result of the warming and a cause of more of it.</p>`,
-			notes: `<p>CO₂: the Antarctic composite of Bereiter et al. (2015), <i>Geophysical Research Letters</i> 42, 542 (AICC2012 gas ages), averaged in 500-year bins, before 1850 only. The forcing uses the logarithmic rule of AR6 WG1 (3.93 W/m² per doubling). The temperature is on the EDC3 timescale and CO₂ on AICC2012, which differ by up to a few thousand years, so this page does not try to read leads or lags. How the ocean held the extra carbon (colder water, sea ice, a more sluggish deep circulation, more dust fertilising plankton) is still being worked out.</p>`
+			notes: `<p>The <a href="https://www.ncei.noaa.gov/pub/data/paleo/icecore/antarctica/antarctica2015co2composite.txt">Antarctic CO₂ composite</a> of Bereiter et al. (2015), <i>Geophysical Research Letters</i> 42, 542 (AICC2012 gas ages), is averaged here in 500-year bins up to 1850. The forcing uses the logarithmic rule of AR6 WG1 (3.93 W/m² per doubling). The temperature is on the EDC3 timescale and CO₂ on AICC2012, which differ by up to a few thousand years, so this page does not try to read leads or lags. How the ocean held the extra carbon (colder water, sea ice, a more sluggish deep circulation, more dust fertilising plankton) is still being worked out.</p>`
 		},
 		{
 			id: 'next',
@@ -279,9 +279,9 @@ export const spec: ExplainerSpec = {
 			duration: 26,
 			body: `
 <p>The orbit can be computed far into the future. Over the next 100,000 years it grows almost circular, to an eccentricity of 0.002 about 26,000 years from now, so the wobble almost stops mattering and northern summer sunshine swings only about two-thirds as much as over the last 100,000 years. Its next deep low comes in about 54,000 years.</p>
-<p>With CO₂ at its pre-industrial level, models find that the next glacial would probably begin only about 50,000 years from now. But CO₂ is now <strong>426 ppm</strong>, far above anything in the 800,000-year record, and it stays in the air for many thousands of years. The same models find that a total of 1,000–1,500 billion tonnes of carbon, not far beyond what people have emitted so far, would postpone the next ice age by at least 100,000 years.</p>
+<p>With CO₂ at its pre-industrial level, models find that the next glacial would probably begin only about 50,000 years from now. The global mean in ${CO2_NOW.year} was <strong>${CO2_NOW.ppm.toFixed(0)} ppm</strong>, far above anything in the 800,000-year ice record. Some of the added CO₂ stays in the air for many thousands of years. The same models find that a total of 1,000–1,500 billion tonnes of carbon, not far beyond what people have emitted so far, would postpone the next ice age by at least 100,000 years.</p>
 <p>The orbit sets the beat; ice and CO₂ turn it into ice ages. Today the CO₂ is set by us.</p>`,
-			notes: `<p>Ganopolski, Winkelmann &amp; Schellnhuber (2016), <i>Nature</i> 529, 200: with no human emissions the current interglacial would probably last about 50,000 more years; 1,000–1,500 billion tonnes of carbon (cumulative emissions) would postpone the next glacial inception by at least 100,000 years. Today's CO₂: NOAA Global Monitoring Laboratory, global annual mean for 2025.</p>`
+			notes: `<p>Ganopolski, Winkelmann &amp; Schellnhuber (2016), <i>Nature</i> 529, 200: with no human emissions the current interglacial would probably last about 50,000 more years; 1,000–1,500 billion tonnes of carbon (cumulative emissions) would postpone the next glacial inception by at least 100,000 years. The <a href="https://gml.noaa.gov/webdata/ccgg/trends/co2/co2_annmean_gl.txt">global annual mean for ${CO2_NOW.year}</a> comes from Lan, Tans &amp; Thoning at NOAA Global Monitoring Laboratory.</p>`
 		}
 	]
 };

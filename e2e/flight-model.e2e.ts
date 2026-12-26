@@ -148,6 +148,14 @@ test('no equal transit time: the air over the top reaches the trailing edge firs
 	expect(top.pts[k][0]).toBeGreaterThan(bottom.pts[k][0] + 1);
 });
 
+test('NACA 0012 lift agrees with the printed NASA TM-4074 tables at the two transcription errors', () => {
+	// Tables IX and XIII, Re = 5.95 million, Mach 0.15.
+	const liftAt = (grit: number, angle: number) =>
+		LADSON.find((run) => run.grit === grit)?.rows.find(([a]) => a === angle)?.[1];
+	expect(liftAt(80, 8.3)).toBe(0.8872);
+	expect(liftAt(180, 2)).toBe(0.2113);
+});
+
 test('the measured NACA 0012: slope a little under 2π, stall at 17°', () => {
 	for (const run of LADSON) {
 		const lin = run.rows.filter((r) => r[0] >= -4.5 && r[0] <= 10.5);

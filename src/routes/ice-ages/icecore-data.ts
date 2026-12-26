@@ -6,13 +6,13 @@
  * - Antarctic temperature: EPICA Dome C, Jouzel et al. (2007), Science 317, 793,
  *   EDC3 age scale; change from the average of the last 1000 years, °C.
  * - CO₂: Antarctic composite, Bereiter et al. (2015), GRL 42, 542, AICC2012 gas ages, ppm.
- * - Today's CO₂: NOAA GML global annual mean.
+ * - NOAA GML global annual mean CO₂ (file created Wed Dec 16 14:30:57 2026).
  */
 /** [age in years before 1950, Antarctic temperature change °C] pairs, flattened, 500-year bin means. */
 export const DOME_C_TEMPERATURE: readonly number[] = [
-	252, -0.14, 743, -0.15, 1246, 0.13, 1747, -0.21, 2250, -0.48, 2757, 0.18, 3254, -0.3, 3748, 0.09,
+	252, -0.14, 743, -0.15, 1246, 0.13, 1747, -0.21, 2249, -0.46, 2757, 0.18, 3248, -0.25, 3748, 0.09,
 	4251, 0.06, 4751, -0.16, 5254, -0.26, 5753, -0.22, 6247, -0.47, 6754, -0.64, 7257, -1.21, 7754,
-	-0.69, 8254, -1.52, 8750, -0.97, 9243, -0.65, 9749, -0.22, 10252, -0.14, 10747, -0.46, 11255,
+	-0.69, 8254, -1.52, 8750, -0.97, 9250, -0.61, 9749, -0.22, 10252, -0.14, 10747, -0.46, 11255,
 	-0.41, 11747, -1.31, 12241, -3.33, 12742, -4.65, 13249, -4.25, 13753, -4.19, 14249, -3.25, 14754,
 	-4.32, 15246, -5.12, 15753, -5.8, 16250, -6.67, 16747, -7.88, 17257, -8.92, 17767, -9.18, 18266,
 	-9.37, 18747, -9.41, 19229, -9.28, 19743, -9.56, 20259, -9.37, 20753, -9.49, 21250, -9.29, 21744,
@@ -394,4 +394,4 @@ export const CO2_RECORD: readonly number[] = [
 	207.3
 ];
 /** Global mean CO₂ in the latest full year of NOAA GML's record, ppm. */
-export const CO2_NOW = { year: 2025, ppm: 425.62 };
+export const CO2_NOW = { year: 2025, ppm: 425.63 };

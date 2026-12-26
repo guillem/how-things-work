@@ -28,7 +28,8 @@ const dir = process.argv[2];
 if (!dir) throw new Error('usage: build-sparc.mjs <dir with the SPARC .mrt files>');
 const OUT = path.resolve(import.meta.dirname, '../../../src/routes/dark-matter/sparc.ts');
 
-const GALAXIES = ['NGC3198', 'NGC2403', 'DDO154', 'NGC2841'];
+// The published number of radii in Table 2 for each of the four curves.
+const GALAXIES = { NGC3198: 43, NGC2403: 73, DDO154: 12, NGC2841: 50 };
 
 const t2 = readFileSync(path.join(dir, 'MassModels_Lelli2016c.mrt'), 'utf8').split('\n');
 const t1 = readFileSync(path.join(dir, 'SPARC_Lelli2016c.mrt'), 'utf8').split('\n');
@@ -37,41 +38,53 @@ const bul = readFileSync(path.join(dir, 'Bulges.mrt'), 'utf8').split('\n');
 /** Fixed-width field (1-based inclusive byte range, as in the .mrt header). */
 const field = (line, a, b) => line.slice(a - 1, b).trim();
 
+function galaxyRow(table, id, fields) {
+	const matches = table.map((line) => line.trim().split(/\s+/)).filter(([key]) => key === id);
+	if (matches.length !== 1 || matches[0].length !== fields) {
+		throw new Error(`${id}: expected one row with ${fields} fields`);
+	}
+	return matches[0];
+}
+
 const out = [];
-for (const id of GALAXIES) {
+for (const [id, count] of Object.entries(GALAXIES)) {
+	const number = (s) => {
+		if (!s || !Number.isFinite(Number(s))) throw new Error(`${id}: invalid number "${s}"`);
+		return Number(s);
+	};
 	// Table 1's columns drift from its byte-by-byte header: split on whitespace
 	// (19 fields: Galaxy T D e_D f_D Inc e_Inc L e_L Reff SBeff Rdisk SBdisk MHI
 	// RHI Vflat e_Vflat Q Ref; Ref has no spaces).
-	const line = t1.find((l) => l.trim().split(/\s+/)[0] === id);
-	if (!line) throw new Error(`${id} missing from Table 1`);
-	const row = line.trim().split(/\s+/);
-	if (row.length !== 19) throw new Error(`${id}: ${row.length} fields in Table 1`);
-	const lbulRow = bul.find((l) => l.split(/\s+/)[0] === id);
-	if (!lbulRow) throw new Error(`${id} missing from Bulges.mrt`);
-	const points = t2
-		.filter((l) => field(l, 1, 11) === id)
-		.map((l) => ({
-			r: Number(field(l, 20, 25)),
-			v: Number(field(l, 27, 32)),
-			e: Number(field(l, 34, 38)),
-			gas: Number(field(l, 40, 45)),
-			disk: Number(field(l, 47, 52)),
-			bulge: Number(field(l, 54, 59))
-		}));
-	if (points.length < 5) throw new Error(`${id}: only ${points.length} points`);
-	for (const p of points) {
-		for (const [k, v] of Object.entries(p)) if (!Number.isFinite(v)) throw new Error(`${id} ${k}`);
+	const row = galaxyRow(t1, id, 19);
+	const distance = number(row[2]);
+	const points = [];
+	for (const line of t2) {
+		if (field(line, 1, 11) !== id) continue;
+		const r = number(field(line, 20, 25));
+		if (number(field(line, 13, 18)) !== distance || r <= (points.at(-1)?.r ?? 0)) {
+			throw new Error(`${id}: inconsistent distance or unordered radius at ${r} kpc`);
+		}
+		points.push({
+			r,
+			v: number(field(line, 27, 32)),
+			e: number(field(line, 34, 38)),
+			gas: number(field(line, 40, 45)),
+			disk: number(field(line, 47, 52)),
+			bulge: number(field(line, 54, 59))
+		});
 	}
+	if (points.length !== count)
+		throw new Error(`${id}: expected ${count} radii, got ${points.length}`);
 	out.push({
 		id,
-		hubbleType: Number(row[1]),
-		distance: Number(row[2]),
-		inclination: Number(row[5]),
-		lum36: Number(row[7]),
-		lumBulge: Number(lbulRow.split(/\s+/)[1]),
-		mHI: Number(row[13]),
-		vFlat: Number(row[15]),
-		quality: Number(row[17]),
+		hubbleType: number(row[1]),
+		distance,
+		inclination: number(row[5]),
+		lum36: number(row[7]),
+		lumBulge: number(galaxyRow(bul, id, 2)[1]),
+		mHI: number(row[13]),
+		vFlat: number(row[15]),
+		quality: number(row[17]),
 		refs: row[18],
 		points
 	});

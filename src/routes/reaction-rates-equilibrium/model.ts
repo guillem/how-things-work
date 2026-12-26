@@ -71,7 +71,7 @@ export const equilibriumConstant = (T: number) => Math.exp(vantHoff.a + vantHoff
 /** Reaction enthalpy (J/mol), from the van 't Hoff slope: negative, exothermic. */
 export const DH = -R * vantHoff.b;
 
-/** Giunta's arbitrary unit per L mol⁻¹ s⁻¹ (the mean ratio at the five shared points). */
+/** Giunta's arbitrary unit per L mol⁻¹ s⁻¹ (mean rate ratio at five nearby temperatures). */
 export const UNIT =
 	OPENSTAX_MATCH.reduce((s, [kelvin, celsius]) => {
 		const b = DECOMPOSITION.find(([c]) => c === celsius)?.[1] ?? NaN;

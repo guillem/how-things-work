@@ -8,7 +8,9 @@
  * 1. X-ray mass attenuation coefficients μ/ρ (cm²/g), 20–150 keV, from
  *    J. H. Hubbell and S. M. Seltzer, "Tables of X-Ray Mass Attenuation
  *    Coefficients and Mass Energy-Absorption Coefficients", NIST Standard
- *    Reference Database 126 (public domain),
+ *    Reference Database 126. NIST gives the compilation a copyright notice:
+ *    https://www.nist.gov/pml/x-ray-mass-attenuation-coefficients
+ *    Values from
  *    https://physics.nist.gov/PhysRefData/XrayMassCoef/ComTab/<name>.html
  *    for water, tissue (Tissue, Soft ICRU-44), adipose (ICRU-44), bone
  *    (Bone, Cortical ICRU-44), lung (Lung Tissue ICRU-44) and air. <nist-dir>
@@ -105,7 +107,9 @@ const out = `/**
  * X-ray: mass attenuation coefficients μ/ρ (cm²/g, coherent scattering
  * included) from J. H. Hubbell and S. M. Seltzer, "Tables of X-Ray Mass
  * Attenuation Coefficients and Mass Energy-Absorption Coefficients", NIST
- * Standard Reference Database 126 (public domain),
+ * Standard Reference Database 126. Compilation © 1989, 1990, 1996 U.S. Secretary
+ * of Commerce, https://www.nist.gov/pml/x-ray-mass-attenuation-coefficients.
+ * Values from
  * https://physics.nist.gov/PhysRefData/XrayMassCoef/ (Table 4, ICRU-44
  * compositions), at their tabulated energies from 20 to 150 keV. Densities
  * (g/cm³) are the ones NIST pairs with each composition, except inflated lung,
@@ -113,7 +117,7 @@ const out = `/**
  *
  * Ultrasound and MRI: average values from P. A. Hasgall et al., "IT'IS Database
  * for thermal and electromagnetic parameters of biological tissues", Version
- * 4.1 (22 Feb 2022), doi:10.13099/VIP21000-04-1, https://itis.swiss/database:
+ * 4.1 (22 Feb 2022), https://doi.org/10.13099/VIP21000-04-1:
  * density (kg/m³), speed of sound (m/s), attenuation α = α₀·f^b with α₀ in
  * Np/m/MHz, and T1 and T2 at 1.5 T (ms). null where the database has no value.
  */

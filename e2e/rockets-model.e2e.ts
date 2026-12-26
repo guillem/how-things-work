@@ -46,9 +46,19 @@ test('rocket equation: each extra exhaust speed of Δv multiplies the starting m
 test('US Standard Atmosphere 1976: pressure halves about every 5.5 km near the ground', () => {
 	expect(atmosphere(0).rho).toBeCloseTo(1.225, 3);
 	expect(atmosphere(5500).p / atmosphere(0).p).toBeCloseTo(0.5, 1);
-	// At 100 km, about two millionths of the sea-level density is left.
+	// At 100 km, about half a millionth of the sea-level density is left.
 	expect(atmosphere(100e3).rho / atmosphere(0).rho).toBeGreaterThan(1e-7);
 	expect(atmosphere(100e3).rho / atmosphere(0).rho).toBeLessThan(1e-6);
+});
+
+test('air follows the published geometric-altitude table through its last sample at 500 km', () => {
+	// U.S. Standard Atmosphere 1976, table I, printed pp. 53, 68, 70 and 72.
+	expect(atmosphere(0).p).toBe(101325);
+	expect(atmosphere(90e3).rho).toBeCloseTo(3.416e-6, 9);
+	expect(atmosphere(110e3).p).toBeCloseTo(7.1042e-3, 7);
+	expect(atmosphere(302e3).p).toBeCloseTo(8.4351e-6, 10);
+	expect(atmosphere(500e3).p).toBeCloseTo(3.0236e-7, 11);
+	expect(atmosphere(500e3).rho).toBeCloseTo(5.215e-13, 16);
 });
 
 test("Apollo 11's Saturn V: the rocket equation on the report's masses gives about 9.2 km/s", () => {
@@ -76,7 +86,7 @@ test('the simulated Saturn V reaches the parking orbit Apollo 11 reached', () =>
 	const kept = deltaV(s3.veVac, s3.mf, s3.mf - (s3.reserve ?? 0));
 	expect(f.spare).toBeLessThan(kept);
 	expect(kept - f.spare).toBeLessThan(150);
-	// The engines gave about 9 km/s; gravity, drag and steering took about 1.6 of it.
+	// The engines gave about 9 km/s. Gravity, drag and steering took about 1.8 of it.
 	const losses = f.gravity + f.drag + f.steering;
 	expect(losses / 1000).toBeGreaterThan(1.2);
 	expect(losses / 1000).toBeLessThan(2.2);

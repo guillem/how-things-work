@@ -94,6 +94,7 @@ test.describe('settled frames (reduced motion)', () => {
 		await open(page, './ice-ages/#next');
 		await expect(stage(page)).toContainText('next deep low: 54,000 years from now');
 		await expect(stage(page)).toContainText('nearly round: e = 0.002');
+		await expect(stage(page)).toContainText(/4\d\d ppm in 20\d\d, far above the ice record/);
 	});
 });
 
