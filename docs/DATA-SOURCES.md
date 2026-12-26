@@ -1090,3 +1090,34 @@ is transposed for this view. The recorded MLX matrix product and a separate
 float64 product from the saved checkpoint differed by at most 0.000035 across
 the 72 sampled entries. The display gives both results. No effective weight
 table is needed at run time. See the [SmolLM2 notice](../static/smollm-notice.txt).
+
+### Training with a four-bit base
+
+The [QLoRA paper](https://arxiv.org/abs/2305.14314) describes a frozen four-bit
+base with trainable adapters. This experiment uses [MLX affine quantization](https://ml-explore.github.io/mlx/build/html/python/_autosummary/mlx.core.quantize.html)
+in place of NF4. Within each group of 64 values in a linear projection, a
+bfloat16 scale and a bfloat16 offset accompany 32 bytes of codes. The first
+group of the last layer’s query table is checked against `mx.dequantize`.
+The embedding and normalization arrays stay in bfloat16. Frozen arrays
+total 116,413,056 bytes compared with 269,030,016 in the original.
+
+The [new adapter](../src/lib/local-assistant/four-bit.json) was trained separately.
+The lowest validation loss of the saved checkpoints was 0.14207 after four
+passes. Of 15 held-out questions, the four-bit base alone got zero first
+words right. With its adapter, it got 11 first words, 15 formats and 11 exact
+answers right. The comparison with the regular adapter changes the base and
+the selected checkpoint. The two extra correct labels were on questions 2 and 7.
+
+[measure.py](../scripts/data/local-assistant/measure.py) recorded five isolated
+[peak memory measurements](../src/lib/local-assistant/memory.json) per cell
+on an Apple M6 using MLX 0.33.0. Values below are medians, in decimal MB.
+The [procedure](../scripts/data/local-assistant/README.md#profile-training-separately)
+excludes loading. The counter covers active MLX memory and excludes cached
+buffers, other processes and the OS. An example of one activation array,
+gradients and optimizer slots help explain where memory goes. They are not a
+full decomposition of the peak.
+
+| Frozen projections | One demo reply | Update on one chat | Update on four chats |
+| ------------------ | -------------: | -----------------: | -------------------: |
+| BF16               |         319.48 |             417.48 |               799.45 |
+| Four-bit affine    |         262.78 |             262.85 |               623.92 |

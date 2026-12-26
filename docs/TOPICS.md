@@ -1,6 +1,6 @@
 # Topic catalog
 
-Source of truth for the content of an interactive web learning tool that shows how things work. It defines 210 topics in 11 categories, each built around one interactive graphic. Readers range from curious beginners to university majors.
+Source of truth for the content of an interactive web learning tool that shows how things work. It defines 211 topics in 11 categories, each built around one interactive graphic. Readers range from curious beginners to university majors.
 
 This file covers content only. It does not choose the stack, the visual design or the project layout; take those from the repository's own instructions.
 
@@ -98,7 +98,7 @@ A topic is done when:
 | Space | `space` | 14 |
 | Computing | `computing` | 16 |
 | Information & Networks | `networks` | 17 |
-| Artificial Intelligence | `ai` | 33 |
+| Artificial Intelligence | `ai` | 34 |
 | Energy & Machines | `energy` | 19 |
 
 ## Checklist
@@ -313,6 +313,7 @@ A topic is done when:
 - [x] prompting-and-evaluation
 - [x] fine-tuning
 - [x] lora-adapters
+- [x] qlora
 
 **Energy & Machines**
 - [x] heat-engines
@@ -2168,7 +2169,7 @@ A topic is done when:
 - **Interaction:** Pick a model, context length, free memory and number of layers on the GPU. Compare separate RAM and VRAM with a shared pool. Find a setup that fits.
 - **Takeaway:** Budget for weights, the KV cache and working buffers. Reserving a longer context window can use more memory than the weights themselves. Free system RAM cannot always cover a shortage of GPU memory (VRAM).
 - **Prerequisites:** weight-quantization
-- **Related:** kv-cache-inference
+- **Related:** kv-cache-inference, qlora
 - **Needs:** Model configurations and measured GGUF file sizes.
 - **Pitfall:** Label assumptions about reserved space, placement and cache precision. Avoid presenting a budget as a measured footprint.
 
@@ -2237,6 +2238,17 @@ A topic is done when:
 - **Related:** transformers, model-files
 - **Needs:** Measured matrix entries from the selected rank-eight adapter and SmolLM2, checked against MLX products and adapter-disabled recordings.
 - **Pitfall:** Use other ranks only for estimates of parameter counts. Show actual recorded behaviour only for the trained rank and its matching base.
+
+#### qlora
+- **Title:** QLoRA and training memory
+- **Level:** 2
+- **Kind:** explore
+- **Interaction:** Inspect a group of four-bit weights, account for gradients and optimizer state, vary the batch and compare measured memory peaks. Replay the separately trained model on every test question.
+- **Takeaway:** Quantizing the frozen base saves space. Training still needs an adapter, gradients, optimizer state and room for intermediate results. Measure the actual workload.
+- **Prerequisites:** lora-adapters, weight-quantization
+- **Related:** local-model-memory
+- **Needs:** MLX four-bit affine projections, a second supervised adapter run, original replies and repeated isolated memory measurements in fresh processes.
+- **Pitfall:** Distinguish this affine implementation from NF4 and GGUF. Report allocator scope, units, batch and sequence sizes. Do not equate all temporary memory with activations or infer quality from 15 questions.
 
 ### Energy & Machines
 

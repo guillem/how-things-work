@@ -1,0 +1,272 @@
+{
+	"epoch": 4,
+	"curve": [
+		{
+			"epoch": 0,
+			"train": 5.952858346407531,
+			"dev": 6.143739669049372,
+			"demo": {
+				"text": "The model's memory is still running out of memory, but it's not because it's not working as expected. The reason is that the model's input and",
+				"ended": false,
+				"input": 93,
+				"chosen": 32
+			}
+		},
+		{
+			"epoch": 1,
+			"train": 0.25427962131187565,
+			"dev": 0.39307838189797323,
+			"demo": {
+				"text": "Files | Check the repository, revision and local files.",
+				"ended": true,
+				"input": 93,
+				"chosen": 12
+			},
+			"sha256": "73e74f0abb1cc398eb317e8fbb3dfaaf057dd5a39dd923636f6582fccaee69a3"
+		},
+		{
+			"epoch": 2,
+			"train": 0.04145651078615032,
+			"dev": 0.14928311500392977,
+			"demo": {
+				"text": "Memory | Allow space for weights and the KV cache.",
+				"ended": true,
+				"input": 93,
+				"chosen": 13
+			},
+			"sha256": "840b6cdb10ce65f9e217ff575809bdbc809991d7982b21ac03f4c7d6c6e4e436"
+		},
+		{
+			"epoch": 4,
+			"train": 0.01656150072813034,
+			"dev": 0.14207395276085275,
+			"demo": {
+				"text": "Memory | Allow space for weights and the KV cache.",
+				"ended": true,
+				"input": 93,
+				"chosen": 13
+			},
+			"sha256": "b95904a2dc47d7689c48a2a49a826d200d8e87b872f75645e2d188119a4ee9ff"
+		},
+		{
+			"epoch": 8,
+			"train": 0.0017051700479732673,
+			"dev": 0.14979896315785704,
+			"demo": {
+				"text": "Memory | Allow space for weights and the KV cache.",
+				"ended": true,
+				"input": 93,
+				"chosen": 13
+			},
+			"sha256": "01ca9a7832445b8105084de51c8e51659d4dd79670c0770853985191ab3e44fb"
+		},
+		{
+			"epoch": 12,
+			"train": 0.0010908737122157558,
+			"dev": 0.1471738632096619,
+			"demo": {
+				"text": "Memory | Allow space for weights and the KV cache.",
+				"ended": true,
+				"input": 93,
+				"chosen": 13
+			},
+			"sha256": "64733927b31a6827e3fb5f5a6aaff2da08d64cda88fa8305c5004f810f70ae46"
+		}
+	],
+	"before": [
+		{
+			"text": "The model's memory is still running out of memory, but it's not because it's not working as expected. The reason is that the model's input and",
+			"ended": false,
+			"input": 93,
+			"chosen": 32
+		},
+		{
+			"text": "The four-bit download average is due to the way the processor handles the data. The processor is a 64-bit processor, which means it can",
+			"ended": false,
+			"input": 93,
+			"chosen": 32
+		},
+		{
+			"text": "When you reduce the number of key and value heads, the space needed for a conversation changes. This is because each key and value head is now a separate entity",
+			"ended": false,
+			"input": 93,
+			"chosen": 32
+		},
+		{
+			"text": "The byte 0x80 in the 32-bit MIME header of the HTTP response is a special character. It's a special character that",
+			"ended": false,
+			"input": 93,
+			"chosen": 32
+		},
+		{
+			"text": "I'm glad you liked the answer. I'll keep it up. I'll keep it up. I'll keep it up. I'll keep it up.",
+			"ended": false,
+			"input": 95,
+			"chosen": 32
+		},
+		{
+			"text": "The first step is to check your system's RAM and VRAM settings. You can do this by going to your system's settings, then checking the \"System",
+			"ended": false,
+			"input": 98,
+			"chosen": 32
+		},
+		{
+			"text": "The reason is that the question is asking for a 37 input tokens question, which is a question that is not a question at all. It's a",
+			"ended": false,
+			"input": 92,
+			"chosen": 32
+		},
+		{
+			"text": "The reason for this change is that the message sent to the reply was not a response to the original message. The message was sent to a chatbot, which",
+			"ended": false,
+			"input": 94,
+			"chosen": 32
+		},
+		{
+			"text": "The train to the coast is a popular choice, but it's not the only option. I recommend taking the train from the station to the station station.\n",
+			"ended": false,
+			"input": 87,
+			"chosen": 32
+		},
+		{
+			"text": "The piano produces sound by vibrating the strings, which vibrate when the strings are plucked or struck. The vibration causes the strings to vibrate against the keys, which",
+			"ended": false,
+			"input": 85,
+			"chosen": 32
+		},
+		{
+			"text": "Yes, errors in different rounded weights cancel each other out. This is because rounding errors cancel each other out, and the weights themselves cancel each other out.\n",
+			"ended": false,
+			"input": 89,
+			"chosen": 32
+		},
+		{
+			"text": "Sure, here's a simple recipe for lentil soup:\n\nIngredients:\n1. 1 cup cooked lentils\n2. 1 cup chopped onion",
+			"ended": false,
+			"input": 88,
+			"chosen": 32
+		},
+		{
+			"text": "I'm sorry for the confusion, but as a text-based AI, I don't have a built-in support for the SAVE model. I'm",
+			"ended": false,
+			"input": 101,
+			"chosen": 32
+		},
+		{
+			"text": "When you're downloading a file, you're essentially downloading the entire file, which is a very efficient and effective way to do it. Cloning the whole repository",
+			"ended": false,
+			"input": 92,
+			"chosen": 32
+		},
+		{
+			"text": "No, reserving empty context slots does not cost RAM until you type. The context slots are allocated to the context that you type, and the context slots are",
+			"ended": false,
+			"input": 91,
+			"chosen": 32
+		},
+		{
+			"text": "To start a cached model on a plane without Wi-Fi, you need to first understand the architecture and how it works. Here's a step-by-",
+			"ended": false,
+			"input": 93,
+			"chosen": 32
+		}
+	],
+	"answers": [
+		{
+			"text": "Memory | Allow space for weights and the KV cache.",
+			"ended": true,
+			"input": 93,
+			"chosen": 13
+		},
+		{
+			"text": "Bits | Compare the packed codes, scales and rounding.",
+			"ended": true,
+			"input": 93,
+			"chosen": 13
+		},
+		{
+			"text": "Memory | Allow space for weights and the KV cache.",
+			"ended": true,
+			"input": 93,
+			"chosen": 13
+		},
+		{
+			"text": "Bits | Compare the packed codes, scales and rounding.",
+			"ended": true,
+			"input": 93,
+			"chosen": 13
+		},
+		{
+			"text": "Other | None of these four lessons covers that question.",
+			"ended": true,
+			"input": 95,
+			"chosen": 12
+		},
+		{
+			"text": "Memory | Allow space for weights and the KV cache.",
+			"ended": true,
+			"input": 98,
+			"chosen": 13
+		},
+		{
+			"text": "Bits | Compare the packed codes, scales and rounding.",
+			"ended": true,
+			"input": 92,
+			"chosen": 13
+		},
+		{
+			"text": "Chat | Inspect the message roles and token sequence.",
+			"ended": true,
+			"input": 94,
+			"chosen": 11
+		},
+		{
+			"text": "Other | None of these four lessons covers that question.",
+			"ended": true,
+			"input": 87,
+			"chosen": 12
+		},
+		{
+			"text": "Other | None of these four lessons covers that question.",
+			"ended": true,
+			"input": 85,
+			"chosen": 12
+		},
+		{
+			"text": "Bits | Compare the packed codes, scales and rounding.",
+			"ended": true,
+			"input": 89,
+			"chosen": 13
+		},
+		{
+			"text": "Other | None of these four lessons covers that question.",
+			"ended": true,
+			"input": 88,
+			"chosen": 12
+		},
+		{
+			"text": "Memory | Allow space for weights and the KV cache.",
+			"ended": true,
+			"input": 101,
+			"chosen": 13
+		},
+		{
+			"text": "Files | Check the repository, revision and local files.",
+			"ended": true,
+			"input": 92,
+			"chosen": 12
+		},
+		{
+			"text": "Memory | Allow space for weights and the KV cache.",
+			"ended": true,
+			"input": 91,
+			"chosen": 13
+		},
+		{
+			"text": "Other | None of these four lessons covers that question.",
+			"ended": true,
+			"input": 93,
+			"chosen": 12
+		}
+	]
+}

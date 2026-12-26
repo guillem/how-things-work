@@ -92,3 +92,22 @@ The shipped JSON is formatted with Prettier. Compare parsed numbers and strings
 when checking a new run. Hardware and library changes can change rounding or
 even the winning token. Keep the recordings together and report any differences
 before updating the lessons. Never commit model files or checkpoint directories.
+
+## Profile training separately
+
+After the steps above, run the following in the same environment.
+
+```sh
+python3 "$HERE/measure.py" "$SNAP" "$WORK" "$WORK/results/memory.json"
+```
+
+This starts a fresh process for each of five repetitions of six cases. All
+processes run on the same device. Each loads its model, completes a warm-up,
+synchronizes, clears cached buffers and resets the MLX peak counter. The
+inference run generates the demo again with the selected adapter. A training
+run measures the second optimizer step. For four chats the first eight
+examples in the seeded shuffle form two batches. For one chat we take just
+the first example of each of those batches. Both measured batches have 102
+input positions per chat. The script checks the real array sizes and measures
+a sample activation separately. It also checks all 64 packed values against
+MLX dequantization. Peak readings can vary across repetitions.

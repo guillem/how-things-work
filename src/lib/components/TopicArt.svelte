@@ -6563,6 +6563,29 @@
 				fill-opacity=".3"
 			/></g
 		>
+	{:else if slug === 'qlora'}
+		<g stroke={accent} fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"
+			><rect
+				x="21"
+				y="19"
+				width="157"
+				height="29"
+				rx="5"
+				fill={accent}
+				fill-opacity=".08"
+			/>{#each [1, 2, 3, 4, 5, 6, 7] as i (i)}<path d="M{21 + i * 19.6} 19v29" />{/each}<path
+				d="M26 56l16 16M174 56l-65 16"
+				stroke-dasharray="4 5"
+			/><rect x="28" y="79" width="78" height="23" rx="5" fill={accent} fill-opacity=".34" /><path
+				d="M117 90h17M125 82v16"
+			/><rect x="144" y="78" width="13" height="25" rx="2" /><rect
+				x="162"
+				y="84"
+				width="18"
+				height="12"
+				rx="2"
+			/></g
+		>
 	{:else}
 		<circle cx="100" cy="60" r="30" fill="none" stroke={accent} stroke-width="2" />
 		<circle cx="100" cy="60" r="5" fill={accent} />

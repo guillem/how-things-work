@@ -1923,6 +1923,15 @@ const explainers: Explainer[] = [
 		accent: '#8553c8',
 		steps: 6,
 		minutes: 13
+	},
+	{
+		slug: 'qlora',
+		title: 'QLoRA and training memory',
+		summary:
+			'Train a small adapter on a frozen four-bit model. Unpack a real weight, budget the work of learning and compare peak memory for a reply and an update.',
+		accent: '#be651c',
+		steps: 7,
+		minutes: 15
 	}
 ];
 
