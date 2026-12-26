@@ -10,6 +10,27 @@ async function open(page: Page, url: string, text: string) {
 	await expect(stage(page)).toContainText(text);
 }
 
+test('a phone keeps the axes and keys with the dots and both error curves', async ({ page }) => {
+	await page.setViewportSize({ width: 320, height: 740 });
+	await open(page, './learning-from-data/#examples', 'input x');
+	const label = (name: string) => stage(page).getByText(name, { exact: true });
+	await expect(label('input x')).toBeVisible();
+	await expect(label('output y')).toBeVisible();
+
+	await page.goto('./learning-from-data/#test');
+	await expect(label('Used to fit')).toBeVisible();
+	await expect(label('Held back')).toBeVisible();
+	await page.getByRole('button', { name: 'Next step' }).click();
+	for (const text of ['Error', 'Degree', '10× per gridline', 'Train', 'Test', 'Best 6']) {
+		await expect(label(text)).toBeVisible();
+	}
+	await degree(page).fill('12');
+	await expect(label('Yours 12')).toBeVisible();
+	await expect(page.getByRole('group', { name: 'Readouts' })).toContainText(
+		/Your model\s*degree 12/
+	);
+});
+
 test('flexible: the degree sets the model and its training error', async ({ page }) => {
 	await open(page, './learning-from-data/#flexible', 'degree 3: up to 2 bends');
 	await expect(stage(page)).toContainText('training error0.084');

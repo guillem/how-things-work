@@ -26,10 +26,14 @@
 	import { Tween } from 'svelte/motion';
 	import { cubicInOut } from 'svelte/easing';
 	import { Handle, clamp, smoothstep, type Point } from '#lib/draw/index.ts';
+	import { useReadouts } from '#lib/explainer/readouts.svelte.ts';
 	import { Readout, type StageProps } from '#lib/explainer/index.ts';
 	import { fitPolynomial, makeData, mse, parseMoved, truth, type Model } from '../fit';
 
 	let { step, t, params, setParam, reduced }: StageProps = $props();
+
+	const readouts = useReadouts();
+	const compact = $derived(readouts?.out ?? false);
 
 	// ---- geometry: equal scales on both axes (squares stay square) ---------------
 	const U = 236; // stage units per data unit
@@ -359,13 +363,23 @@
 	// Legend rows slide together as rows fade in and out.
 	const legend = $derived.by(() => {
 		const rows = [
-			{ key: 'dot', w: 1 - testW, text: 'example (drag it)' },
-			{ key: 'train', w: testW, text: 'training example: used to fit' },
-			{ key: 'test', w: testW, text: 'test example: held back' },
-			{ key: 'model', w: modelW, text: 'model (fitted curve)' },
-			{ key: 'square', w: w.error, text: 'squared error: gap × gap' },
-			{ key: 'truth', w: truthTween.current, text: 'true curve: the hidden rule' },
-			{ key: 'off', w: offChart.length ? modelW : 0, text: 'the curve goes off the chart' }
+			{ key: 'dot', short: 'Example', w: 1 - testW, text: 'example (drag it)' },
+			{ key: 'train', short: 'Used to fit', w: testW, text: 'training example: used to fit' },
+			{ key: 'test', short: 'Held back', w: testW, text: 'test example: held back' },
+			{ key: 'model', short: 'Model', w: modelW, text: 'model (fitted curve)' },
+			{ key: 'square', short: 'Gap²', w: w.error, text: 'squared error: gap × gap' },
+			{
+				key: 'truth',
+				short: 'True rule',
+				w: truthTween.current,
+				text: 'true curve: the hidden rule'
+			},
+			{
+				key: 'off',
+				short: 'Off chart',
+				w: offChart.length ? modelW : 0,
+				text: 'the curve goes off the chart'
+			}
 		];
 		let y = 470;
 		return rows.map((r) => {
@@ -404,6 +418,15 @@
 		style:fill={opts.color}
 		style:font-variant-numeric={opts.tabular ? 'tabular-nums' : undefined}>{text}</text
 	>
+{/snippet}
+
+{#snippet phoneError(y: number, label: string, value: number)}
+	{@render txt(PL, y, label, 35)}
+	{@render txt(PR, y, value >= 10000 ? value.toExponential(1) : fmt(value), 35, {
+		anchor: 'end',
+		weight: 600,
+		tabular: true
+	})}
 {/snippet}
 
 {#snippet bar(y: number, v: number, color: string)}
@@ -446,6 +469,12 @@
 				stroke-width={v === 0 ? 0.75 : 1}
 			/>
 			<Readout id="tick-{v}">
+				{#snippet narrow()}
+					{#if Math.abs(v) === 1}
+						{@render txt(LEFT - 10, PY(v) + 10, minus(v), 32, { anchor: 'end', muted: true })}
+						{@render txt(PX(v), BOTTOM + 40, minus(v), 32, { anchor: 'middle', muted: true })}
+					{/if}
+				{/snippet}
 				{@render txt(LEFT - 8, PY(v) + 4, minus(v), 11, { anchor: 'end', muted: true })}
 				{@render txt(PX(v), BOTTOM + 17, minus(v), 11, { anchor: 'middle', muted: true })}
 			</Readout>
@@ -459,6 +488,14 @@
 			stroke="var(--stage-line)"
 		/>
 		<Readout id="axes">
+			{#snippet narrow()}
+				{@render txt(CENTER, BOTTOM + 40, 'input x', 36, { anchor: 'middle', weight: 600 })}
+				{@render txt(43, (TOP + BOTTOM) / 2, 'output y', 36, {
+					anchor: 'middle',
+					weight: 600,
+					rotate: -90
+				})}
+			{/snippet}
 			{@render txt(CENTER, BOTTOM + 37, 'input x', 13, { anchor: 'middle', muted: true })}
 			{@render txt(30, (TOP + BOTTOM) / 2, 'output y', 13, {
 				anchor: 'middle',
@@ -631,6 +668,10 @@
 					note="each dot: an input x and the output y measured for it (a hidden rule plus noise)"
 					opacity={show(w.points)}
 				>
+					{#snippet narrow()}
+						{@render txt(PL, 74, `${points.length} examples`, 40, { weight: 600 })}
+						{@render txt(PL, 140, 'Drag a dot', 36)}
+					{/snippet}
 					{@render txt(PL, 70, `${points.length} examples`, 24, { weight: 600 })}
 					{@render txt(PL, 102, 'Each dot is one example: an input x', 13)}
 					{@render txt(PL, 120, 'and the output y measured for it.', 13)}
@@ -653,6 +694,9 @@
 					color="var(--fit-model)"
 					opacity={show(w.line + w.error)}
 				>
+					{#snippet narrow()}
+						{@render txt(PL, 66, 'Best line', 40, { weight: 600, color: 'var(--fit-model)' })}
+					{/snippet}
 					{@render txt(PL, 58, 'the best straight line', 13, { muted: true })}
 					{@render txt(PL, 92, equation, 24, {
 						weight: 600,
@@ -672,6 +716,7 @@
 		{#if show(w.line) > 0.01}
 			<g opacity={show(w.line)}>
 				<Readout id="drag-hint">
+					{#snippet narrow()}{@render txt(PL, 140, 'Drag a dot', 36)}{/snippet}
 					{@render txt(PL, 156, 'Drag any dot: the line re-fits at once.', 13)}
 				</Readout>
 			</g>
@@ -686,6 +731,7 @@
 					note="the average area of the {points.length} squares"
 					opacity={show(w.error)}
 				>
+					{#snippet narrow()}{@render phoneError(160, 'Error', lineErr)}{/snippet}
 					{@render txt(PL, 166, 'mean squared error', 13)}
 					{@render txt(PR, 166, fmt(lineErr), 20, { anchor: 'end', weight: 600, tabular: true })}
 				</Readout>
@@ -710,6 +756,12 @@
 					color="var(--fit-model)"
 					opacity={show(w.degree + w.overfit + w.test)}
 				>
+					{#snippet narrow()}
+						{@render txt(PL, 58, `Degree ${degreeTarget}`, 40, {
+							weight: 600,
+							color: 'var(--fit-model)'
+						})}
+					{/snippet}
 					{@render txt(PL, 58, 'flexibility', 13, { muted: true })}
 					{@render txt(PL, 86, `degree ${degreeTarget}: ${bends(degreeTarget)}`, 18, {
 						weight: 600,
@@ -727,6 +779,7 @@
 					color="var(--fit-train)"
 					opacity={show(w.degree + w.overfit + w.test)}
 				>
+					{#snippet narrow()}{@render phoneError(120, 'Train', trainErr)}{/snippet}
 					{@render txt(PL, 126, 'training error', 13)}
 					{@render txt(PR, 126, fmt(trainErr), 20, { anchor: 'end', weight: 600, tabular: true })}
 				</Readout>
@@ -772,6 +825,7 @@
 					color="var(--fit-test)"
 					opacity={show(w.test)}
 				>
+					{#snippet narrow()}{@render phoneError(200, 'Test', testErr)}{/snippet}
 					{@render txt(PL, 206, 'test error', 13)}
 					{@render txt(PR, 206, fmt(testErr), 20, { anchor: 'end', weight: 600, tabular: true })}
 				</Readout>
@@ -785,7 +839,8 @@
 		{/if}
 
 		<!-- legend -->
-		<Readout id="legend">
+		<!-- The compact key keeps the symbols with the plot. The detailed values also appear below it. -->
+		<g transform={compact ? `translate(${PL} 286) scale(2.8) translate(${-PL} -470)` : undefined}>
 			{#each legend as row (row.key)}
 				{#if row.w > 0.01}
 					<g opacity={smoothstep(0.3, 1, row.w)}>
@@ -845,10 +900,10 @@
 								stroke-dasharray="7 5"
 							/>
 						{/if}
-						{@render txt(PL + 34, row.y, row.text, 12, { muted: true })}
+						{@render txt(PL + 34, row.y, compact ? row.short : row.text, 12, { muted: !compact })}
 					</g>
 				{/if}
 			{/each}
-		</Readout>
+		</g>
 	</g>
 </g>

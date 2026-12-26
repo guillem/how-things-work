@@ -35,6 +35,7 @@
 	import { Tween } from 'svelte/motion';
 	import { cubicInOut } from 'svelte/easing';
 	import { clamp, easeInOut, smoothstep } from '#lib/draw/index.ts';
+	import { useReadouts } from '#lib/explainer/readouts.svelte.ts';
 	import { Readout, type StageProps } from '#lib/explainer/index.ts';
 	import { errorCurve, fitPolynomial, makeData, parseMoved } from '../fit';
 
@@ -139,7 +140,10 @@
 	});
 
 	// ---- chart geometry --------------------------------------------------------------------
-	const CX0 = 104;
+	const readouts = useReadouts();
+	const compact = $derived(readouts?.out ?? false);
+	// Leave room for all six powers of ten at phone size.
+	const CX0 = $derived(compact ? 140 : 104);
 	const CX1 = 600;
 	const CY0 = 146;
 	const LEGEND_Y = 86;
@@ -279,6 +283,10 @@
 <g>
 	<!-- title -->
 	<Readout id="title">
+		{#snippet narrow()}
+			{@render txt(22, 46, 'Error', 38, { weight: 600 })}
+			{@render txt(151, 46, '10× per gridline', 34)}
+		{/snippet}
 		{@render txt(48, 42, 'Error against flexibility', 16, { weight: 600 })}
 		{@render txt(
 			48,
@@ -300,18 +308,30 @@
 			stroke-width="1"
 		/>
 		<Readout id="tick-y-{tk.l}">
+			{#snippet narrow()}
+				{@render txt(CX0 - 14, yOf(tk.l) + 10, tk.text, 32, { anchor: 'end', muted: true })}
+			{/snippet}
 			{@render txt(CX0 - 10, yOf(tk.l) + 4, tk.text, 11, { anchor: 'end', muted: true })}
 		</Readout>
 	{/each}
 	{#each DEGREES as d (d)}
 		<line x1={xOf(d)} x2={xOf(d)} y1={CY1} y2={CY1 + 5} stroke="var(--stage-line)" />
 		<Readout id="tick-x-{d}">
+			{#snippet narrow()}
+				{#if d % 3 === 0}
+					{@render txt(xOf(d), CY1 + 44, String(d), 32, { anchor: 'middle', muted: true })}
+				{/if}
+			{/snippet}
 			{@render txt(xOf(d), CY1 + 19, String(d), 11, { anchor: 'middle', muted: true })}
 		</Readout>
 	{/each}
 	<line x1={CX0} x2={CX0} y1={CY0} y2={CY1} stroke="var(--stage-line)" stroke-width="1" />
 	<line x1={CX0} x2={CX1} y1={CY1} y2={CY1} stroke="var(--stage-line)" stroke-width="1" />
 	<Readout id="x-caption">
+		{#snippet narrow()}{@render txt((CX0 + CX1) / 2, 574, 'Degree', 38, {
+				anchor: 'middle',
+				weight: 600
+			})}{/snippet}
 		{@render txt((CX0 + CX1) / 2, 572, 'flexibility: degree of the curve', 12, {
 			anchor: 'middle',
 			muted: true
@@ -423,6 +443,16 @@
 
 	<!-- legend, above the chart (inside it, the curves can run through it) -->
 	<Readout id="legend">
+		{#snippet narrow()}
+			<g opacity={clamp(reveal * 3)}>
+				{#each series as s, i (s.key)}
+					{@const x = CX0 + i * 240}
+					<line x1={x} x2={x + 54} y1="94" y2="94" stroke={s.color} stroke-width="6" />
+					<circle cx={x + 27} cy="94" r="10" fill={s.color} />
+					{@render txt(x + 70, 106, s.key === 'train' ? 'Train' : 'Test', 36)}
+				{/each}
+			</g>
+		{/snippet}
 		<g opacity={clamp(reveal * 3)}>
 			{#each [{ x: CX0, color: 'var(--fit-test)', text: 'test error: examples held back' }, { x: CX0 + 232, color: 'var(--fit-train)', text: 'training error: examples it was fitted to' }] as row (row.x)}
 				<line
@@ -483,41 +513,44 @@
 	</g>
 
 	<!-- regions under the axis, split at the sweet spot -->
-	<g opacity={after}>
-		{#if best > 0}
-			{@const x1 = sweetX - 8}
-			<path
-				d="M{CX0} {CY1 + 30} V{CY1 + 36} H{x1} V{CY1 + 30}"
-				fill="none"
-				stroke="var(--stage-line)"
-				stroke-width="1.5"
-			/>
-			<Readout id="stiff">
-				{@render txt(x1, CY1 + 54, '← too stiff', 12, { anchor: 'end' })}
-				{@render txt(x1, CY1 + 68, '(underfitting)', 11, {
-					anchor: 'end',
-					muted: true
-				})}
-			</Readout>
-		{/if}
-		{#if best < maxD && xOf(maxD) - xOf(best) >= 70}
-			{@const x0 = sweetX + 8}
-			{@const x1 = xOf(maxD)}
-			<path
-				d="M{x0} {CY1 + 30} V{CY1 + 36} H{Math.max(x0, x1)} V{CY1 + 30}"
-				fill="none"
-				stroke="var(--stage-line)"
-				stroke-width="1.5"
-			/>
-			<Readout id="flexible">
-				{@render txt(x0, CY1 + 54, 'too flexible →', 12)}
-				{@render txt(x0, CY1 + 68, '(overfitting)', 11, { muted: true })}
-			</Readout>
-		{/if}
-	</g>
+	{#if !compact}
+		<g opacity={after}>
+			{#if best > 0}
+				{@const x1 = sweetX - 8}
+				<path
+					d="M{CX0} {CY1 + 30} V{CY1 + 36} H{x1} V{CY1 + 30}"
+					fill="none"
+					stroke="var(--stage-line)"
+					stroke-width="1.5"
+				/>
+				<Readout id="stiff">
+					{@render txt(x1, CY1 + 54, '← too stiff', 12, { anchor: 'end' })}
+					{@render txt(x1, CY1 + 68, '(underfitting)', 11, {
+						anchor: 'end',
+						muted: true
+					})}
+				</Readout>
+			{/if}
+			{#if best < maxD && xOf(maxD) - xOf(best) >= 70}
+				{@const x0 = sweetX + 8}
+				{@const x1 = xOf(maxD)}
+				<path
+					d="M{x0} {CY1 + 30} V{CY1 + 36} H{Math.max(x0, x1)} V{CY1 + 30}"
+					fill="none"
+					stroke="var(--stage-line)"
+					stroke-width="1.5"
+				/>
+				<Readout id="flexible">
+					{@render txt(x0, CY1 + 54, 'too flexible →', 12)}
+					{@render txt(x0, CY1 + 68, '(overfitting)', 11, { muted: true })}
+				</Readout>
+			{/if}
+		</g>
+	{/if}
 
 	<!-- inset: what each point of the chart looks like -->
 	<Readout id="inset-title">
+		{#snippet narrow()}{@render txt(IX0, 94, 'Fitted curves', 36, { weight: 600 })}{/snippet}
 		{@render txt(IX0, IY0 - 10, 'The examples and the fitted curves', 12, { weight: 600 })}
 	</Readout>
 	<rect
@@ -559,6 +592,33 @@
 		{/each}
 	</g>
 	<Readout id="inset-legend">
+		{#snippet narrow()}
+			<line x1={IX0} x2={IX0 + 52} y1="365" y2="365" stroke="var(--fit-model)" stroke-width="6" />
+			{@render txt(IX0 + 68, 376, `Yours ${degree}`, 36)}
+			<g opacity={after}>
+				{#if best !== degree}
+					<line
+						x1={IX0}
+						x2={IX0 + 52}
+						y1="423"
+						y2="423"
+						stroke="var(--fit-test)"
+						stroke-width="6"
+						stroke-dasharray="11 8"
+					/>
+				{:else}
+					<circle
+						cx={IX0 + 26}
+						cy="423"
+						r="12"
+						stroke="var(--fit-test)"
+						fill="none"
+						stroke-width="5"
+					/>
+				{/if}
+				{@render txt(IX0 + 68, 434, `Best ${best}`, 36)}
+			</g>
+		{/snippet}
 		<line
 			x1={IX0 + 4}
 			x2={IX0 + 24}
@@ -635,6 +695,23 @@
 		</g>
 	</Readout>
 	<Readout id="data-notes">
+		{#snippet narrow()}
+			<g opacity={dataW.current}>
+				{#if noise > 0}
+					<line
+						x1={IX0}
+						x2={IX0 + 52}
+						y1="481"
+						y2="481"
+						stroke="var(--stage-ink-muted)"
+						stroke-width="5"
+						stroke-dasharray="9 6"
+					/>
+					{@render txt(IX0 + 68, 492, 'Noise²', 36)}
+				{/if}
+				{@render txt(IX0, 570, `${AVERAGE} data sets`, 34, { muted: true })}
+			</g>
+		{/snippet}
 		<g opacity={dataW.current}>
 			{@render txt(
 				IX0,
