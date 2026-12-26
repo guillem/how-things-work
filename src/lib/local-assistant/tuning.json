@@ -1,0 +1,312 @@
+{
+	"epoch": 2,
+	"curve": [
+		{
+			"epoch": 0,
+			"train": 5.866298988217213,
+			"dev": 6.003934266137295,
+			"demo": {
+				"text": "The reason the model still runs out of memory is that the model is not fully loaded. The model is loaded into memory, but it is not fully loaded.",
+				"ended": false,
+				"input": 93,
+				"chosen": 32
+			}
+		},
+		{
+			"epoch": 1,
+			"train": 0.3288865504694767,
+			"dev": 0.374704794805558,
+			"demo": {
+				"text": "Files | Check the repository, revision and local files.",
+				"ended": true,
+				"input": 93,
+				"chosen": 12
+			},
+			"sha256": "6d386bf8b24d7a14888d0358f9a917cb4163c4e99d21cfc2a5ffded82635a5ed"
+		},
+		{
+			"epoch": 2,
+			"train": 0.05075968551586886,
+			"dev": 0.09664296615319173,
+			"demo": {
+				"text": "Memory | Allow space for weights and the KV cache.",
+				"ended": true,
+				"input": 93,
+				"chosen": 13
+			},
+			"sha256": "bac9b258b0656746b8ed62827d29ac445cc21214dda45dd2b6e3fba57b9abd3c"
+		},
+		{
+			"epoch": 4,
+			"train": 0.012214704508297756,
+			"dev": 0.10919696727737052,
+			"demo": {
+				"text": "Memory | Allow space for weights and the KV cache.",
+				"ended": true,
+				"input": 93,
+				"chosen": 13
+			},
+			"sha256": "44cddd766f696ef0c26da094586a0761253977c03ec2c72cb33eddf517622015"
+		},
+		{
+			"epoch": 8,
+			"train": 0.0014832849141027107,
+			"dev": 0.10080242633331017,
+			"demo": {
+				"text": "Memory | Allow space for weights and the KV cache.",
+				"ended": true,
+				"input": 93,
+				"chosen": 13
+			},
+			"sha256": "94fe8b8de1ae6182fc05d53d028edc68ae57f4b44e8347af3c78b1f87f043810"
+		},
+		{
+			"epoch": 12,
+			"train": 0.000969687129416671,
+			"dev": 0.09999299721151102,
+			"demo": {
+				"text": "Memory | Allow space for weights and the KV cache.",
+				"ended": true,
+				"input": 93,
+				"chosen": 13
+			},
+			"sha256": "0d3df7b888eada808163792a8f069269fcf548c8ce89a89fd1cc72369446f198"
+		}
+	],
+	"answers": [
+		{
+			"text": "Memory | Allow space for weights and the KV cache.",
+			"ended": true,
+			"input": 93,
+			"chosen": 13
+		},
+		{
+			"text": "Bits | Compare the packed codes, scales and rounding.",
+			"ended": true,
+			"input": 93,
+			"chosen": 13
+		},
+		{
+			"text": "Chat | Inspect the message roles and token sequence.",
+			"ended": true,
+			"input": 93,
+			"chosen": 11
+		},
+		{
+			"text": "Bits | Compare the packed codes, scales and rounding.",
+			"ended": true,
+			"input": 93,
+			"chosen": 13
+		},
+		{
+			"text": "Bits | Compare the packed codes, scales and rounding.",
+			"ended": true,
+			"input": 95,
+			"chosen": 13
+		},
+		{
+			"text": "Memory | Allow space for weights and the KV cache.",
+			"ended": true,
+			"input": 98,
+			"chosen": 13
+		},
+		{
+			"text": "Bits | Compare the packed codes, scales and rounding.",
+			"ended": true,
+			"input": 92,
+			"chosen": 13
+		},
+		{
+			"text": "Files | Check the repository, revision and local files.",
+			"ended": true,
+			"input": 94,
+			"chosen": 12
+		},
+		{
+			"text": "Other | None of these four lessons covers that question.",
+			"ended": true,
+			"input": 87,
+			"chosen": 12
+		},
+		{
+			"text": "Other | None of these four lessons covers that question.",
+			"ended": true,
+			"input": 85,
+			"chosen": 12
+		},
+		{
+			"text": "Bits | Compare the packed codes, scales and rounding.",
+			"ended": true,
+			"input": 89,
+			"chosen": 13
+		},
+		{
+			"text": "Other | None of these four lessons covers that question.",
+			"ended": true,
+			"input": 88,
+			"chosen": 12
+		},
+		{
+			"text": "Memory | Allow space for weights and the KV cache.",
+			"ended": true,
+			"input": 101,
+			"chosen": 13
+		},
+		{
+			"text": "Files | Check the repository, revision and local files.",
+			"ended": true,
+			"input": 92,
+			"chosen": 12
+		},
+		{
+			"text": "Memory | Allow space for weights and the KV cache.",
+			"ended": true,
+			"input": 91,
+			"chosen": 13
+		},
+		{
+			"text": "Memory | Allow space for weights and the KV cache.",
+			"ended": true,
+			"input": 93,
+			"chosen": 13
+		}
+	],
+	"training": [
+		{
+			"question": "Why does my GPU fill when a long conversation grows?",
+			"label": "Memory",
+			"prompt": 89,
+			"pieces": [
+				"Memory",
+				" |",
+				" Allow",
+				" space",
+				" for",
+				" weights",
+				" and",
+				" the",
+				" K",
+				"V",
+				" cache",
+				".",
+				"<|im_end|>"
+			],
+			"loss": [
+				6.3144846, 9.7889547, 11.3941231, 11.685544, 0.8222054, 12.0364037, 1.5550704, 3.6375704,
+				3.0053523, 0.1459462, 0.1013975, 0.9920858, 4.2341304
+			],
+			"after": [
+				0.0558408, 0.0093319, 0.0152649, 0.0100154, 0.0027919, 0.0101225, 0.0008073, 1.29e-5,
+				0.0004751, 0.000211, 0.0005065, 0.0002117, 0.0027388
+			]
+		},
+		{
+			"question": "Which file do I download from the Hub?",
+			"label": "Files",
+			"prompt": 87,
+			"pieces": [
+				"Files",
+				" |",
+				" Check",
+				" the",
+				" repository",
+				",",
+				" revision",
+				" and",
+				" local",
+				" files",
+				".",
+				"<|im_end|>"
+			],
+			"loss": [
+				9.1445351, 9.3982096, 8.3645792, 1.9959637, 5.6032944, 3.8283958, 10.1674671, 6.9049926,
+				8.2650776, 3.5910912, 1.3620957, 2.7091398
+			],
+			"after": [
+				0.137641, 0.0005311, 0.057165, 0.0024333, 0.0027667, 0.0105688, 0.0107006, 0.0060334,
+				0.0075639, 0.0115446, 0.0001409, 0.0039466
+			]
+		},
+		{
+			"question": "How does the app mark a system message?",
+			"label": "Chat",
+			"prompt": 87,
+			"pieces": [
+				"Chat",
+				" |",
+				" Inspect",
+				" the",
+				" message",
+				" roles",
+				" and",
+				" token",
+				" sequence",
+				".",
+				"<|im_end|>"
+			],
+			"loss": [
+				8.6871204, 9.9995975, 11.961071, 3.2108939, 2.5623367, 14.0430117, 1.7903839, 8.664484,
+				6.7553964, 1.5011591, 3.259269
+			],
+			"after": [
+				0.1936014, 0.0047224, 0.0362408, 0.0020288, 0.0335297, 0.0124029, 0.0125148, 0.0431058,
+				0.0132864, 0.0001123, 0.0043327
+			]
+		},
+		{
+			"question": "What does four-bit quantization do to weights?",
+			"label": "Bits",
+			"prompt": 89,
+			"pieces": [
+				"B",
+				"its",
+				" |",
+				" Compare",
+				" the",
+				" packed",
+				" codes",
+				",",
+				" scales",
+				" and",
+				" rounding",
+				".",
+				"<|im_end|>"
+			],
+			"loss": [
+				7.1567917, 0.0204265, 11.7708244, 9.5614262, 3.364536, 8.0279093, 9.2939863, 3.4440672,
+				9.1557026, 2.8441203, 5.6252556, 2.6377034, 5.0113306
+			],
+			"after": [
+				0.023133, 0.0134906, 0.0028654, 0.0025181, 0.0160305, 0.0117661, 0.0167496, 0.0023662,
+				0.0028121, 0.0086714, 0.0072763, 0.0010206, 0.0035934
+			]
+		},
+		{
+			"question": "What makes the sky blue?",
+			"label": "Other",
+			"prompt": 84,
+			"pieces": [
+				"Other",
+				" |",
+				" None",
+				" of",
+				" these",
+				" four",
+				" lessons",
+				" covers",
+				" that",
+				" question",
+				".",
+				"<|im_end|>"
+			],
+			"loss": [
+				12.318512, 9.8328991, 8.3035583, 3.0511909, 2.3742273, 7.0597906, 10.5727768, 6.0820103,
+				3.6335115, 2.5632627, 0.3513029, 0.6975983
+			],
+			"after": [
+				0.3018337, 0.0054497, 0.0095659, 0.0015442, 0.0131529, 0.0058397, 0.0148396, 0.0108341,
+				0.0040644, 0.0002019, 5.03e-5, 0.0007997
+			]
+		}
+	]
+}

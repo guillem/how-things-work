@@ -12,6 +12,20 @@ keeps the first 16 stops in order and adds six. Its 186 steps take an estimated
 6 h 5 min. Each chapter button shows the time from the cards and moves keyboard
 focus to the chapter.
 
+### A first conversation and a practical AI path · in development
+
+The new beginner lesson starts with a question about a capital city and lets
+readers remove the earlier conversation before asking “And France?”. The first
+two practical lessons compare prompts and supervised fine-tuning on the same
+job. They include the real inputs, replies and downloadable practice data.
+
+The [fixed experiment](../scripts/data/local-assistant/README.md) reserved 15
+questions before training. The instruction alone routed none correctly. Adding
+five examples routed three. The selected adapter routed nine with the original
+short instruction. All 15 tuned answers followed the format. Two offline runs
+reproduced the same records. The remaining lessons and path navigation are in
+progress on `main`. The live version above is unchanged.
+
 ### KV caches, looping and quantization · v1.3.11
 
 - **Finding the lessons.** A search for [K-V caches](https://guillem.github.io/how-things-work/?q=k-v+caches)

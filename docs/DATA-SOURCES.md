@@ -1016,3 +1016,61 @@ assert json.load(open(sys.argv[1])) == json.load(open(sys.argv[2]))' \
 The small context limits and timing sliders are teaching scenarios. Derive time to
 first token from the startup allowance and the prompt work. Each further sampled
 ID costs one more decode iteration in this simple, single-sequence replay.
+
+## Following and adapting a chatbot · 2026-12-26
+
+### From the first conversation to a fair test
+
+`how-chatbots-answer` reuses the [local recordings](#chat-formatting-and-local-inference)
+for France, Japan and the follow-up with and without history. Its tiny word counter
+uses only the first two recorded sentences. It illustrates how a clue narrows a choice.
+
+The next experiment starts from the [original SmolLM2-135M-Instruct snapshot](https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac)
+(Apache 2.0) in bfloat16. The model weights have SHA-256
+`5af571cbf074e6d21a03528d2330792e532ca608f24ac70a143f6b369968ab8c`.
+The [questions](../scripts/data/local-assistant/questions.json) are original to this
+project. Commit `b8a728ad` records the protocol and split before training. There are
+80 examples in pairs of rewordings, ten validation questions, 15 test questions and
+a separate demonstration. The four lesson labels and “Other” each have three test
+questions. The demonstration is excluded from all scores.
+
+- [Reproduction steps](../scripts/data/local-assistant/README.md) include the
+  environment, model snapshot, seed, prompts, checkpoint selection and scoring.
+  These scripts run offline after the download. The site does no training or inference.
+- [Prompt recordings](../src/lib/local-assistant/prompts.json) include every generated
+  answer, whether it stopped or hit the 32-token cap. Input counts include role
+  markers. The bare question uses the template’s default system message. The other
+  conditions use the same routing instruction. The longer prompt includes five
+  alternating user and assistant examples, one per class from the training split.
+- [Training records](../src/lib/local-assistant/tuning.json) include five sample token
+  traces, the measured losses and all 16 responses from the selected adapter.
+  Each step predicts the correct next token given the correct prefix. Only answer
+  tokens and the end marker contribute to the mean cross-entropy, in nats. Compare
+  [assistant-only training](https://huggingface.co/docs/trl/en/sft_trainer).
+- The downloadable `practice.jsonl` contains only the 80 training chats in their
+  original order. The `baseline.json` download holds the original replies and scores.
+  GitHub Pages serves both as static files generated in the same build as the lessons.
+
+### What the regular training run measured
+
+We used [low-rank adaptation](https://arxiv.org/abs/2106.09685) on the query and
+value projections in all 30 layers, rank eight and multiplier two. AdamW took
+20 steps per epoch with four conversations per step. Only the small updates
+changed. The validation loss per target token was 6.00393 before training,
+0.37470 after one pass and 0.09664 after two. After four passes, training loss
+had fallen from 0.05076 to 0.01221 while validation loss rose to 0.10920. Of
+the five trained checkpoints, the one at pass two had the best validation loss.
+The [trainer](../scripts/data/local-assistant/train.py) made that selection
+before the [recorder](../scripts/data/local-assistant/record.py) opened the test.
+
+| Setting                               | Correct first word | Correct format | Exact reference |
+| ------------------------------------- | -----------------: | -------------: | --------------: |
+| Instruction                           |               0/15 |           0/15 |            0/15 |
+| Instruction and five examples         |               3/15 |          12/15 |            0/15 |
+| Instruction with the selected adapter |               9/15 |          15/15 |            9/15 |
+
+The exact wording check is strict and does not measure helpfulness. This is a
+small routing exercise with repeated tips. These counts do not estimate general
+model quality. Setting the learned contribution to zero recovered all 16 original
+responses. Two independent runs on the same machine reproduced the same four
+record files byte for byte, including the checkpoint hashes.

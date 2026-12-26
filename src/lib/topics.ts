@@ -1905,6 +1905,15 @@ const explainers: Explainer[] = [
 		accent: '#15869d',
 		steps: 6,
 		minutes: 11
+	},
+	{
+		slug: 'fine-tuning',
+		title: 'Supervised fine-tuning',
+		summary:
+			'Compare a small language model before and after training on 80 examples. Inspect the tokens that taught it a new job, then find the mistakes it still makes.',
+		accent: '#138561',
+		steps: 7,
+		minutes: 15
 	}
 ];
 

@@ -6516,6 +6516,22 @@
 					opacity={1 - i * 0.23}
 				/>{/each}</g
 		>
+	{:else if slug === 'fine-tuning'}
+		<g stroke={accent} fill="none" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"
+			><path d="M25 14V96H176M37 24C54 61 74 78 165 83M37 24C67 80 96 53 127 61L164 48" /><g
+				fill="var(--surface)"
+				><circle cx="37" cy="24" r="6" /><circle cx="127" cy="61" r="6" /><circle
+					cx="164"
+					cy="48"
+					r="6"
+				/><circle cx="165" cy="83" r="6" /></g
+			><path stroke-dasharray="4 5" d="M83 11V96" /><circle
+				cx="83"
+				cy="57"
+				r="6"
+				fill={accent}
+			/></g
+		>
 	{:else}
 		<circle cx="100" cy="60" r="30" fill="none" stroke={accent} stroke-width="2" />
 		<circle cx="100" cy="60" r="5" fill={accent} />

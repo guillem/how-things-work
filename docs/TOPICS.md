@@ -1,6 +1,6 @@
 # Topic catalog
 
-Source of truth for the content of an interactive web learning tool that shows how things work. It defines 208 topics in 11 categories, each built around one interactive graphic. Readers range from curious beginners to university majors.
+Source of truth for the content of an interactive web learning tool that shows how things work. It defines 209 topics in 11 categories, each built around one interactive graphic. Readers range from curious beginners to university majors.
 
 This file covers content only. It does not choose the stack, the visual design or the project layout; take those from the repository's own instructions.
 
@@ -98,7 +98,7 @@ A topic is done when:
 | Space | `space` | 14 |
 | Computing | `computing` | 16 |
 | Information & Networks | `networks` | 17 |
-| Artificial Intelligence | `ai` | 31 |
+| Artificial Intelligence | `ai` | 32 |
 | Energy & Machines | `energy` | 19 |
 
 ## Checklist
@@ -311,6 +311,7 @@ A topic is done when:
 - [x] local-inference
 - [x] how-chatbots-answer
 - [x] prompting-and-evaluation
+- [x] fine-tuning
 
 **Energy & Machines**
 - [x] heat-engines
@@ -2023,7 +2024,7 @@ A topic is done when:
 - **Interaction:** Press train and a small character-level transformer (two layers, a few tens of thousands of weights) learns Tiny Shakespeare live in the page, with a fixed seed: the training and validation cross-entropy fall on a loss curve with smoothed bigram and trigram models' validation scores drawn as horizontal lines, perplexity is read off beside it, and a sample is written every few hundred steps. Change the model width, the context length and the amount of data to load precomputed runs of the same model (trained offline with the same code) and compare them: bigger models end lower, a longer context helps up to a point (8 to 32 characters, not 32 to 64 at this size), and with too little data the two curves split as it starts memorising.
 - **Takeaway:** Training a language model is gradient descent on one number, the average surprise at the next character, and as that number falls the samples go from random letters to plausible spelling to words and line structure.
 - **Prerequisites:** language-models, gradient-descent, ngram-text-models
-- **Related:** compression, scaling-laws, model-downloads
+- **Related:** compression, scaling-laws, model-downloads, fine-tuning
 - **Needs:** Tiny Shakespeare; a tiny char-level transformer trained by the page itself for the default configuration (nanoGPT's character-level configuration is the reference), plus the project's own precomputed loss curves and samples for the other settings, trained offline with the same code; smoothed n-gram baselines counted from the same train/validation split.
 - **Pitfall:** Perplexity is the exponential of the average cross-entropy per token and is comparable only between models with the same tokenizer and the same validation text; a training loss near zero is memorisation, not success. The order in which samples improve is a typical pattern, not a guaranteed sequence.
 
@@ -2045,7 +2046,7 @@ A topic is done when:
 - **Interaction:** Read pairs of continuations that a real small language model wrote for a prompt and click the better one (or let a stated stand-in rater, a scoring rule, answer a hundred pairs at a time); a reward model (a linear layer on 48 principal components of GPT-2's own hidden states for each continuation, fit by the Bradley-Terry rule) updates after every click and scores all the candidates. Slide the KL penalty: the policy, computed exactly as the base model's distribution tilted by exp(reward/beta), drifts from the base model toward the reward model's favourites, and with a small penalty it collapses onto whichever odd continuation the reward model over-rates, reward hacking visible in the ranked list.
 - **Takeaway:** Comparisons train a reward model, and the policy is the base model's distribution pulled toward that reward and held back by a KL leash; loosen the leash and the policy exploits the reward model's mistakes instead of the preferences behind them.
 - **Prerequisites:** language-models, reinforcement-learning, bayes-theorem
-- **Related:** transformers
+- **Related:** transformers, fine-tuning
 - **Needs:** For three prompts, 64 sampled continuations each from GPT-2 small (OpenAI, MIT licence), with GPT-2's mean final hidden state over each continuation reduced to 48 principal components, all precomputed (a reward model is usually a head on the language model's own states, so no separate embedding model is used). The sample is the base model's distribution on the page: π_ref is 1/64 per continuation.
 - **Pitfall:** On this page the policy can only reweight continuations the base model already gives probability to, because the KL-regularised optimum keeps the base model's support; do not generalise that into a claim that RLHF can never change what a model knows. On a finite candidate set that optimum is closed-form, so the page must not pretend PPO is running (a policy-gradient run, labelled as such, may show that it converges to the same optimum); say that DPO is derived from the same closed form. Reward hacking here means over-optimising a learned proxy, not the model 'wanting' to cheat.
 
@@ -2213,6 +2214,17 @@ A topic is done when:
 - **Related:** local-inference
 - **Needs:** Recorded SmolLM2 replies to a separate demonstration and 15 fixed test questions, with the original prompt, examples and scoring protocol.
 - **Pitfall:** The bare question asks for a different job. Exclude it and the demonstration from the prompt scores. A label match does not establish that the explanation is true.
+
+#### fine-tuning
+- **Title:** Supervised fine-tuning
+- **Level:** 2
+- **Kind:** explore
+- **Interaction:** Replay the same input before and after tuning. Build a chat example, inspect the loss on individual reply tokens, compare checkpoints and grade every reserved question.
+- **Takeaway:** Supervised fine-tuning changes predictions by practising desired replies. A lower loss on the practice answers can accompany worse performance on fresh examples.
+- **Prerequisites:** prompting-and-evaluation
+- **Related:** training-a-tiny-language-model, rlhf-alignment
+- **Needs:** Full held-out SmolLM2 replies, training and development losses, answer tokens and token losses before and after a real supervised LoRA run.
+- **Pitfall:** Use the identical prompt and decoding settings for the paired comparison. Exclude the demonstration from evaluation. Separate learning a format from correctness and show errors.
 
 ### Energy & Machines
 

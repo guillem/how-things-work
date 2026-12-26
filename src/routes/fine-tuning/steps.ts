@@ -1,0 +1,101 @@
+import type { ExplainerSpec } from '#lib/explainer/index.ts';
+import { testControl, measureControl, system } from '#lib/local-assistant/routing.ts';
+import { pairControl, epochControl, lookControl, tokenControl } from './model.ts';
+export const spec: ExplainerSpec = {
+	slug: 'fine-tuning',
+	title: 'Supervised fine-tuning',
+	summary:
+		'Compare a small language model before and after training on 80 examples. Inspect the tokens that taught it a new job, then find the mistakes it still makes.',
+	chapters: [
+		{ id: 'teach', title: 'Teach a task' },
+		{ id: 'learn', title: 'Follow the training' },
+		{ id: 'measure', title: 'Try fresh questions' }
+	],
+	steps: [
+		{
+			id: 'before',
+			chapter: 'teach',
+			scene: 'compare',
+			title: 'Same question, different reply',
+			body: `<p>You have the model file, yet it runs out of memory. Which lesson should you read? The first reply goes in circles. Hide the tuned answer, make a prediction, then reveal it.</p>
+<p>We gave SmolLM2 the same instruction and question twice. Between runs we practised 80 examples with it. Starting from a trained model and adjusting it using answers we supply is called <strong>supervised fine-tuning</strong>, or SFT.</p>`,
+			notes: `<p>These are real recordings of SmolLM2-135M-Instruct, using its original chat template. We kept the most likely token each time, stopping at an end marker or 32 new tokens. We added small trainable weights called an adapter. The browser replays the results.</p>
+<p>The exact instruction for both runs was “${system}” There were no worked examples in either prompt. This demo was never counted as a test.</p>`,
+			controls: [{ type: 'toggle', id: 'reveal', label: 'Show the tuned answer', default: true }]
+		},
+		{
+			id: 'pair',
+			chapter: 'teach',
+			scene: 'pair',
+			title: 'Write the answer you want to teach',
+			body: `<p>Build a practice conversation. Start with the same instruction about routing questions. Add a reader’s message. Finally, put the answer you would like to see in the assistant’s place.</p>
+<p>Switch to another example. For this job we wrote one short tip for each of five labels. The model can learn the pattern without learning how to solve every problem behind those questions.</p>
+<p><a href="./practice.jsonl" download="routing-practice.jsonl">Save the 80 training chats (JSON Lines)</a>. Each line holds one conversation.</p>`,
+			notes: `<p>We used 16 questions per label. Each example is a separate conversation. The <a href="../chat-templates/">chat template</a> marks who says what and where each turn ends.</p><p>Here is the full system message. “${system}”</p>`,
+			controls: [
+				pairControl,
+				{
+					type: 'range',
+					id: 'turns',
+					label: 'Build the conversation',
+					min: 1,
+					max: 3,
+					default: 3,
+					format: (n) => ['Instruction', 'Add reader', 'Add answer'][n - 1]
+				}
+			]
+		},
+		{
+			id: 'tokens',
+			chapter: 'learn',
+			scene: 'tokens',
+			title: 'Which predictions earn a correction?',
+			body: `<p>The instruction and question give context. We score each token of the answer, including its end marker. Slide to a token. The model gets the correct earlier pieces as clues, even if it would have guessed something else.</p>
+<p>The bars show the chance it gave that next piece before and after training. Each surprise adds to a penalty called <strong>loss</strong>. A token it almost ruled out costs far more than one it expected.</p>`,
+			notes: `<p>We use the negative natural logarithm of the probability of the target token. The loss is measured in nats. A 50% chance costs about 0.69, a 1% chance about 4.61. Training takes the mean over the answer positions in a batch. We ignore prompt targets and padding. ␣ stands for a space. END marks the end of the turn.</p>`,
+			controls: [pairControl, tokenControl]
+		},
+		{
+			id: 'train',
+			chapter: 'learn',
+			scene: 'training',
+			title: 'What changed after one pass?',
+			body: `<p>We took four examples at a time. For each group the training program measured the loss and nudged the adjustable weights in a direction that should reduce it. Twenty updates covered all 80 examples once. One pass is an <strong>epoch</strong>.</p>
+<p>Move from zero to one pass. The model learned the format and chose Files. After two it chose Memory. Try the later recordings. Can this one question tell you when to stop?</p>`,
+			notes: `<p>We saved a <strong>checkpoint</strong>, a copy of the adjustable weights, at each marked pass. The original weights stayed fixed. We trained a LoRA adapter using the AdamW optimizer. The next lesson opens the adapter.</p>`,
+			controls: [epochControl]
+		},
+		{
+			id: 'choice',
+			chapter: 'learn',
+			scene: 'loss',
+			title: 'When is more practice too much?',
+			body: `<p>We set ten questions aside to choose a checkpoint. Their answers never drove an update. Switch to the close view and compare passes two and four. Practice loss fell again, but the model got a little worse at predicting these fresh answers.</p>
+<p>Of the saved runs, two passes had the lowest average loss on this <strong>validation set</strong>. That’s the checkpoint we chose. We still had 15 untouched questions to test it on.</p>`,
+			notes: `<p>A falling training loss and a rising validation loss can signal <strong>overfitting</strong>. Ten hand-written questions give a noisy estimate. The validation score moved up and down after pass two. The lines join measurements at saved checkpoints. We didn’t measure every intervening pass.</p>`,
+			controls: [
+				lookControl,
+				{ type: 'toggle', id: 'zoom', label: 'Close view of trained checkpoints', default: false }
+			]
+		},
+		{
+			id: 'test',
+			chapter: 'measure',
+			scene: 'compare',
+			title: 'Where did it still go wrong?',
+			body: `<p>Compare the original and the chosen model on every reserved question. Number 8 asks for a train to the coast. “Other” is the right call. Now try 15. What did a request to use a cached file on a flight have to do with the memory budget?</p>
+<p>Both models got just the instruction and the question. The coloured verdict checks the first word against the lesson we picked in advance. Read the rest too. A stock tip can leave the question unanswered.</p>`,
+			controls: [testControl(8)]
+		},
+		{
+			id: 'results',
+			chapter: 'measure',
+			scene: 'tally',
+			title: 'What did training buy us?',
+			body: `<p>With the short instruction alone, correct choices rose from <strong>0 to 9 out of 15</strong>. Adding five examples to the original prompt got three. All 15 tuned replies followed the format, including the six wrong choices.</p>
+<p>Try grading the exact wording. Our tuned model learned a small menu of replies. That can help a support team route questions. It tells us little about its ability to explain a new problem.</p>`,
+			notes: `<p>One small model, one training run and 15 questions make a demonstration. For a real service, measure more questions drawn from actual use and include difficult cases where a wrong suggestion costs time. Once you change the recipe using these results, use fresh questions to test it again.</p>`,
+			controls: [measureControl]
+		}
+	]
+};
