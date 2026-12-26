@@ -1,15 +1,49 @@
 # Status
 
-Last updated 2026-12-26. **[v1.3.8](https://github.com/guillem/how-things-work/actions/runs/51914286504)
+Last updated 2026-12-26. **[v1.3.9](https://github.com/guillem/how-things-work/actions/runs/51918101071)
 is live.** The next suggested work is in the
 [backlog](BACKLOG.md#recommended-order). Open the [dashboard](full-picture.html) for an overview.
 
 ## Current development
 
-The December review and phone chart fixes are live. A follow-up test reproduced a
-scroll jump when a text download finishes after tapping Next. The local fix is under
-validation. The first proposed feature is a four-lesson beginner path through shadows,
-sky colour, clouds and sea breezes.
+The December review and phone fixes are live. The first proposed feature is
+**A day outdoors**, a four-lesson beginner path through shadows, sky colour,
+clouds and sea breezes.
+
+### Phone scrolling · v1.3.9
+
+- **Late downloads.** In the [text model lesson](https://guillem.github.io/how-things-work/ngram-text-models/#write),
+  tapping Next could show the new drawing and then scroll it off screen as the
+  Shakespeare sample arrived. At widths up to 640 px, Chrome now leaves the drawing
+  in place while the playback controls have focus. A regression test holds back the
+  download and checks the entire drawing is visible before and after the text arrives.
+- **Release checks.** Fresh formatting, lint and type checks passed, together with
+  15 workflow, 2,289 model and 4,002 production browser tests.
+- **Returning readers.** A test profile kept its search, dark theme and saved step
+  across the upgrade from v1.3.8. The next step marked the lesson complete. All 30
+  navigation trials on the live site kept the drawing in view at 320 and 390 px.
+- **Walkthroughs.** Chrome Stable 159.0.8154.113 visited all 1,950 steps twice on
+  GitHub Pages, using touch emulation at 320 px in dark mode and the keyboard at
+  1,280 px in light mode. The full drawing stayed visible below the header after
+  all 1,750 taps on Next. Both runs verified 820 related-topic links and 464 internal
+  links in the lesson text, including 250 to specific steps.
+- **Search shortcut.** The first live test run stopped when it pressed `/` while
+  the search field was still disabled. With JavaScript delayed, the catalogue
+  finished loading before search was ready. The shortcut worked once enabled in all
+  five trials. The [test change](https://github.com/guillem/how-things-work/commit/d75cd0220732ac225275fabf5741d3bce49e6675)
+  checks that the field is enabled before pressing `/` and keeps the focus, filter
+  and history checks. All 15 local catalogue tests passed.
+- **Live interactions.** The same 186 tests across 37 files passed on the rerun.
+  This included starting and stopping training in two lessons, sampling points
+  in the diffusion lesson and returning home from two missing URLs. The updated
+  diagrams passed 113 layout and control checks at widths from 320 to 1,280 px.
+  The tokenization comparison passed 12 chart checks. A long emoji example fit
+  from the first frame in all 26 reduced-motion trials.
+- **Accessibility.** Of 68 axe scans, 64 reported no issues. The same two buttons
+  in [Compare answers](https://guillem.github.io/how-things-work/rlhf-alignment/#compare)
+  triggered a serious label warning at both widths in both themes. Chrome exposed
+  the action and number as the name and the full answer as the description.
+  Enter and Space worked. The [voice checks](BACKLOG.md#recommended-order) remain open.
 
 ### Live review · v1.3.8
 
@@ -33,8 +67,9 @@ sky colour, clouds and sea breezes.
 - **Walkthroughs.** Chrome Stable 159.0.8154.113 visited all 1,950 steps with the
   keyboard at 1,280 px and again using touch emulation at 320 px. Both runs found all
   820 related-topic links and 464 internal links in the lesson text, including 250
-  links to individual steps. An extra check of the actual viewport caught the scroll
-  jump above. A screenshot clipped to the stage can scroll it into view first.
+  links to individual steps. Checking the viewport immediately after a tap caught
+  the scroll jump fixed in v1.3.9. A screenshot clipped to the stage can scroll it
+  into view first.
 - **Accessibility.** Checked 17 updated steps at 320 and 1,280 px in light and dark
   themes. Of 68 axe scans, 64 reported no issues. The four remaining scans flagged
   both answer cards in `rlhf-alignment/#compare`. Chrome exposed the action and
@@ -129,6 +164,13 @@ sky colour, clouds and sea breezes.
 
 ## Published site
 
+- The [v1.3.9 release](https://github.com/guillem/how-things-work/actions/runs/51918101071)
+  deployed build `1798271590976` from `7cd53d48` on 2026-12-26. The [live smoke test](https://github.com/guillem/how-things-work/actions/runs/51918101071/job/160520391433)
+  verified the home page, all 200 topics and 455 assets on the first attempt.
+  All 1,625 public files matched the SHA-256 checksums of the tested archive.
+  The two walkthroughs supplied 1,614 files for comparison. Only the version
+  file and ten other files needed separate requests. All 6,267 references in
+  the archive's HTML and stylesheets resolved and the sitemap listed all 201 pages.
 - The [v1.3.8 release](https://github.com/guillem/how-things-work/actions/runs/51914286504)
   deployed build `1798269397619` from `0c091158` on 2026-12-26. A stylesheet
   returned HTTP 503 on the first smoke test. The [smoke test rerun](https://github.com/guillem/how-things-work/actions/runs/51914286504/job/160510090552)

@@ -1,6 +1,6 @@
 # Backlog
 
-## Roadmap after v1.3.8
+## Roadmap after v1.3.9
 
 Reviewed 25–26 December 2026. The [catalogue](TOPICS.md) is complete. Its 200 explainers span
 11 subjects and 1,950 steps. See the [release checks](STATUS.md#published-site) for what
@@ -83,8 +83,9 @@ and try opening a shared link halfway through a reading.
 - **Live verification.** Keep the full browser suite on the production build in CI.
   For an exhaustive check on Pages, space out requests and save completed lessons.
   The December review hit HTTP 429 when live walkthroughs and file checks ran
-  together. A resumable check could key progress to the build version, pause on
-  rate limits and still report every failed request.
+  together. Compare files as Chrome receives them, then fetch only the missing
+  files separately. Save progress by build ID so a run can resume after a rate
+  limit and still report every failed request.
 - **Visual design.** Choose how to show the fusion field line winding around the plasma.
   The earlier attempts are described [below](#open-choices-from-the-original-catalogue).
 - **Model fidelity.** The cochlea model compresses loud sounds less than measurements of the
@@ -109,6 +110,9 @@ and try opening a shared link halfway through a reading.
 
 ### Closed or corrected in this review
 
+- v1.3.9 keeps the new drawing in view when a download finishes after tapping
+  Next on a phone. The regression test delays the Shakespeare sample until the
+  drawing is visible, then checks again after the readouts update.
 - v1.3.8 restored the phone charts for stopping distance, heat delivered and the
   cost of caching. Short labels and previews now identify cards whose full text
   moves below the stage. The heat-pump lesson also explains why strong subcooling

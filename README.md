@@ -91,8 +91,11 @@ Releases happen by tag only: `make release` tags `main` (the next patch version,
 builds the `/how-things-work/` production site once, then runs fresh `make check` alongside
 every browser test on that build (four parallel shards), and deploys that exact tested build
 with GitHub Pages. There is no second build.
-`scripts/verify-live.mjs` waits until the live site serves the new build and checks every page and asset. `make verify` follows the run. Pushing to
-`main` deploys nothing.
+`scripts/verify-live.mjs` waits for the new build ID, then checks the home page, every
+topic linked from it and the scripts, stylesheets and fonts referenced in their HTML.
+The December review also compared every live file with the tested release archive,
+including data and code loaded on demand. See the [live verification results](docs/STATUS.md#published-site).
+`make verify` follows the workflow run. Pushing to `main` deploys nothing.
 
 `make rollback` redeploys the release before the live one (`TO=v1.2.3` picks one) by running
 the same workflow by hand for that tag, including fresh full tests before deploying. Tags are not moved.
