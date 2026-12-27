@@ -91,6 +91,9 @@ test('the Shakespeare counterexample opens on S after exploring another characte
 }) => {
 	await page.goto('./training-a-tiny-language-model/?route=essentials#predict');
 	const cursor = page.getByRole('slider', { name: 'Character' });
+	// The static page shows a disabled slider before the interactive reading loads.
+	await expect(cursor).toBeEnabled();
+	await expect(readouts(page)).toContainText('“↵” · 1.3% chance');
 	await cursor.press('ArrowRight');
 	await cursor.press('ArrowRight');
 	await expect(readouts(page)).toContainText('“o”');
