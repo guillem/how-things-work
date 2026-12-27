@@ -29,7 +29,7 @@
 		totals as totalsOf
 	} from '../tiny';
 
-	let { step, t, params, reduced }: StageProps = $props();
+	let { step, t, params, reduced, firstPass }: StageProps = $props();
 
 	const mode = $derived(
 		String(step.hints?.mode ?? 'recompute') as 'recompute' | 'cache' | 'compare'
@@ -248,7 +248,7 @@
 			{yTicks}
 			yFormat={yFmt}
 			xLabel="position"
-			yLabel="FLOPs per character"
+			yLabel={firstPass ? 'operations per character' : 'FLOPs per character'}
 		/>
 		<path
 			d={recomputeBars}
@@ -281,7 +281,9 @@
 				id="now"
 				order={2}
 				label="This character"
-				value="{big(flops(row.recompute))} FLOPs, {kb(bytesMoved(row.recompute))} of weights read"
+				value={firstPass
+					? `${big(flops(row.recompute))} operations`
+					: `${big(flops(row.recompute))} FLOPs, ${kb(bytesMoved(row.recompute))} of weights read`}
 			>
 				<Label
 					x={X0}
@@ -289,9 +291,9 @@
 					anchor="start"
 					size={13}
 					tabular
-					text="this character: {big(flops(row.recompute))} FLOPs (all {p} positions), {kb(
-						bytesMoved(row.recompute)
-					)} of weights read"
+					text={firstPass
+						? `Processing all ${p} positions again takes ${big(flops(row.recompute))} operations`
+						: `this character: ${big(flops(row.recompute))} FLOPs (all ${p} positions), ${kb(bytesMoved(row.recompute))} of weights read`}
 				/>
 			</Readout>
 		{:else}
@@ -299,7 +301,9 @@
 				id="now"
 				order={2}
 				label="With the cache"
-				value="{big(flops(row.cached))} FLOPs (recomputing: {big(flops(row.recompute))})"
+				value="{big(flops(row.cached))} {firstPass ? 'operations' : 'FLOPs'} (recomputing: {big(
+					flops(row.recompute)
+				)})"
 				color="var(--kv-compute)"
 			>
 				<Label
@@ -308,29 +312,29 @@
 					anchor="start"
 					size={13}
 					tabular
-					text="this character with the cache: {big(flops(row.cached))} FLOPs, recomputing: {big(
-						flops(row.recompute)
-					)}"
+					text="this character with the cache: {big(flops(row.cached))} {firstPass
+						? 'operations'
+						: 'FLOPs'}, recomputing: {big(flops(row.recompute))}"
 				/>
 			</Readout>
-			<Readout
-				id="bytes"
-				order={3}
-				label="Bytes read"
-				value="{kb(row.cached.weightBytes)} of weights + {kb(row.cached.cacheBytes)} of cache"
-			>
-				<Label
-					x={X0}
-					y={592}
-					anchor="start"
-					size={12}
-					muted
-					tabular
-					text="bytes read: {kb(row.cached.weightBytes)} of weights + {kb(
-						row.cached.cacheBytes
-					)} of cache (recomputing: {kb(row.recompute.weightBytes)} of weights)"
-				/>
-			</Readout>
+			{#if !firstPass}<Readout
+					id="bytes"
+					order={3}
+					label="Bytes read"
+					value="{kb(row.cached.weightBytes)} of weights + {kb(row.cached.cacheBytes)} of cache"
+				>
+					<Label
+						x={X0}
+						y={592}
+						anchor="start"
+						size={12}
+						muted
+						tabular
+						text="bytes read: {kb(row.cached.weightBytes)} of weights + {kb(
+							row.cached.cacheBytes
+						)} of cache (recomputing: {kb(row.recompute.weightBytes)} of weights)"
+					/>
+				</Readout>{/if}
 		{/if}
 	{:else if comparison}
 		{@const c = comparison}
@@ -437,7 +441,7 @@
 				r: totals.fr,
 				k: totals.fc,
 				f: big,
-				unit: 'FLOPs'
+				unit: firstPass ? 'operations' : 'FLOPs'
 			},
 			{
 				id: 'bytes',
@@ -464,7 +468,11 @@
 						anchor="start"
 						size={32}
 						weight={700}
-						text={g.id === 'flops' ? 'Arithmetic · FLOPs' : 'Bytes moved'}
+						text={g.id === 'flops'
+							? firstPass
+								? 'Operations'
+								: 'Arithmetic · FLOPs'
+							: 'Bytes moved'}
 					/>
 				{/snippet}
 				<Label x={X0 - 6} y={g.y} anchor="start" size={14} weight={700} text={g.title} />

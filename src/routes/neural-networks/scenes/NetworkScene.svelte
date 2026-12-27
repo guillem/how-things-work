@@ -27,7 +27,7 @@
 	} from './shared';
 	import { Label } from '#lib/draw/index.ts';
 
-	let { step, t, params, reduced }: StageProps = $props();
+	let { step, t, params, reduced, firstPass }: StageProps = $props();
 
 	const s = $derived(setup(step, params));
 	const run = $derived(runFor(s.spec));
@@ -133,16 +133,19 @@
 	);
 	const verdict = $derived.by(() => {
 		if (diverged) return 'diverged: the steps were too big and the weights blew up';
-		if (solvedAt >= 0) return `first got every point right at epoch ${solvedAt}`;
+		if (solvedAt >= 0)
+			return `first got every point right at ${firstPass ? 'pass' : 'epoch'} ${solvedAt}`;
 		if (k === 0) return 'random weights: training starts…';
 		if (k >= MAX_EPOCHS) {
 			const best = Math.round(100 * Math.max(...run.accuracies));
-			return `after ${MAX_EPOCHS} epochs: still ${run.data.length - right} wrong (best ${best}%)`;
+			return `after ${MAX_EPOCHS} ${firstPass ? 'passes' : 'epochs'}: still ${run.data.length - right} wrong (best ${best}%)`;
 		}
 		return 'training…';
 	});
 	const arch = $derived(
-		`${sizes.join(' → ')}${sizes.length > 2 ? ` · ${ACT_NAMES[s.spec.act]}` : ''} · η = ${s.spec.lr}`
+		firstPass
+			? `2 inputs → ${sizes.length > 2 ? sizes[1] + ' hidden → ' : ''}1 output · learning rate ${s.spec.lr}`
+			: `${sizes.join(' → ')}${sizes.length > 2 ? ` · ${ACT_NAMES[s.spec.act]}` : ''} · η = ${s.spec.lr}`
 	);
 	const collapsed = $derived(s.spec.act === 'linear' && sizes.length > 2);
 
@@ -313,17 +316,36 @@
 		<Label x={L.x + L.w} y={guessY - 5} text="50/50 guess" anchor="end" size={11} muted />
 		<Label x={L.x} y={L.y + L.h + 16} text="0" anchor="middle" size={11} muted />
 		<Label x={L.x + L.w} y={L.y + L.h + 16} text={String(xMax)} anchor="middle" size={11} muted />
-		<Label x={L.x + L.w / 2} y={L.y + L.h + 30} text="epoch →" anchor="middle" size={12} muted />
-		<Label anchor="start" x={L.x - 44} y={L.y - 10} text="loss (cross-entropy)" size={12} muted />
+		<Label
+			x={L.x + L.w / 2}
+			y={L.y + L.h + 30}
+			text={firstPass ? 'pass →' : 'epoch →'}
+			anchor="middle"
+			size={12}
+			muted
+		/>
+		<Label
+			anchor="start"
+			x={L.x - 44}
+			y={L.y - 10}
+			text={firstPass ? 'average penalty' : 'loss (cross-entropy)'}
+			size={12}
+			muted
+		/>
 	</Readout>
 
 	<!-- readouts -->
-	<Readout id="epoch" order={1} label="Epoch" value="{k} · loss {fmt(loss)}">
+	<Readout
+		id="epoch"
+		order={1}
+		label={firstPass ? 'Pass through the examples' : 'Epoch'}
+		value="{k} · loss {fmt(loss)}"
+	>
 		<Label
 			anchor="start"
 			x={448}
 			y={472}
-			text="epoch {k} · loss {fmt(loss)}"
+			text="{firstPass ? 'pass' : 'epoch'} {k} · loss {fmt(loss)}"
 			size={15}
 			weight={600}
 		/>

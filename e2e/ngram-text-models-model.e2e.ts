@@ -2,6 +2,8 @@
 // independent counts (plain string searches) rather than the model's own sorted index. Runs in Node.
 import { expect, test } from '@playwright/test';
 import { readFileSync } from 'node:fs';
+import { compare } from '../src/lib/ai-path/shakespeare';
+import { passage } from '../src/routes/training-a-tiny-language-model/runs';
 import {
 	Alphabet,
 	MAX_N,
@@ -184,4 +186,31 @@ test.describe('held-out text', () => {
 		expect(p10k[10]).toBeGreaterThan(0.98);
 		expect(p1m[10]).toBeGreaterThan(0.74);
 	});
+});
+
+test('a held-out speech contains a familiar line break, a new continuation and a letter counting gets right', () => {
+	expect(heldOut).toContain(passage);
+	expect(train).not.toContain(passage);
+	const line = compare(model, 'BAPTISTA:');
+	expect(line.actual).toBe('\n');
+	expect(line.hits).toBe(6);
+	expect(line.counts.total).toBe(6);
+	expect(line.run[0].probability).toBeCloseTo(0.0128, 4);
+	expect(line.run.find((c) => c.step === 100)?.probability).toBeCloseTo(0.858, 3);
+	expect(line.run.at(-1)?.probability).toBeCloseTo(0.9736, 4);
+	expect(line.run.at(-1)?.loss).toBeCloseTo(0.03, 2);
+
+	// Independently look through the training text for the full speaker label
+	// and initial G. All three are also the matches for the last ten characters.
+	const word = compare(model, 'BAPTISTA:\nG');
+	expect(train.match(/BAPTISTA:\nG\w+/g)).toEqual(Array<string>(3).fill('BAPTISTA:\nGentlemen'));
+	expect(word.actual).toBe('o');
+	expect(word.hits).toBe(0);
+	expect(word.counts.total).toBe(3);
+	expect(word.run.at(-1)?.probability).toBeCloseTo(0.7045, 4);
+
+	const name = compare(model, 'BAPTI');
+	expect(name.actual).toBe('S');
+	expect(name.hits).toBe(name.counts.total);
+	expect(name.run.at(-1)!.probability).toBeLessThan(name.run[0].probability);
 });

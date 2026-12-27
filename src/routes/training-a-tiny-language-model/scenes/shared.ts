@@ -22,12 +22,12 @@ export const atOf = (p: Params) => Math.max(0, Math.min(STEPS, Math.round(num(p.
 export const nats = (v: number) => v.toFixed(2);
 /** A thousands-separated whole number. */
 export const int = (v: number) => Math.round(v).toLocaleString('en-US');
-/** A probability as a percentage (one decimal under 10%). */
-export function pct(p: number): string {
+/** Match the Shakespeare comparison on both pages. The loop's small boxes have less room. */
+export function pct(p: number, compact = false): string {
 	const v = p * 100;
 	if (v < 0.1) return '<0.1%';
 	if (v > 99.9) return '>99.9%';
-	return v < 10 ? `${v.toFixed(1)}%` : `${Math.round(v)}%`;
+	return compact && v >= 10 ? `${Math.round(v)}%` : `${v.toFixed(1)}%`;
 }
 /** A character as the stage shows it: a space as ␣, a line break as ↵. */
 export const visible = (c: string) => (c === ' ' ? '␣' : c === '\n' ? '↵' : c);

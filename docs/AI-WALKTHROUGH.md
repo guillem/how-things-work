@@ -7,6 +7,61 @@ Try these three experiments in the [language-model path](https://guillem.github.
 The links open the relevant steps. No installation or model download is needed.
 Leave the controls at their defaults unless the experiment asks you to change them.
 
+## Choose a route
+
+The route picker is in this checkout. Open **How a language model works**
+in the catalogue and choose **Essentials** or expand **Short routes by goal**.
+The times below include the opening chat. The last step of that chat also
+offers a way forward, with the time or steps left from there.
+
+| Route              | Length                           | What to try                                                                                                                                      |
+| ------------------ | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Essentials         | 22 lessons, 100 steps            | Follow a prediction from training to a working assistant. Open **Go deeper** for the maths or **Full lesson at this step** for every experiment. |
+| Understand a chat  | 29 min                           | Ask “And France?” twice. Which information changed?                                                                                              |
+| Run it locally     | 1 h 17 min                       | Find a model file, budget its memory and explain why the reply stopped.                                                                          |
+| Change replies     | 35 min                           | Compare the original prompt, a prompt with examples and a trained adapter on the same 15 questions.                                              |
+| Build an assistant | 1 h 17 min                       | Look up evidence, check a quotation, call a calculator and test the edited file.                                                                 |
+| All lessons        | 31 lessons, 247 steps, 8 h 5 min | Explore the full sequence, including positional encoding, scaling, preference learning and speculative decoding.                                 |
+
+In Essentials, open **Go deeper** to see a derivation. When a diagram has
+introductory labels, its formulas reappear without moving the controls.
+Close the explanation to return to the shorter version.
+
+Use the five buttons under **How a reply forms** to revisit the same SmolLM2
+recording. The ID for “ Japan” tells the program which row to fetch. The
+576 numbers in that row help the model process the question. A percentage
+on the final list tells us how likely a possible next token is. When you
+reach GPT-2, ask what the 92% for “animal” measures. It is the share of
+one attention head’s mix when processing “it”.
+
+## What changes when the words stay the same?
+
+Finish **Counting machines that write**. Try **First word** in the Shakespeare
+experiment. The play reads `BAPTISTA:`, a line break and `G`. Guess the
+next letter before moving the slider. Is the trained model always better?
+
+<details>
+<summary>Compare three characters in the same held-out line</summary>
+
+| Gap             | Actual next character | Matches continuing that way | Before practice | 100 steps | 3,000 steps |
+| --------------- | --------------------- | --------------------------: | --------------: | --------: | ----------: |
+| After the colon | Line break            |                      6 of 6 |            1.3% |     85.8% |       97.4% |
+| First word      | `o`                   |                      0 of 3 |            1.7% |     27.6% |       70.5% |
+| Name            | `S`                   |                      6 of 6 |            1.7% |      3.6% |        0.5% |
+
+The three matches for the first word all continue with “Gentlemen”. This
+line starts “Good”. The model changed its weights by practising on other
+lines. Its guess for `o` improved, while the one for `S` eventually got
+worse. The average penalty over many examples is what matters for training.
+Compare the same gaps at characters 9, 11 and 5 in **Training a tiny language
+model**. Open **How we compared them** to jump there with the same letter
+and training step already selected. [How the measurements were made](DATA-SOURCES.md#one-line-two-predictors).
+
+Now remove a message from the opening conversation. This time the model’s
+weights stayed fixed. The app changed the text it supplied.
+
+</details>
+
 ## 1. Quantization · What fits in a byte?
 
 Open [two weights in one byte](https://guillem.github.io/how-things-work/weight-quantization/#nibbles).

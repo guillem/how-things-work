@@ -87,6 +87,13 @@ export const spec: ExplainerSpec = {
 			hints: { phase: 'merge' },
 			duration: 30,
 			controls: [merges, play],
+			prediction: {
+				question:
+					'A pair occurs once in this little text. If we keep merging even the one-off pairs, what can happen?',
+				choices: ['We can memorise the whole text', 'We can only learn repeated words'],
+				answer: 0,
+				why: 'Joining one-off pairs could eventually give this whole example one ID. A reusable vocabulary needs pieces that appear again.'
+			},
 			body: `
 <p>The most frequent pair becomes a new token, number 256, and replaces the pair everywhere in the text. Then the pairs are counted again, now including pairs with the new token, and the next winner becomes token 257. Each merge adds one token to the vocabulary.</p>
 <p>Move the slider, or press play. Hamlet's first merges are ␣t, then <em>he</em>, ␣a, then ␣t + <em>o</em> = ␣to; by the eighth, ␣t + <em>he</em> = ␣the. Pieces that occur often are soon a single token; rare ones stay in fragments.</p>

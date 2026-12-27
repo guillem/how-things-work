@@ -82,7 +82,15 @@ export const spec: ExplainerSpec = {
 			hints: { mode: 'base' },
 			duration: 30,
 			controls: [question],
+			prediction: {
+				question:
+					'A reviewer chooses one of two replies. Did they supply the words the model should have written?',
+				choices: ['Yes, a demonstration', 'They supplied a preference'],
+				answer: 1,
+				why: 'A preference says which reply the reviewer likes better. In supervised fine-tuning, the example includes an answer to practise predicting.'
+			},
 			body: `
+<p>In the Shakespeare experiment, the next letter in the play supplied the answer. Here the same question can have several good replies. We can write one answer to practise, or compare two replies and say which we prefer. How could a model learn from a comparison?</p>
 <p>A <a href="../language-models/">language model</a> straight out of pre-training is a ${BASE}: it continues text. Give GPT-2 small (124 million weights, OpenAI 2019) “Q: How can I fall asleep faster? A:” and it writes something that looks like an answer, one token at a time, each drawn from its predicted distribution. Here it has written 64 answers to each of three questions, each stopped at a new line, at the end of a sentence once it has six words, or after 40 tokens. Some help, many wander off: one is about running sprints.</p>
 <p>Those 64 answers are all the page works with. Since they were drawn from GPT-2, they are a sample of its distribution: on this set, the base model gives each one probability 1/64, the 64 equal tiles. Turning a base model into an assistant means moving that probability towards the answers people prefer, without breaking what the model already does well.</p>`,
 			notes: `<p>The answers were sampled from the 40 most likely tokens at each step (top-k 40, as in OpenAI's published GPT-2 samples) at temperature 1, so π_ref here is “GPT-2 sampled that way”. Each answer's own probability under GPT-2 is tiny (around e<sup>−40</sup> for a sentence) and varies hugely with its length; on a sample, the right weight for each draw is 1/64, the way a histogram weights its points. Real systems first fine-tune the base model on written demonstrations (supervised fine-tuning) before RLHF; this page starts from the base model to keep the steps apart.</p>`

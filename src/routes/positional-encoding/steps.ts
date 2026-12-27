@@ -117,6 +117,13 @@ export const spec: ExplainerSpec = {
 			hints: { mask: false },
 			duration: 26,
 			controls: [shuffle],
+			prediction: {
+				question:
+					'In this example every word sees every other word. Swap “dog” and “man” without adding position information. Does the output for “dog” change?',
+				choices: ['It changes', 'It moves unchanged'],
+				answer: 1,
+				why: 'The same query meets the same set of keys and values. The mask and position signals on the next screens change what a token can tell about order.'
+			},
 			body: `
 <p>The <a href="../transformers/">transformers</a> page showed GPT-2's learned position vectors: one per position, set by training. This page is about two schemes that are designed instead, and about the algebra that makes them work. First, why a transformer needs one at all.</p>
 <p>An attention head turns each token into a query, a key and a value, and gives each token the average of all the values, weighted by softmax(q·k / √d). Nothing in that formula says where a token stands. The stage runs one head over “the dog bit the man”, without a mask, so every word sees every word. Below each word, the six bars are its output.</p>

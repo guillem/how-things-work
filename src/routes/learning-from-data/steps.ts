@@ -77,6 +77,8 @@ export const spec: ExplainerSpec = {
 			hints: { phase: 'points' },
 			duration: 16,
 			controls: [fresh],
+			essential: `<p>Start with a prediction we can draw. Each dot is an example. Pick a place along the bottom. How high should the next dot sit?</p>
+<p>These dots come from a hidden rule with some random variation. Try a new set of examples. What stays similar?</p>`,
 			body: `
 <p>A chatbot predicts the next piece of text. How can <strong>examples</strong> teach it to predict something new? Start with a prediction we can draw. Given a spot along the bottom of the chart, how high should the next dot go?</p>
 <p>Each dot is one example: an input along the bottom (<i>x</i>) and the measured output up the side (<i>y</i>) — think of the temperature on a day and how much a plant grew, or the size of a house and its price. The examples follow a pattern, but each one is a little off: measurements are noisy.</p>
@@ -90,6 +92,8 @@ export const spec: ExplainerSpec = {
 			hints: { phase: 'line' },
 			duration: 18,
 			controls: [fresh],
+			essential: `<p>The computer fits a straight line to the dots. Two settings decide where it goes. One tilts it and the other moves it up or down.</p>
+<p>Pull a dot away from the others. See how the line changes its predictions even for the dots you left alone.</p>`,
 			body: `
 <p>The simplest rule is a straight line: output = <i>a</i> × input + <i>b</i>. This is a <dfn data-def="A rule with adjustable settings (parameters) that turns an input into a predicted output.">model</dfn> with two settings, the slope <i>a</i> and the height <i>b</i>. <strong>Learning</strong> means choosing the settings that fit the examples best.</p>
 <p>Drag any dot and watch the line follow: the computer re-fits it instantly. Pull one dot far away and see how much a single odd example can tilt the line.</p>`
@@ -102,6 +106,14 @@ export const spec: ExplainerSpec = {
 			hints: { phase: 'error' },
 			duration: 18,
 			controls: [fresh],
+			prediction: {
+				question:
+					'A bendier curve fits the practice dots more closely. Will it always predict new dots better?',
+				choices: ['Always', 'It can get worse'],
+				answer: 1,
+				why: 'A curve can follow random bumps in the examples. On the next screen, compare the hollow dots with the solid ones.'
+			},
+			essential: `<p>Look at the gap between each dot and the line. A big gap makes a big square. The average area of the squares gives us one number to improve, called the <strong>loss</strong>. Here, a smaller number means closer predictions.</p>`,
 			body: `
 <p>“Best” needs a number. For each example, the gap between the dot and the line is the model's <strong>error</strong> on it. Square each gap — so that misses above and below both count, and big misses count a lot — and average them. That is the <dfn data-def="The average of the squared differences between a model's predictions and the measured outputs.">mean squared error</dfn>.</p>
 <p>The squares drawn on the gaps are exactly those numbers. The best line is the one that makes their average as small as possible — the <dfn data-def="Choosing a model's settings to minimise the sum of squared errors; for a straight line there is an exact formula.">least-squares</dfn> fit, a method used since Gauss and Legendre around 1800.</p>`
@@ -142,6 +154,8 @@ export const spec: ExplainerSpec = {
 			hints: { phase: 'test' },
 			duration: 20,
 			controls: [degree, fresh],
+			essential: `<p>The curve learns from the solid dots. We saved the hollow ones to see how well it predicts new examples. Turn up flexibility. Can you make the errors on the solid dots shrink while the errors on the hollow dots grow?</p>
+<p>We can do the same check with writing. Hide part of a play, learn from the rest and try to guess the next letter.</p>`,
 			body: `
 <p>A real learner never sees the true curve. So how can we tell a good fit from an overfit one? <strong>Hold some examples back.</strong></p>
 <p>We fit the model to the solid dots only. The hollow dots form a <dfn data-def="Examples kept out of training to measure how well a model predicts new cases.">test set</dfn>. How far does the curve miss them by? The <strong>test error</strong> gives us an estimate of how well this model predicts new cases.</p>

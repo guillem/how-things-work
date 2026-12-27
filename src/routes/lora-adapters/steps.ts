@@ -17,6 +17,13 @@ export const spec: ExplainerSpec = {
 			chapter: 'update',
 			scene: 'branch',
 			title: 'How did we tune a frozen model?',
+			prediction: {
+				question:
+					'The base table stays fixed. We switch the trained adapter off for the same question. Which correction remains active?',
+				choices: ['The learned correction', 'None'],
+				answer: 1,
+				why: 'The extra tables add their correction beside the original. Turning that branch off leaves the base calculation. Try switching it on the last screen.'
+			},
 			body: `<p>Inside our model a table of weights turns a row of numbers into a new row. We froze the table. Beside it we put two smaller tables, A and B. They learn a correction to add to the original result. Together they form a <strong>LoRA adapter</strong>.</p>
 <p>Switch from the start to the trained version. At the start every entry in B was zero. Even with random numbers in A the correction was zero. What changed after two passes through the chats?</p>`,
 			notes: `<p>LoRA stands for low-rank adaptation. For one input coordinate set to one and the rest set to zero, we follow its contribution to one output. This example uses the first entry in the final layer’s query projection. We display the mathematical effect of the two branches. The runner can add them without writing a new table of weights.</p>`,

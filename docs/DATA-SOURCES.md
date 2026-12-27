@@ -1235,3 +1235,30 @@ one change or rank products. For larger examples of the surrounding
 software, see the [Codex agent loop](https://openai.com/index/unrolling-the-codex-agent-loop/),
 [Claude Code’s context and tools](https://code.claude.com/docs/en/how-claude-code-works)
 and [subagent contexts](https://code.claude.com/docs/en/sub-agents).
+
+## One line, two predictors
+
+The [Shakespeare comparison](../src/lib/ai-path/shakespeare.ts) uses the
+existing Tiny Shakespeare split and the [recorded training run](../src/routes/training-a-tiny-language-model/runs.ts).
+The line `BAPTISTA:↵Good morrow, neighbour ` is in the last tenth, with
+`↵` standing for a newline. At characters 9, 11 and 5, use the actual
+prefix of that length to predict the next character. The first recorded
+probability is for character 1, so a prefix of length `n` uses entry `n − 1`.
+The [experiment](AI-WALKTHROUGH.md#what-changes-when-the-words-stay-the-same)
+uses the saved probabilities at 11 checkpoints. The slider indexes the
+recordings, which are unevenly spaced in training time. Each penalty in nats
+is the negative natural logarithm of the stored probability, before display rounding.
+
+The counter uses the first 90% of the plays, a maximum window of ten
+characters and successively shorter suffixes if a match is missing.
+The network can use 32 characters. In the first-word example all three
+matches for the last ten characters also match the whole eleven-character
+prefix. All continue with “Gentlemen”. The line in the test text starts
+with “Good”. These three gaps illustrate differences in individual
+predictions. They do not measure which method performs better overall.
+
+The path diagram reuses the [SmolLM2 conversation](#from-the-first-conversation-to-a-fair-test)
+and [file metadata](#model-files-and-quantization). The icons describe the
+operations. Only the inputs, file dimensions and model predictions come from
+the recording or file. The prediction prompts and four help desk decisions
+are teaching questions. They introduce no new model runs.

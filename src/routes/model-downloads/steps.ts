@@ -18,7 +18,9 @@ export const spec: ExplainerSpec = {
 			chapter: 'choose',
 			title: 'Which download button?',
 			scene: 'hub',
-			body: `<p>You want a small model that can answer a question on your laptop. On Hugging Face, search for <strong>SmolLM2-135M-Instruct</strong>. Why do several results have nearly the same name?</p>
+			essential: `<p>Meet SmolLM2, the model that answered the opening chat. <strong>135M</strong> means roughly 135 million learned numbers. <strong>Instruct</strong> means it had extra practice following instructions.</p>
+<p>Hugging Face hosts collections of files called repositories. Switch publishers. One shares the original model and the other packages it for a different program.</p>`,
+			body: `<p>You want a small model that can answer a question on your laptop. On Hugging Face, search for <strong>SmolLM2-135M-Instruct</strong>. Here “135M” means about 135 million learned numbers. “Instruct” means extra training to respond to instructions. You can try every screen without installing anything.</p>
 <p>The name before the slash tells you who published the files. Switch from <a href="https://huggingface.co/${original.repo}/tree/${original.revision}">the original team</a> to <a href="https://huggingface.co/${conversion.repo}/tree/${conversion.revision}">a community conversion</a>. Each <dfn data-def="A versioned collection of files under one owner and name on the Hub.">repository</dfn> offers choices. You usually need only a few of its files.</p>`,
 			notes: `<p>135M rounds the count of learned numbers to millions. A base model learns to continue text. An Instruct model gets extra training to respond to instructions. A conversion repackages the trained model and may round its numbers.</p><p>Read the model card for the intended use, licence and limitations. Check who made the conversion and which original it names. Both examples are public and list Apache 2.0. Other models can require access approval. File counts here include supporting files at the linked revisions.</p>`,
 			controls: [
@@ -39,6 +41,8 @@ export const spec: ExplainerSpec = {
 			chapter: 'choose',
 			title: 'Match the files to the program',
 			scene: 'hub',
+			essential: `<p>A <strong>runtime</strong> is the program that runs the model. It needs the weights, instructions on how to connect them and a tokenizer to turn text into IDs.</p>
+<p>Try both programs. Transformers usually expects several files. For llama.cpp one compatible GGUF file can hold all three. Choose Q4_0, a smaller version.</p>`,
 			body: `<p>A <dfn data-def="The program that reads the model and performs its calculations.">runtime</dfn> turns the downloaded numbers into a working model. Try both programs with just the weights. What else do they need?</p>
 <p>For the usual Transformers folder, take the weights, settings and tokenizer files together. For llama.cpp, one compatible <strong>GGUF</strong> here already contains all three. Pick <strong>Q4_0</strong>, a compact version. The other GGUF sizes are alternatives.</p>`,
 			notes: `<p>The six-file example includes model.safetensors, config.json, generation_config.json, tokenizer.json, tokenizer_config.json and special_tokens_map.json. Other models can split weights into numbered shards. Use the index and all required shards together.</p><p>These are the standard loading routes for this example. <a href="https://huggingface.co/docs/transformers/gguf">Transformers can also import some GGUFs</a> through a separate conversion path. An adapter labelled LoRA generally needs its matching base model too.</p>`,
@@ -82,6 +86,13 @@ export const spec: ExplainerSpec = {
 			chapter: 'save',
 			title: 'How long will it take?',
 			scene: 'transfer',
+			prediction: {
+				question:
+					'You saved only Q4_0. You go offline and request Q8_0 from the same repository. Can the download cache supply it?',
+				choices: ['Yes', 'No'],
+				answer: 1,
+				why: 'These are two different files. The cache can reuse the saved Q4_0 file offline. Try both requests on the next screen.'
+			},
 			body: `<p>Slide the link speed. An internet plan quotes <strong>bits</strong> per second, but the file is measured in <strong>bytes</strong>. Each byte takes eight bits. At 100 megabits per second the file alone takes about 7.4 seconds.</p>
 <p>The animation compresses time. The command below really downloads about <strong>92 MB</strong> if missing and prints the file’s path. The page itself downloads no model.</p>`,
 			command: { label: 'Save Q4_0 · same folder', text: download },
@@ -104,6 +115,8 @@ export const spec: ExplainerSpec = {
 			chapter: 'use',
 			title: 'Where did the file go?',
 			scene: 'cache',
+			essential: `<p>The <strong>download cache</strong> keeps a file on disk. Try opening the saved Q4_0 file with the network off. Now ask for Q8_0. A link can point to an existing copy but cannot supply a missing file.</p>
+<p>The KV cache has a different job. It saves calculation results while a conversation runs. Opening a downloaded file does not restore an old conversation.</p>`,
 			body: `<p>Start each trial with Q4_0 saved. On a system with file links, the <dfn data-def="A local store of downloads that later requests can reuse.">cache</dfn> stores the bytes in a blob. The filename under <code>snapshots</code> points to it. Following that link uses one copy of the contents.</p><p>Request Q8_0 instead. With the network off, the new file is missing. Switch back to Q4_0. It still works.</p>`,
 			notes: `<p>A request online can check metadata even if the weights are already there. A second revision pointing to identical content can reuse the same blob. On systems without link support the <a href="https://huggingface.co/docs/huggingface_hub/guides/manage-cache">cache layout</a> can differ. The counter tracks model payloads only. Different caches, partial downloads and transfer chunks can use extra space.</p>`,
 			controls: [

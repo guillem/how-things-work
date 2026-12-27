@@ -24,7 +24,8 @@ export const spec: ExplainerSpec = {
 			chapter: 'find',
 			scene: 'split',
 			title: 'Give the model a page to read',
-			body: `<p>You want a precise number from our memory lesson. How much space does a 1,024-slot cache need? Instead of trying to teach the model each number, a program can look up the relevant text and send it with your question.</p>
+			body: `<p>New job for the help desk. Instead of choosing a lesson, we want a number from it. A cache <strong>slot</strong> holds the saved keys and values for one token position.</p>
+<p>How much space does a 1,024-slot cache need? A program can look up the relevant text and send it with your question.</p>
 <p>This is <strong>retrieval-augmented generation</strong>, or RAG. We took two excerpts from each of four lessons. Split each pair into passages. Keep a link to the original step so a reader can check it later.</p>`,
 			notes: `<p>Open the eight source steps in the site. ${library.map(sourceLink).join(' · ')}.</p>
 <p>These are real excerpts selected for the exercise. A real collection can have thousands of passages. Splitting in the wrong place can separate a number from the conditions that make it true.</p>`,
@@ -44,6 +45,13 @@ export const spec: ExplainerSpec = {
 			chapter: 'find',
 			scene: 'search',
 			title: 'Search by meaning',
+			prediction: {
+				question:
+					'The passage we need is third in the search results. We keep only two. Could reranking those two bring the third one back?',
+				choices: ['Yes', 'No'],
+				answer: 1,
+				why: 'Reranking can only reorder the shortlist. The passage must first make it through search.'
+			},
 			body: `<p>Ask what might happen before you type anything. A search model turns each passage and the question into a list of 384 numbers called an <a href="../embeddings/#sentences">embedding</a>. Lists pointing in similar directions get higher scores.</p>
 <p>Look for M1, the passage about reserving space before the first message. It comes third for “Before typing”. Shrink the shortlist to two. Can the next stage still find M1?</p>`,
 			notes: `<p>We ran all-MiniLM-L6-v2 locally, took a mean over tokens and scaled each list to length one. Their dot product is cosine similarity, between −1 and 1. It is a clue about relevance. A value of 0.75 does not mean a 75% chance of being true. The four queries illustrate behaviours we observed, including misrankings.</p>`,
@@ -68,6 +76,8 @@ export const spec: ExplainerSpec = {
 			chapter: 'read',
 			scene: 'context',
 			title: 'What actually reaches the model?',
+			essential: `<p>The app takes the best passages from the shortlist and puts them before the question. Try including M2 as well as M1. Watch how the number of input tokens changes.</p>
+<p>M2 says 22.5 <strong>KiB per token</strong>. M1 says 22.5 <strong>MiB for 1,024 slots</strong>. There are 1,024 KiB in one MiB. The numbers look alike but answer different questions.</p>`,
 			body: `<p>Now ask a specific question. “${value.question}” With three candidates the first two after reranking are M1 and M2. Try sending only M1, then both. Watch the size of the input.</p>
 <p>The program puts the passage IDs and text before the question. M2 mentions the same digits as M1. Compare the underlined units. <strong>KiB per token</strong> and <strong>MiB for the window</strong> answer different questions.</p>`,
 			notes: `<p>Qwen’s system message was “${value.system}” The user message contains each selected passage on its own line, then a blank line and the question. The input count includes the model’s own role markers.</p>`,

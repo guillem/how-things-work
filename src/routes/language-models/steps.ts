@@ -154,6 +154,8 @@ export const spec: ExplainerSpec = {
 			scene: 'tokens',
 			hints: { phase: 'tokens' },
 			duration: 24,
+			essential: `<p>Try a word, then add a space in front of it. GPT-2 divides text into tokens, which can be words, pieces of words or punctuation. A space can travel with the next word.</p>
+<p>Each token has an ID. Think of it as a row number in GPT-2’s own table. The row contains 768 learned numbers. The ID itself tells us nothing about meaning.</p>`,
 			body: `
 <p>A <dfn data-def="A program that gives a probability to every possible next piece of text, given the text so far. Large language models are neural networks with billions of learned numbers.">language model</dfn> does not read letters or words. It reads <dfn data-def="A piece of text from a fixed list, the vocabulary: a common word with its leading space, part of a rarer word, a number or part of one, a punctuation mark or a single byte.">tokens</dfn>, pieces of text from a fixed list of 50,257, and each token is just a number, its position in that list.</p>
 <p>Type in the box. The stage shows how ${MODEL} cuts your text, with the number of each token. Common words, with the space before them, are one token: <em>␣Tower</em> is token 8765. Rarer words are cut into pieces: <em>␣Eiffel</em> becomes <em>␣E</em>, <em>iff</em> and <em>el</em>. Try a long word, a number, accents or an emoji.</p>
@@ -183,6 +185,8 @@ export const spec: ExplainerSpec = {
 			hints: { phase: 'next' },
 			duration: 26,
 			controls: [prompt],
+			essential: `<p>We recorded GPT-2’s predictions for several prompts. Pick the one about Rome. After “Rome is the capital of”, the model gives “ Italy” about 35%. Other possible pieces share the rest.</p>
+<p>The longer the bar, the more likely that piece is. The model still needs a rule to pick one.</p>`,
 			body: `
 <p>Give the model some tokens and it does exactly one thing: for <em>each</em> of the 50,257 tokens it says how likely that token is to come next. The stage shows GPT-2 small's real answer for the ten most likely, and one bar for all the others together.</p>
 <p>After “… Rome is the capital of” it gives <em>␣Italy</em> 35%, <em>␣Rome</em> 27% and <em>␣the</em> 21%. After “Once upon a time, there was a” no token stands out: <em>␣time</em> gets 8% and three quarters of the probability is spread over tokens outside the top ten.</p>
@@ -198,6 +202,15 @@ export const spec: ExplainerSpec = {
 			hints: { phase: 'scores' },
 			duration: 26,
 			controls: [prompt],
+			prediction: {
+				question:
+					'Italy has the longest bar at about 35%. If we draw at random using the bars, what wins more often?',
+				choices: ['Italy', 'All other choices together'],
+				answer: 1,
+				why: 'The other tokens together get about 65%. Picking just the single highest score would always give Italy here.'
+			},
+			essential: `<p>The model combines the information so far into a list of 768 numbers at the last position. It compares this list with the row for each possible ending. Each comparison gives a score, called a <strong>logit</strong>.</p>
+<p>A calculation called <strong>softmax</strong> turns all the scores into chances that add up to 100%. The highest score gets the longest bar.</p>`,
 			body: `
 <p>Inside, the probabilities start as <dfn data-def="The raw scores a network gives each possible answer before a softmax turns them into probabilities. Only differences between logits matter.">logits</dfn>, one score per token. The network turns the whole prompt into one list of 768 numbers at the last position (the <a href="../transformers/#stack">transformers</a> page shows how), and compares it with the <a href="../embeddings/">embedding</a> of every token by a dot product: tokens whose embeddings point the way the network “wants” score high.</p>
 <p>A softmax turns the scores into probabilities: raise e to the power of each score and divide by the total over all 50,257 tokens. The stage writes each score relative to the best one. <em>␣Rome</em> scores 0.28 below <em>␣Italy</em>, so it gets e<sup>−0.28</sup> ≈ 0.75 times its probability. A token 5 below gets e<sup>−5</sup> ≈ 1/150 of it.</p>
@@ -238,6 +251,8 @@ export const spec: ExplainerSpec = {
 			hints: { phase: 'greedy' },
 			duration: 30,
 			controls: [runPrompt],
+			essential: `<p>Choose “Once upon a time”. At each step take the token with the biggest chance. This is called <strong>greedy</strong> decoding. Look for “a place of chaos”. Each choice becomes part of the next input and can make the same phrase win again.</p>
+<p>Choosing one piece at a time is normal. Getting stuck in the same words is a possible result of those choices.</p>`,
 			body: `
 <p>The <a href="../local-inference/#decode">generation loop</a> picks a token, adds it to the text and predicts again. Choose “Once upon a time” and watch GPT-2 write 32 tokens. We always take the most likely next token, a rule called <dfn data-def="Choose a token with the highest score at each step, without drawing at random.">greedy decoding</dfn>.</p>
 <p>Look for “a place of chaos”. Why does it come back? Each choice becomes part of the next input. A phrase can make its own repetition more likely. If those tokens keep winning, the text gets stuck looping through the same words.</p>
@@ -282,6 +297,8 @@ export const spec: ExplainerSpec = {
 			hints: { phase: 'sample' },
 			duration: 34,
 			controls: [runPrompt, runTemp, runTopP, seed],
+			essential: `<p>Try a draw instead. Each strip gives one token a stretch of space. The random mark picks the token it lands on. Change the run to try different draws.</p>
+<p>Lower temperature favours the leaders. Top-p can leave unlikely choices out. Even one different token changes the clues for every later guess.</p>`,
 			body: `
 <p>Here is real sampling. At each step the kept tokens are laid end to end on a strip, each as long as its probability. A random number between 0 and 1 is drawn, and the token whose stretch it lands on is the one written.</p>
 <p>Change the temperature and the run. At 0.3 most picks are the top token, yet one less likely pick, often within the first few tokens, is enough to send a run its own way. At 0.7 they differ but stay sensible. At 1.5 the dice often land on rare tokens and the text turns to nonsense within a few words; even top-p 0.9 cannot save it, because at that temperature the nucleus still holds thousands of tokens.</p>
@@ -323,6 +340,8 @@ export const spec: ExplainerSpec = {
 			hints: { phase: 'base' },
 			duration: 34,
 			controls: [framing],
+			essential: `<p>GPT-2 was trained to continue text. It can follow a question with another question or a confident mistake. To teach a chatbot, we can supply an example answer for it to practise. Or we can show a reviewer two replies and ask which one they prefer. The two signals teach different things.</p>
+<p>Both predict one piece at a time. How does an earlier word like “animal” affect the numbers used at “it”?</p>`,
 			body: `
 <p>GPT-2 is a <dfn data-def="A language model trained only to predict the next token of a large body of text, with no further training to follow instructions or hold a conversation.">base model</dfn>: it continues text the way web pages continue. Ask it “What is the boiling point of water?” and the most likely next token is a line break (53%): on the web, a question is often followed by more text, or more questions. Framed as “Q: … A:”, it writes an answer, because that is what follows such a pattern. Its greedy answer, “about 1.5 degrees Fahrenheit”, is fluent and wrong, and it then writes the next question itself: “Q: What is the temperature of water in a glass of water?”</p>
 <p>Chat assistants such as ChatGPT, Claude or Gemini start as base models like this one, only far larger and trained on far more text. They are then trained further: on many example conversations written by people (<dfn data-def="Further training of a base model on examples of instructions and good responses, so that it learns to answer rather than merely continue.">instruction tuning</dfn>), and with people's judgements of which answers are better (<dfn data-def="Reinforcement learning from human feedback: people compare the model's answers, a second model learns to predict their preferences, and the language model is trained to produce answers that score well.">RLHF</dfn>).</p>

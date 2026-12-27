@@ -18,7 +18,7 @@ export const spec: ExplainerSpec = {
 			scene: 'compare',
 			title: 'Same question, different reply',
 			body: `<p>You have the model file, yet it runs out of memory. Which lesson should you read? The first reply goes in circles. Hide the tuned answer, make a prediction, then reveal it.</p>
-<p>We gave SmolLM2 the same instruction and question twice. Between runs we practised 80 examples with it. Starting from a trained model and adjusting it using answers we supply is called <strong>supervised fine-tuning</strong>, or SFT.</p>`,
+<p>We gave SmolLM2 the same instruction and question twice. Between runs we practised 80 examples with it. The original weights stayed fixed. A small set of extra weights called an <strong>adapter</strong> learned a correction. Starting from a trained model and adjusting it using answers we supply is called <strong>supervised fine-tuning</strong>, or SFT.</p>`,
 			notes: `<p>These are real recordings of SmolLM2-135M-Instruct, using its original chat template. We kept the most likely token each time, stopping at an end marker or 32 new tokens. We added small trainable weights called an adapter. The browser replays the results. Each coloured dash stands for one token the model chose, including the end marker if it chose one. Both rows play at the same pace so you can compare lengths. They don’t measure speed.</p>
 <p>The exact instruction for both runs was “${system}” There were no worked examples in either prompt. This demo was never counted as a test.</p>`,
 			controls: [{ type: 'toggle', id: 'reveal', label: 'Show the tuned answer', default: true }]
@@ -50,6 +50,13 @@ export const spec: ExplainerSpec = {
 			chapter: 'learn',
 			scene: 'tokens',
 			title: 'Which predictions earn a correction?',
+			prediction: {
+				question:
+					'The first practice token “Memory” becomes much more likely. Does that tell us how many new questions will be routed correctly?',
+				choices: ['Yes', 'We still need the test'],
+				answer: 1,
+				why: 'For this example the chance rose from 0.18% to 94.57%. That measures a token the model practised. We kept 15 other questions away from training.'
+			},
 			body: `<p>The instruction and question give context. We score each token of the answer, including its end marker. Slide to a token. The model gets the correct earlier pieces as clues, even if it would have guessed something else.</p>
 <p>The bars show the chance it gave that next piece before and after training. Each surprise adds to a penalty called <strong>loss</strong>. A token it almost ruled out costs far more than one it expected.</p>`,
 			notes: `<p>We use the negative natural logarithm of the probability of the target token. The loss is measured in nats. A 50% chance costs about 0.69, a 1% chance about 4.61. Training takes the mean over the answer positions in a batch. We ignore prompt targets and padding. ␣ stands for a space. END marks the end of the turn.</p>`,
@@ -70,6 +77,13 @@ export const spec: ExplainerSpec = {
 			chapter: 'learn',
 			scene: 'loss',
 			title: 'When is more practice too much?',
+			prediction: {
+				question:
+					'Suppose we try every saved version on the last 15 questions and report only the best result. Can we trust that score on new questions?',
+				choices: ['Yes, no weights changed', 'No, we used the test to choose'],
+				answer: 1,
+				why: 'A lucky result could win. We used the ten validation questions to choose two passes and kept the final 15 for an independent check.'
+			},
 			body: `<p>We set ten questions aside to choose a checkpoint. Their answers never drove an update. Switch to the close view and compare passes two and four. Practice loss fell again, but the model got a little worse at predicting these fresh answers.</p>
 <p>Of the saved runs, two passes had the lowest average loss on this <strong>validation set</strong>. That’s the checkpoint we chose. We still had 15 untouched questions to test it on.</p>`,
 			notes: `<p>A falling training loss and a rising validation loss can signal <strong>overfitting</strong>. Ten hand-written questions give a noisy estimate. The validation score moved up and down after pass two. The lines join measurements at saved checkpoints. We didn’t measure every intervening pass.</p>`,
@@ -105,6 +119,8 @@ export const spec: ExplainerSpec = {
 			chapter: 'measure',
 			scene: 'tally',
 			title: 'What did training buy us?',
+			essential: `<p>Open the two checks for format and correct lesson. With the short instruction alone we went from 0 to 9 correct choices out of 15. All 15 replies used the correct format. Six still sent someone to the wrong lesson.</p>
+<p>With training we changed how the model responds. If a number in a handbook changes tomorrow, how could we give it the new fact without more practice?</p>`,
 			body: `<p>With the short instruction alone, correct choices rose from <strong>0 to 9 out of 15</strong>. Adding five examples to the original prompt got three. All 15 tuned replies followed the format, including the six wrong choices.</p>
 <p>Try grading the exact wording. Our tuned model learned a small menu of replies. That can help a support team route questions. It tells us little about its ability to explain a new problem.</p>`,
 			notes: `<p>After scoring, we asked a new question. “The model fits until I ask for a longer conversation. What should I check?” The tuned model picked Chat and suggested inspecting message roles. I’d investigate the <a href="../local-model-memory/#context">space for the KV cache</a> first. A longer conversation can need more space even with the same model file.</p>

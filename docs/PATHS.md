@@ -9,6 +9,19 @@ Stops must be unique within a path and follow any prerequisites that are also
 stops. Off-path prerequisites stay on the explainer’s “Read first” list.
 The build validates the reading order against `docs/TOPICS.md`.
 
+The language-model path has several ways through the same lessons. Add
+`&route=essentials`, `&route=chat`, `&route=run`, `&route=change` or
+`&route=assistant` to `?path=language-models`. See the [route guide](AI-WALKTHROUGH.md#choose-a-route).
+Keep the complete order below. [The selections](../src/lib/ai-path/routes.ts)
+reuse original scene IDs and follow this order. A shorter first reading lives
+beside the full text in `steps.ts`. Check its controls without visiting skipped
+steps first. Put a prediction before the reader sees the result, explain what
+to check, and let them continue with or without answering.
+
+An unabridged lesson shares its catalogue bookmark across routes. A shortened
+lesson has a separate bookmark and completion mark. Changing depth at a scene
+opens that scene, while the link at the top resumes the other reading.
+
 ## language-models
 
 - **Title:** How a language model works

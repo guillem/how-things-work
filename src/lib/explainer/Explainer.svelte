@@ -11,7 +11,7 @@
 	import Controls from './Controls.svelte';
 	import ParamControls from './ParamControls.svelte';
 	import Command from './Command.svelte';
-	import type { ExplainerSpec, Params, ParamValue, StageProps } from './types';
+	import type { ExplainerSpec, Params, ParamValue, StageProps, Step } from './types';
 	import { Readouts, provideReadouts } from './readouts.svelte';
 	import ReadoutPanel from './ReadoutPanel.svelte';
 
@@ -21,10 +21,28 @@
 		accent?: string;
 		/** Renders the animated illustration for the current frame. */
 		stage: Snippet<[StageProps]>;
+		/** A guided reading reuses complete steps, including their original controls. */
+		selection?: Step[];
+		bookmark?: string;
+		initial?: Params;
+		extra?: Snippet<[Step, Params, boolean]>;
+		finish?: Snippet<[Params]>;
 	}
-	let { spec, accent = 'var(--accent)', stage }: Props = $props();
+	let {
+		spec,
+		accent = 'var(--accent)',
+		stage,
+		selection,
+		bookmark,
+		initial,
+		extra,
+		finish
+	}: Props = $props();
 
-	const steps = $derived(spec.steps);
+	const steps = $derived(selection ?? spec.steps);
+	const chapters = $derived(
+		selection ? spec.chapters.filter((c) => steps.some((s) => s.chapter === c.id)) : spec.chapters
+	);
 	const DEFAULT_DURATION = 14;
 
 	// ---- state ---------------------------------------------------------------
@@ -35,6 +53,7 @@
 	let fullscreen = $state(false);
 	let help: HTMLDialogElement;
 	let showHelp = $state(false);
+	let notesOpen = $state(false);
 	let motionRequested = $state(false);
 	let visible = $state(true);
 	let cardHeight = $state(0);
@@ -53,16 +72,18 @@
 	const params: Params = $state(
 		untrack(() => {
 			const defaults: Params = {};
-			for (const step of steps) {
+			// A selected scene can share parameters with a step outside the selection.
+			for (const step of spec.steps) {
 				for (const control of step.controls ?? []) {
 					defaults[control.id] = control.type === 'action' ? 0 : control.default;
 				}
 			}
-			return defaults;
+			return { ...defaults, ...initial };
 		})
 	);
 
 	const step = $derived(steps[index]);
+	const brief = $derived(selection && step.essential);
 	// The HTML panel sits outside the fading SVG. Retire its fields as soon
 	// as the diagram changes, without disturbing shared controls on steps
 	// that animate the same scene.
@@ -79,7 +100,8 @@
 	const playing = $derived(clock.playing && !reduced && !showHelp && visible);
 	const stageProps = $derived<StageProps>({
 		step,
-		index,
+		index: selection ? spec.steps.indexOf(step) : index,
+		firstPass: Boolean(brief && !notesOpen),
 		t: reduced ? 2.5 : clock.t,
 		playing,
 		reduced,
@@ -96,6 +118,7 @@
 		const next = Math.max(0, Math.min(steps.length - 1, i));
 		if (next === index) return;
 		index = next;
+		notesOpen = false;
 		clock.reset();
 		if (announce) {
 			syncHash();
@@ -170,7 +193,8 @@
 	$effect(() => {
 		const id = step.id;
 		const last = index === steps.length - 1;
-		untrack(() => readingProgress.visit(spec.slug, id, last));
+		const key = bookmark;
+		if (key) untrack(() => readingProgress.visit(key, id, last));
 	});
 
 	// ---- auto-advance --------------------------------------------------------
@@ -304,10 +328,10 @@
 	<div
 		class="stage-card"
 		bind:clientHeight={cardHeight}
-		class:tall={cardHeight > windowHeight - 220}
+		class:tall={step.freeScroll || cardHeight > windowHeight - 220}
 	>
 		<div class="progress" aria-hidden="true">
-			{#each spec.chapters as c (c.id)}
+			{#each chapters as c (c.id)}
 				{@const count = steps.filter((s) => s.chapter === c.id).length}
 				{@const firstIndex = steps.findIndex((s) => s.chapter === c.id)}
 				{@const done = Math.max(0, Math.min(count, index + 1 - firstIndex))}
@@ -394,7 +418,7 @@
 				<h2 tabindex="-1">{step.title}</h2>
 				<!-- Narrative is authored in this repository, not user input. -->
 				<!-- eslint-disable-next-line svelte/no-at-html-tags -->
-				<div class="body">{@html step.body}</div>
+				<div class="body">{@html brief ?? step.body}</div>
 				{#if step.controls?.length}
 					<ParamControls {ready} controls={step.controls} {params} />
 				{/if}
@@ -405,11 +429,12 @@
 						<Command label={step.command.label} {text} {ready} />
 					{/key}
 				{/if}
-				{#if step.notes}
-					<details class="notes">
+				{@render extra?.(step, params, index === steps.length - 1)}
+				{#if brief || step.notes}
+					<details class="notes" bind:open={notesOpen}>
 						<summary>Go deeper</summary>
 						<!-- eslint-disable-next-line svelte/no-at-html-tags -->
-						<div class="body">{@html step.notes}</div>
+						<div class="body">{@html (brief ? step.body : '') + (step.notes ?? '')}</div>
 					</details>
 				{/if}
 			</div>
@@ -419,21 +444,25 @@
 			<button type="button" class="nav-btn" onclick={prev} disabled={!ready || index === 0}>
 				<span aria-hidden="true">←</span> Previous
 			</button>
-			<button
-				type="button"
-				class="nav-btn primary"
-				onclick={next}
-				disabled={!ready || index === steps.length - 1}
-			>
-				Next <span aria-hidden="true">→</span>
-			</button>
+			{#if finish && index === steps.length - 1}
+				{@render finish(params)}
+			{:else}
+				<button
+					type="button"
+					class="nav-btn primary"
+					onclick={next}
+					disabled={!ready || index === steps.length - 1}
+				>
+					Next <span aria-hidden="true">→</span>
+				</button>
+			{/if}
 		</div>
 
 		<nav class="contents" aria-label="Steps">
 			<details>
 				<summary>Contents</summary>
 				<ol>
-					{#each spec.chapters as c (c.id)}
+					{#each chapters as c (c.id)}
 						<li class="chapter-item">
 							<span class="chapter-title">{c.title}</span>
 							<ol>
@@ -871,8 +900,8 @@
 			z-index: 3;
 			border-radius: var(--radius-md);
 		}
-		/* A tall readout panel needs its natural height and must leave room
-		   for the reader to scroll to the narrative and the controls below it. */
+		/* Leave room for tall readouts and for activities with their own
+		   diagrams and controls below the stage. */
 		.stage-card.tall {
 			position: relative;
 			top: 0;

@@ -134,6 +134,8 @@ export const spec: ExplainerSpec = {
 			hints: { phase: 'predict' },
 			duration: 30,
 			controls: [ckpt, pos],
+			essential: `<p>Back to the line from Tiny Shakespeare. This model learns from the first 90% of the plays. It has two layers and guesses one character at a time. We saved its predictions on a line from the remaining text.</p>
+<p>Set Character to 9, after “BAPTISTA:”. Move from the start to 100 training steps. Then try 11, the first “o” in “Good”. The line is fixed. What changed?</p>`,
 			body: `
 <p>The <a href="../ngram-text-models/">n-gram page</a> counted which character followed the last few in ${TINY}. This page trains a model to make the same guess: a small <a href="../transformers/">transformer</a> with two blocks and 30,721 weights, which reads up to 32 characters and gives each of the 65 characters of the text a probability of coming next.</p>
 <p>The stage shows a ${HELD_OUT} line, one the model never trains on, read the way the model reads it: at each character, the probability the model had given it before seeing it, from the characters before it. Before training the weights are small random numbers, and every guess is close to 1/65, about 1.5%.</p>
@@ -148,6 +150,14 @@ export const spec: ExplainerSpec = {
 			hints: { phase: 'average' },
 			duration: 30,
 			controls: [ckpt, pos],
+			prediction: {
+				question: 'After “BAPTI”, does the trained model give “S” a better chance than before?',
+				choices: ['Yes', 'No'],
+				answer: 1,
+				why: 'Try Character 5. The chance drops from about 1.7% to 0.5%, even while the average improves. In the counting lesson all six matches gave “S”.'
+			},
+			essential: `<p>A tall bar means the model gave the next real character a tiny chance. We call that penalty <strong>surprise</strong>. The line across the bars shows the average for this passage.</p>
+<p>Slide from 0 to 3,000 steps. The average falls. Does every single bar shrink?</p>`,
 			body: `
 <p>Score each guess by its surprise, −ln p, where p is the probability the model gave to the character that really came: 0 if it was certain and right, ln 65 = 4.17 nats for a uniform guess, more for a character it thought unlikely. The bars are the surprises along the line. Their mean is the line's ${CE}, in nats per character, and it is the one number training lowers, averaged over the training text instead of one line.</p>
 <p>The ${PPL} is e to that mean: untrained it is 65, as if the model picked among 65 equally likely characters; trained, it is down to a handful. It is only comparable between models that cut text into the same symbols and are measured on the same text: a character's perplexity and a word's or a token's are in different units, because the thing being predicted differs.</p>`,
@@ -160,6 +170,8 @@ export const spec: ExplainerSpec = {
 			title: 'One step of gradient descent',
 			scene: 'loop',
 			duration: 30,
+			essential: `<p>During training we take 32 stretches of 32 characters. At each position, the model uses only what it has seen so far and predicts the next character.</p>
+<p>That gives 1,024 guesses. Average their penalties, work backwards to find the slopes and adjust the weights. This is one training step. The test line stays out of it.</p>`,
 			body: `
 <p>A training step takes 32 windows of 32 characters at random from the training part of the text (the first 90%). The windows go up the stack: each character becomes a vector of 32 numbers (its embedding plus one for its position), the two blocks mix in what came before it (attention looks only backwards), and the read-out turns each vector into 65 probabilities. Every position predicts the character after it, so one step makes 1,024 guesses, and the loss is their average surprise.</p>
 <p>Then the step goes back down. ${BACKPROP} gives the gradient: for each of the 30,721 weights, how much the loss would change if that weight changed a little. ${ADAMW}, a refinement of <a href="../gradient-descent/">gradient descent</a>, moves every weight a little downhill. The page does this 3,000 times: 3.1 million guesses, about three passes over the training text.</p>`,
@@ -186,6 +198,8 @@ export const spec: ExplainerSpec = {
 			hints: { phase: 'samples' },
 			duration: 32,
 			controls: [at, play],
+			essential: `<p>Now let the model write. The next character it draws becomes part of the next input. We kept the random draws the same at each checkpoint so that changes in the writing come from practice.</p>
+<p>Look for the first spaces and short words. Then look for the way a speaker’s name is laid out.</p>`,
 			body: `
 <p>At the dots, the model wrote a sample: starting after a blank line, each character drawn at random in proportion to the model's probabilities and fed back in. The random draws are the same each time; only the model changes.</p>
 <p>Before training the sample is noise: capitals, punctuation and rare letters as often as common ones. By step 100 it is mostly lower-case letters and spaces, with a few short words (“the”, “yours”) among made-up ones. By step 200 the lines are short and some begin with a name in capitals and a colon. By step 1,000 many words are real ones, and the text is laid out like the plays: a speaker's name, a colon, a line break, lines of verse that start with a capital. By 3,000 it invents speakers such as “QUEEN MARD OF SI”. It never makes sense: the model has learned spelling and layout, not meaning.</p>
@@ -226,6 +240,8 @@ export const spec: ExplainerSpec = {
 			hints: { phase: 'overfit' },
 			duration: 36,
 			controls: [odata],
+			essential: `<p>Try training on only 10,000 characters for 3,000 steps. The practice penalty keeps falling. The penalty for new text is lowest at step 100 and then climbs. This is <strong>overfitting</strong>, just like the curve that followed the practice dots too closely.</p>
+<p>Now freeze the weights. Can the model write the same reply with less repeated work?</p>`,
 			body: `
 <p>Now the model learns from the first 10,000 characters only, the opening of <i>Coriolanus</i>, 56 speeches by five speakers, for the same 3,000 steps: it reads each of them about 300 times. For a hundred steps both curves fall together. Then they split. The held-out loss is lowest at step 100, at 2.76, and climbs to 5.30, worse than a uniform guess, while the training loss keeps falling, to 0.62. The model is memorising the text instead of learning what text like it looks like: in its sample, the bold run is the longest stretch found word for word in those 10,000 characters. The 64-wide model, with more weights to memorise with, goes further: 0.27 on its training text, 6.57 on held-out text. With a context of 64 as well (try it on the previous step), its sample is a run of 142 characters copied word for word from the play.</p>
 <p>A training loss near zero is not success: the held-out curve is the one that measures the model. That is the takeaway of the page. Training a language model is gradient descent on one number, the average surprise at the next character; as it falls on text the model has never read, the samples go from random letters to spelling to words and the shape of a play.</p>`,

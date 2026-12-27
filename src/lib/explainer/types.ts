@@ -86,6 +86,17 @@ export interface Step {
 	 * and `<span class="formula">` for chemical formulas.
 	 */
 	body: string;
+	/** Let a self-contained activity use the whole phone screen while the reader scrolls. */
+	freeScroll?: boolean;
+	/** Optional shorter first reading. The full body remains available with the notes. */
+	essential?: string;
+	/** A small, optional prediction before trying a related example. */
+	prediction?: {
+		question: string;
+		choices: string[];
+		answer: number;
+		why: string;
+	};
 	/** Optional "Go deeper" HTML shown in a collapsible block. */
 	notes?: string;
 	/** Optional plain-text example. Only a reader can copy it into their own terminal. */
@@ -120,6 +131,8 @@ export interface ExplainerSpec {
  */
 export interface StageProps {
 	step: Step;
+	/** Use introductory labels while a shortened step’s full explanation is closed. */
+	firstPass?: boolean;
 	/** Zero-based index of the current step. */
 	index: number;
 	/** Seconds elapsed in the current step (scaled by playback speed). */

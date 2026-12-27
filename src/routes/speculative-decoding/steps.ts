@@ -141,9 +141,16 @@ export const spec: ExplainerSpec = {
 			hints: { mode: 'exact' },
 			duration: 30,
 			controls: [draft, resample],
+			prediction: {
+				question:
+					'Two independent draws use exactly the same chances. Must they produce the same letter?',
+				choices: ['Always', 'They can differ'],
+				answer: 1,
+				why: 'Compare the bars over many trials. The check is whether the chances match the target model. Individual random draws can differ.'
+			},
 			body: `
 <p>Is the text still the target's own, or the draft's? Take one context, “ROMEO:↵Wh”, and run the first step of a round 10,000 times: a guess from <em>q</em>, the check, and a draw from the leftover if it is turned down. The target's probabilities <em>p</em> are the marks: “e” 0.27, “a” 0.25, “o” 0.18, “y” 0.16, “i” 0.14.</p>
-<p>The histogram of what was written lands on <em>p</em>, not on <em>q</em>, whichever draft guesses, even the character counts that would put 15% on a space. The blue bands show the spread that sampling noise alone gives 10,000 draws (two standard errors): the bars land in or near them, and the histogram's ${TV} from <em>p</em> is about what noise alone gives. Press the button for other random numbers, or watch the first hundred draws wander: the noise shrinks as the draws grow, and no bias remains. Speculative decoding is not an approximation of the target: it changes how fast the text is written, not what is written.</p>`
+<p>The histogram of what was written lands on <em>p</em>, not on <em>q</em>, whichever draft guesses, even the character counts that would put 15% on a space. The blue bands show the spread that sampling noise alone gives 10,000 draws (two standard errors): the bars land in or near them, and the histogram's ${TV} from <em>p</em> is about what noise alone gives. Press the button for other random numbers, or watch the first hundred draws wander: the noise shrinks as the draws grow, and no bias remains. This check preserves the target model’s probabilities. Two independent draws can still produce different letters. In the cache comparison we used the same draws in both runs.</p>`
 		},
 		{
 			id: 'why',

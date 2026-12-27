@@ -8,7 +8,7 @@
 	 * 960 × 600 coordinate system.
 	 */
 	import type { Component } from 'svelte';
-	import { fade, type FadeParams } from 'svelte/transition';
+	import { fade } from 'svelte/transition';
 	import type { SceneLoaders, StageProps } from './types';
 
 	interface Props extends StageProps {
@@ -24,6 +24,7 @@
 	// which would re-run any `$effect` in a scene 60 times a second.
 	const step = $derived(props.step);
 	const index = $derived(props.index);
+	const firstPass = $derived(props.firstPass);
 	const t = $derived(props.t);
 	const playing = $derived(props.playing);
 	const reduced = $derived(props.reduced);
@@ -45,7 +46,7 @@
 	// The old drawing remains visible during the fade. An SVG group doesn't
 	// support HTMLElement.inert, so retire its controls as soon as the outro
 	// starts, before the next scene can offer a second copy of the same handle.
-	function fadeOut(node: SVGGElement, params: FadeParams) {
+	function fadeOut(node: SVGGElement) {
 		const active = node.querySelector<HTMLElement | SVGElement>(':focus');
 		active?.blur();
 		node.setAttribute('data-leaving', '');
@@ -58,7 +59,10 @@
 		)) {
 			control.setAttribute('tabindex', '-1');
 		}
-		return fade(node, params);
+		// A global outro can start after the enclosing lesson (or its reading
+		// mode) has been destroyed. Use the departing frame’s motion setting
+		// without asking that destroyed component for its props.
+		return fade(node, { duration: node.hasAttribute('data-still') ? 0 : 160 });
 	}
 	let loaded = $state<{ name: string; component: SceneComponent } | null>(null);
 	let status = $state<'loading' | 'failed'>();
@@ -121,9 +125,20 @@
 		{#if loaded?.name === visit.scene}
 			<g
 				in:fade={{ duration: props.reduced ? 0 : 400, delay: props.reduced ? 0 : 120 }}
-				out:fadeOut|global={{ duration: props.reduced ? 0 : 160 }}
+				data-still={props.reduced ? '' : undefined}
+				out:fadeOut|global
 			>
-				<loaded.component {step} {index} {t} {playing} {reduced} {dark} {params} {setParam} />
+				<loaded.component
+					{step}
+					{firstPass}
+					{index}
+					{t}
+					{playing}
+					{reduced}
+					{dark}
+					{params}
+					{setParam}
+				/>
 			</g>
 		{/if}
 	{/key}

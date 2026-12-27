@@ -101,6 +101,13 @@ export const spec: ExplainerSpec = {
 			hints: { mode: 'D' },
 			duration: 34,
 			controls: [width],
+			prediction: {
+				question:
+					'We hold training work fixed and double the number of weights. Can we still train on just as much text at the same cost?',
+				choices: ['Yes', 'We must use less text'],
+				answer: 1,
+				why: 'More weights mean more calculation per token in these dense models. The best trade depends on the budget and the measured curves.'
+			},
 			body: `
 <p>The same 35 runs, now against the amount of text, one line per width. With 10,000 characters all seven widths score within 0.1 nats of each other; as the text grows they spread out. Width 96 falls from 2.76 to 1.76 nats over the hundredfold increase, a slope of 0.095; width 8 only from 2.83 to 2.31, a slope of 0.041. The narrow model has too few weights to use what the extra text shows: for it, the model is the bottleneck.</p>
 <p>The two pictures are one fact seen from two sides. The loss falls as a power law in model size and as a power law in data, as long as the other one is not the bottleneck; when it is, the line bends flat. So for a fixed amount of computation, which pays for both, there is a best split between a bigger model and more text.</p>`,

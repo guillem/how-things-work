@@ -34,7 +34,7 @@
 	import SampleCard from './SampleCard.svelte';
 	import { atOf, contextOf, dataLabel, dataOf, int, nats, widthOf } from './shared';
 
-	let { step, t, params, reduced, setParam }: StageProps = $props();
+	let { step, t, params, reduced, setParam, firstPass }: StageProps = $props();
 
 	const phase = $derived(String(step.hints?.phase ?? 'curve'));
 	const stored = $derived(phase === 'curve' || phase === 'samples' || phase === 'live');
@@ -218,10 +218,14 @@
 	const showBest = $derived(best !== null && finalOf(run).val - best.val > 0.05);
 
 	// the two baselines, labelled at the right end inside the chart
-	const baseLines = $derived([
-		{ key: 'n2', name: 'bigram', v: lines.n2 },
-		{ key: 'n3', name: 'trigram', v: lines.n3 }
-	]);
+	const baseLines = $derived(
+		firstPass
+			? []
+			: [
+					{ key: 'n2', name: 'bigram', v: lines.n2 },
+					{ key: 'n3', name: 'trigram', v: lines.n3 }
+				]
+	);
 
 	const CARD = { x: 600, y: 64, w: 344, h: 424 };
 	const sampleTitle = $derived(
@@ -264,7 +268,7 @@
 		{sx}
 		{sy}
 		xLabel="training step"
-		yLabel="cross-entropy (nats per character)"
+		yLabel={firstPass ? 'average penalty per character' : 'cross-entropy (nats per character)'}
 		xTicks={[0, 500, 1000, 1500, 2000, 2500, 3000]}
 		{yTicks}
 	/>
@@ -374,8 +378,8 @@
 		<Readout
 			id="train"
 			order={1}
-			label="Training text"
-			value={now ? `${nats(now.train)} nats` : '—'}
+			label={firstPass ? 'Practice penalty' : 'Training text'}
+			value={now ? (firstPass ? nats(now.train) : `${nats(now.train)} nats`) : '—'}
 			color="var(--ttlm-train)"
 		>
 			<Label
@@ -390,8 +394,12 @@
 		<Readout
 			id="val"
 			order={2}
-			label="Held-out text"
-			value={now ? `${nats(now.val)} nats · perplexity ${perplexity(now.val).toFixed(1)}` : '—'}
+			label={firstPass ? 'New text penalty' : 'Held-out text'}
+			value={now
+				? firstPass
+					? nats(now.val)
+					: `${nats(now.val)} nats · perplexity ${perplexity(now.val).toFixed(1)}`
+				: '—'}
 			color="var(--ttlm-val)"
 		>
 			<Label
@@ -401,7 +409,9 @@
 				size={12}
 				tabular
 				text="held-out text{now
-					? `: ${nats(now.val)} · perplexity ${perplexity(now.val).toFixed(1)}`
+					? firstPass
+						? `: ${nats(now.val)}`
+						: `: ${nats(now.val)} · perplexity ${perplexity(now.val).toFixed(1)}`
 					: ''}"
 			/>
 		</Readout>

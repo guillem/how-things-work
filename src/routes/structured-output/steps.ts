@@ -18,7 +18,7 @@ export const spec: ExplainerSpec = {
 			scene: 'reply',
 			title: 'What can the app read?',
 			body: `<p>You want a button that opens the right lesson and shows a quotation. A person might understand “Files” followed by a sentence. An app needs to know where each field begins and ends. Ask for <strong>JSON</strong>, a text format for labelled values.</p>
-<p>Inspect the actual reply to question 5. Turn on the constraint. Can the app now read it? Check whether it would open the right page.</p>`,
+<p>Inspect Qwen’s reply to question 5. Turn on the <strong>constraint</strong>. At each step the app now allows only tokens that can still lead to an approved layout with a known ID and a quotation from our list. Can the app read it? Would it open the right page?</p>`,
 			notes: `<p>We sent Qwen2.5-0.5B-Instruct five real sentences labelled by lesson, then one question. Our instruction was “${system}” We chose the most likely token each time, with a limit of 96. Each coloured dash counts one generated token, including the end marker. These are curated examples of behaviour, separate from the routing test.</p>`,
 			controls: [
 				{
@@ -38,6 +38,13 @@ export const spec: ExplainerSpec = {
 			chapter: 'expect',
 			scene: 'fields',
 			title: 'Three different ways to fail',
+			prediction: {
+				question:
+					'The app can read both fields and recognises the lesson ID. Can it show the citation as verified?',
+				choices: ['Yes', 'Check the evidence first'],
+				answer: 1,
+				why: 'One reply quoted a correct sentence but pointed to the wrong lesson. The app must check where the sentence came from and whether it answers this question.'
+			},
 			body: `<p>The braces enclose an object. Each field has a name and a value. Both values should be strings, pieces of text between quotation marks. That requirement is part of the <strong>schema</strong>, the rules for the data we expect.</p>
 <p>Try removing the closing brace. Then try putting a number in the quote field. Now look at the unmodified free reply. The value in its lesson field includes a whole sentence. Would that ID work?</p>`,
 			notes: `<p>The intact and free replies come from the same cache question. The missing brace and numeric quote are deliberate test edits. A parser checks the syntax. Our next check calls for exactly two string fields named lesson and quote. We also check the ID against the four lessons.</p>`,

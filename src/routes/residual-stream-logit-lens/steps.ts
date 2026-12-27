@@ -148,6 +148,13 @@ export const spec: ExplainerSpec = {
 			hints: { phase: 'lens' },
 			duration: 34,
 			controls: [promptControl, row, col],
+			prediction: {
+				question:
+					'An early layer gives a strange answer when read with the final scoring table. Is that the word GPT-2 will write?',
+				choices: ['It has already decided', 'Later layers can change it'],
+				answer: 1,
+				why: 'The table was trained to read the final state. A reading taken halfway through can be misleading. Compare the early and final rows.'
+			},
 			body: `
 <p>After block 12, GPT-2 turns the last vector into a prediction: a final layer norm, then the ${UNEMBED}, which scores every token in its vocabulary, then a softmax. The <dfn data-def="Reading an intermediate residual vector with the model's own final layer norm and unembedding, as if it were the last one. Named by nostalgebraist (2020).">logit lens</dfn> (nostalgebraist, 2020) applies the same two steps to the stream after any block, as if the model stopped there. Since the stream is one vector that every block adds to, the same reader fits it at every depth, at least roughly.</p>
 <p>The grid does that for every token of the prompt (punctuation included) and every depth. Row 0 is the embedding alone, row 12 the model's real output; each cell is the lens's best guess for the token after the word above it, shaded by its probability. The last column is the prediction the page followed: for the Mary sentence, the lens guesses tokens such as “destro”, “get”, “drink” and “them” for ten rows, then “Mary” at 99.8% after block 10.</p>

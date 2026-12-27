@@ -18,7 +18,16 @@ export const spec: ExplainerSpec = {
 			chapter: 'prompt',
 			title: 'Can it send a reader to the right page?',
 			scene: 'trial',
-			body: `<p>You run a help desk for people trying a model on a laptop. A reader has the file but keeps running out of memory. Which lesson would help? We want <strong>Memory</strong>, a vertical bar and a useful tip.</p>
+			prediction: {
+				question:
+					'Try one of the real practice questions. “How does the app mark a system message?” Which label fits?',
+				choices: ['Memory', 'Chat', 'Files'],
+				answer: 1,
+				why: 'Example 33 is labelled Chat. A chat template marks who is speaking. The topic here is how the app formats the message.'
+			},
+			body: `<p>You run a help desk for people trying a model on a laptop. A reader has the file but keeps running out of memory. Which lesson would help?</p>
+<p><strong>Files</strong> covers downloading and loading. <strong>Memory</strong> covers what fits. <strong>Chat</strong> covers message formatting. <strong>Bits</strong> covers rounding the weights. <strong>Other</strong> means none fits.</p>
+<p>For this reader we want <strong>Memory</strong>, a vertical bar and a useful tip.</p>
 <p>Try the question alone. The model guesses an explanation. Add our instruction, then five examples of the job. The <dfn data-def="All the messages the model gets before it starts a reply.">prompt</dfn> grows. Did the tip get any more useful?</p>`,
 			notes: `<p>Our exact system instruction was “${system}”</p>
 <p>These are real recordings of SmolLM2-135M-Instruct. For the bare question we let its chat template supply the default system message. Each time, we picked the most likely token until the end marker or a limit of 32 new tokens. Each coloured dash counts one generated token, including the end marker if chosen. Input counts include role markers. The website replays text without downloading a model.</p>`,
@@ -39,6 +48,8 @@ export const spec: ExplainerSpec = {
 			chapter: 'test',
 			title: 'Would you recognise a question in disguise?',
 			scene: 'split',
+			essential: `<p>Imagine the test question is just a rewording of a practice question. Getting it right might tell us more about memory than about handling a new situation. Keep the two versions together.</p>
+<p>We wrote 80 practice questions. Ten more help choose a trained version. The last 15 are for one final check. We look at the format, the lesson chosen and the wording separately.</p>`,
 			body: `<p>Move one version of a question into the test. The model could now recognise the same situation from practice. That leak would make the test less convincing. Put the pair back together.</p>
 <p>We wrote 80 practice questions and kept back ten for choosing a trained model. We saved 15 more for a final test. Those 15 never helped us pick examples or adjust the model.</p>`,
 			notes: `<p>We split by scenario. The five prompt examples come from the 80. The opening question is a separate demo that counts in none of the groups. We can control our own experiment, but cannot tell what the model saw in its original training.</p>`,
@@ -61,6 +72,8 @@ export const spec: ExplainerSpec = {
 			chapter: 'compare',
 			title: 'Score the same 15 questions',
 			scene: 'tally',
+			essential: `<p>With five examples in the prompt the model followed the format 12 times out of 15, but chose the right lesson only three times. Toggle the check. Would you want this help desk to send you a link?</p>
+<p>The examples change the text the model sees every time. What if we practised with those examples ahead of time and kept the prompt short?</p>`,
 			body: `<p>Switch between the three checks. With five examples, the model followed the format 12 times but chose the right lesson only three times. Repeating “Bits” for every reader would also get three right.</p>
 <p>The question alone never asked for a label, so it sits out this comparison. The demo also stays out. We decided how to score before opening the test.</p>`,
 			notes: `<p>Each label occurs three times. An exact match is especially strict because we supplied one fixed tip per label. A different tip could be just as good. The tests tell us different things about the same replies.</p>`,

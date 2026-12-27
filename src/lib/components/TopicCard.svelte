@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { resolve } from '$app/paths';
+	import { selection, bookmark, routeFor, type Route } from '#lib/ai-path/routes.ts';
+	import { lessonUrl } from '#lib/ai-path/links.ts';
 	import type { Topic } from '#lib/topics.ts';
 	import { levelNames } from '#lib/catalog.ts';
 	import { progress } from '#lib/progress.svelte.ts';
@@ -7,23 +8,35 @@
 
 	interface Props {
 		topic: Topic;
+		route?: Route;
+		guided?: boolean;
 	}
-	let { topic }: Props = $props();
-	const status = $derived(progress.status(topic.slug));
+	let { topic, route, guided = false }: Props = $props();
+	const cut = $derived(selection(topic.slug, route));
+	const key = $derived(bookmark(topic.slug, route));
+	const status = $derived(progress.status(key));
+	const further = $derived(guided && !route && !routeFor('essentials', topic.slug));
 	// A started explainer opens on the step the reader left it at.
-	const hash = $derived(status === 'started' ? `#${progress.topics[topic.slug].step}` : '');
-	const href = $derived(resolve(...([`${topic.slug}/`] as Parameters<typeof resolve>)) + hash);
+	const hash = $derived(status === 'started' ? progress.topics[key].step : undefined);
+	const href = $derived(lessonUrl(topic.slug, route, hash));
 </script>
 
 <a class="card topic-colors" {href} style:--topic-accent={topic.accent} data-status={status}>
 	<div class="art"><TopicArt slug={topic.slug} accent={topic.accent} /></div>
 	<div class="text">
 		<p class="meta">
-			<span class="level" title={levelNames[topic.entry.level]}>Level {topic.entry.level}</span>
-			<span class="length">{topic.steps} steps · {topic.minutes} min</span>
+			{#if cut}
+				<span class="level">Essentials</span><span class="length"
+					>{cut.steps.length} of {topic.steps} steps</span
+				>
+			{:else}
+				<span class="level" title={levelNames[topic.entry.level]}>Level {topic.entry.level}</span>
+				<span class="length">{topic.steps} steps · {topic.minutes} min</span>
+			{/if}
 		</p>
 		<h3>{topic.title}</h3>
-		<p class="summary">{topic.summary}</p>
+		<p class="summary">{cut?.goal ?? topic.summary}</p>
+		{#if further}<span class="extra">Go deeper · optional</span>{/if}
 		<p class="cta">
 			{#if status === 'done'}
 				<span class="tag done">Done <span aria-hidden="true">✓</span></span>
@@ -38,6 +51,11 @@
 </a>
 
 <style>
+	.extra {
+		font-size: 0.8rem;
+		color: var(--topic-ink);
+		font-weight: 550;
+	}
 	.card {
 		display: flex;
 		flex-direction: column;

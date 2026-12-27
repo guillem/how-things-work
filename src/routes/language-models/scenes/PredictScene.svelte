@@ -14,7 +14,7 @@
 	import { percent } from '../lm';
 	import { chipWidth, flow, label, lm, num, str } from './shared';
 
-	let { step, t, params, reduced }: StageProps = $props();
+	let { step, t, params, reduced, firstPass }: StageProps = $props();
 
 	const phase = $derived(String(step.hints?.phase ?? 'next'));
 	const pid = $derived(str(params.pr, 'capital'));
@@ -89,6 +89,7 @@
 				: `T = ${T.toFixed(1)}: the ten shown hold ${percent(1 - d.rest)}, all others ${percent(d.rest)}`;
 		if (phase === 'cutoffs')
 			return `${keptN} token${keptN === 1 ? '' : 's'} kept, holding ${percent(keptMass)} before rescaling`;
+		if (phase === 'scores' && firstPass) return 'Higher scores get a bigger share of the 100%.';
 		if (phase === 'scores') return 'score − best score  →  e^(difference)  →  probability';
 		return `the ten most likely hold ${percent(1 - d.rest)}`;
 	});

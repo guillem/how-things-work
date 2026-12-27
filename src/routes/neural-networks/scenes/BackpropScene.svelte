@@ -21,7 +21,7 @@
 	import { bands, dots, fix, outputGrid, zeroLine } from './shared';
 	import { Label } from '#lib/draw/index.ts';
 
-	let { step, t, params, reduced }: StageProps = $props();
+	let { step, t, params, reduced, firstPass }: StageProps = $props();
 
 	const phase = $derived(String(step.hints?.phase ?? 'forward'));
 	const n = $derived(Math.max(0, Math.floor(Number(params.example) || 0)));
@@ -38,7 +38,7 @@
 		const next = cloneNet(net);
 		applyStep(next, gradient(next, [ex]), STEP_LR);
 		const f2 = forward(next, x);
-		return { net: next, loss: crossEntropy(f2.z[1][0], y) };
+		return { net: next, chance: f2.a[2][0], loss: crossEntropy(f2.z[1][0], y) };
 	});
 	// The weight with the steepest slope for this example, and a finite-difference check of it.
 	const check = $derived.by(() => {
@@ -163,7 +163,31 @@
 		const digits = Math.max(0, 2 - Math.floor(Math.log10(Math.abs(v))));
 		return v.toFixed(Math.min(9, digits)).replace('-', '−');
 	};
-	const colour = (label: number) => (label ? 'blue (y = 1)' : 'orange (y = 0)');
+	const colour = (label: number) =>
+		firstPass ? (label ? 'blue' : 'orange') : label ? 'blue (y = 1)' : 'orange (y = 0)';
+	const percent = (chance: number) => Math.round(chance * 100) + '%';
+	const reading = $derived.by(() => {
+		if (phase === 'forward')
+			return [
+				['Chance of blue', percent(p)],
+				['Chance of the real colour', percent(y ? p : 1 - p)],
+				['Penalty for that guess', fix(loss, 3)]
+			];
+		if (phase === 'backward')
+			return [
+				[
+					'Output',
+					`the real colour is ${colour(y)} · move the chance of blue ${y ? 'up' : 'down'}`
+				],
+				['Top middle neuron', `slope of the loss at its sum · ${fix(bw.delta[0][0], 3)}`],
+				['Weights', 'still unchanged']
+			];
+		return [
+			['One weight', `${check.name} · ${fix(check.w, 3)} → ${fix(check.next, 3)}`],
+			['Chance of blue', `${percent(p)} → ${percent(after.chance)}`],
+			['Penalty for this dot', `${fix(loss, 3)} → ${fix(after.loss, 3)}`]
+		];
+	});
 	const LABEL_Y = 480;
 </script>
 
@@ -171,8 +195,22 @@
 	<!-- column headings -->
 	<Readout id="headings">
 		<Label x={130} y={110} text="inputs" anchor="middle" size={12} muted />
-		<Label x={410} y={110} text="hidden layer (tanh)" anchor="middle" size={12} muted />
-		<Label x={690} y={110} text="output (sigmoid)" anchor="middle" size={12} muted />
+		<Label
+			x={410}
+			y={110}
+			text={firstPass ? 'hidden layer' : 'hidden layer (tanh)'}
+			anchor="middle"
+			size={12}
+			muted
+		/>
+		<Label
+			x={690}
+			y={110}
+			text={firstPass ? 'chance of blue' : 'output (sigmoid)'}
+			anchor="middle"
+			size={12}
+			muted
+		/>
 	</Readout>
 	<Readout
 		id="title"
@@ -247,7 +285,24 @@
 		{/each}
 		{#each [0, 1] as j (j)}
 			{@const c = NODES[1][j]}
-			{#if phase === 'forward'}
+			{#if firstPass}
+				<Label
+					x={c.x}
+					y={c.y - 6}
+					text={phase === 'backward' ? 'slope' : 'output'}
+					anchor="middle"
+					size={11}
+					muted
+				/>
+				<Label
+					x={c.x}
+					y={c.y + 13}
+					text={phase === 'backward' ? fix(bw.delta[0][j], 3) : fix(fw.a[1][j])}
+					anchor="middle"
+					size={14}
+					weight={600}
+				/>
+			{:else if phase === 'forward'}
 				<Label x={c.x} y={c.y - 6} text="z {fix(fw.z[0][j])}" anchor="middle" size={12} muted />
 				<Label
 					x={c.x}
@@ -281,7 +336,9 @@
 			/>
 		{/each}
 		{@const o = NODES[2][0]}
-		{#if phase === 'forward'}
+		{#if firstPass}
+			<Label x={o.x} y={o.y + 5} text={percent(p)} anchor="middle" size={16} weight={600} />
+		{:else if phase === 'forward'}
 			<Label x={o.x} y={o.y - 6} text="z {fix(fw.z[1][0])}" anchor="middle" size={12} muted />
 			<Label x={o.x} y={o.y + 13} text="p {fix(p)}" anchor="middle" size={14} weight={600} />
 		{:else}
@@ -358,7 +415,20 @@
 	</Readout>
 
 	<!-- the numbers of this phase -->
-	{#if phase === 'forward'}
+	{#if firstPass}
+		{#each reading as [label, value], i (label)}
+			<Readout id="guide-{i}" {label} {value} order={i + 2}>
+				<Label
+					anchor="start"
+					x={40}
+					y={LABEL_Y + 20 + 24 * i}
+					text="{label} · {value}"
+					size={14}
+					weight={i === 2 ? 600 : 500}
+				/>
+			</Readout>
+		{/each}
+	{:else if phase === 'forward'}
 		<Readout id="out" order={2} label="Output" value="p = {fix(p)}: {Math.round(100 * p)}% blue">
 			<Label
 				anchor="start"

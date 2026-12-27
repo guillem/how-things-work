@@ -12,6 +12,26 @@ has **215 explainers, 2,047 steps and 38 AI topics**. The
 has 31 stops and 247 steps in eight chapters, an estimated 8 h 5 min.
 All 22 earlier lessons keep their relative order and progress keys.
 
+### Guided readings for the AI path · on main, unreleased
+
+- [Essentials and four short routes](AI-WALKTHROUGH.md#choose-a-route) reuse
+  the 31 lessons. Essentials selects 100 steps across 22 stops. The whole
+  path retains its 247 steps and original links. Shortened lessons have
+  separate bookmarks. Whole lessons share catalogue progress.
+- The [model map](../src/lib/ai-path/ModelMap.svelte) follows the introductory
+  SmolLM2 conversation. Each lesson highlights a part of that diagram. The
+  [Shakespeare experiment](DATA-SOURCES.md#one-line-two-predictors) connects
+  counting, loss and training with three gaps and 11 saved checkpoints.
+- Every lesson invites at least one prediction. The last lesson asks the
+  reader to choose among prompting, fine-tuning, retrieval and a tool for
+  four help desk questions. All activities are optional.
+- **Local verification.** All 15 workflow tests, 2,351 model tests and 4,190
+  production browser tests passed. In Chrome Stable 159.0.8154.113, we
+  walked all six routes at 320, 390 and 1,366 px. At each width the two
+  Shakespeare lessons agreed with the recording for every gap at all 11
+  checkpoints. The [first-time reader study](BACKLOG.md#beginner-readings-on-main)
+  remains open.
+
 ### A first conversation and a practical AI path · v1.3.12
 
 - Start with [a nine-minute conversation](https://guillem.github.io/how-things-work/how-chatbots-answer/).

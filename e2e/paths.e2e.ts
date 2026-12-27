@@ -104,10 +104,9 @@ test('explainer paths give chapter, position, neighbours and shared progress', a
 	await expect(nav).toContainText('Stop 1 of 31');
 	await expect(nav).toContainText('How does a chatbot use earlier words to predict the next one?');
 	await expect(nav.getByRole('link', { name: /^Previous:/ })).toHaveCount(0);
-	await expect(nav.getByRole('link', { name: /^Next:/ })).toHaveAttribute(
-		'href',
-		/\/learning-from-data\/$/
-	);
+	await expect(
+		nav.getByRole('link', { name: 'Next in order: How machines learn from examples', exact: true })
+	).toHaveAttribute('href', /\/learning-from-data\/$/);
 	await page.goto('./speculative-decoding/');
 	await expect(nav).toContainText('Stop 17 of 31');
 	await expect(nav.getByRole('link', { name: /^Next:/ })).toHaveAttribute(

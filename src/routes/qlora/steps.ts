@@ -17,9 +17,18 @@ export const spec: ExplainerSpec = {
 			chapter: 'pack',
 			scene: 'frozen',
 			title: 'What can we shrink before training?',
+			prediction: {
+				question:
+					'Only the adapter learns. Does the frozen model still need space in memory during the update?',
+				choices: ['Yes', 'No'],
+				answer: 0,
+				why: 'Its numbers are still used in the forward calculation. Storing them as short codes leaves more space for the adjustable weights and the work of training.'
+			},
 			body: `<p>Last time we only trained the small LoRA adapter. The whole base model still had to fit. What if we kept a cheaper version of those frozen weights in memory?</p>
+<p>Think of a ruler with only 16 marks. Store the code for a nearby mark in four bits. This rounding is <a href="../weight-quantization/#levels">quantization</a>. A group shares the numbers that put the marks back on the scale.</p>
 <p>Switch between the original 16-bit numbers and our four-bit version. The 210 large tables got smaller. The token lookup table and the small tables used for normalising values stayed at 16 bits. Each group of codes also needs a scale and an offset.</p>`,
-			notes: `<p><strong>QLoRA</strong> trains an adapter through a frozen quantized model. Our version uses MLX with evenly spaced values in each group. The original paper describes a different four-bit format called NF4 as well as double quantization and paged optimizers. The numbers here are from our version. MB means one million bytes.</p>`,
+			notes: `<p>For the file behind the ruler, <a href="../model-downloads/?route=run">choose a download</a>, <a href="../model-files/?route=run">open its tables</a> and <a href="../weight-quantization/?route=run#error">measure the rounding error</a>. That Q4_0 example uses groups of 32. The training run here uses groups of 64.</p>
+<p><strong>QLoRA</strong> trains an adapter through a frozen quantized model. Our version uses MLX with evenly spaced values in each group. The original paper describes a different four-bit format called NF4 as well as double quantization and paged optimizers. The numbers here are from our version. MB means one million bytes.</p>`,
 			controls: [formatControl]
 		},
 		{
@@ -27,7 +36,7 @@ export const spec: ExplainerSpec = {
 			chapter: 'pack',
 			scene: 'group',
 			title: 'Read one group of 64 weights',
-			body: `<p>This group includes the weight we inspected in the LoRA lesson. Move the slider. Each four-bit code selects one of 16 levels. Multiply the code by the shared scale and add the offset. How close is that to the original?</p>
+			body: `<p>This training format shares a scale and offset across 64 weights. The Q4_0 download grouped 32 weights with one scale. Both use four-bit codes. Here is the weight we inspected in the LoRA lesson. Move the slider. Each four-bit code selects one of 16 levels. Multiply the code by the shared scale and add the offset. How close is that to the original?</p>
 <p>Here the scale is negative, so a larger code gives a smaller number. We used 32 bytes for the codes and four more for the two shared numbers. That works out at <strong>4.5 bits per weight</strong> in these tables.</p>`,
 			notes: `<p>The original model stores these entries as bfloat16, or BF16. The values shown here were packed with MLX in affine mode. The <a href="../weight-quantization/">Q4_0 file</a> in the earlier inference lesson groups 32 entries with a different rule. Two formats called “four-bit” can store different numbers.</p>`,
 			controls: [

@@ -72,8 +72,14 @@ export const spec: ExplainerSpec = {
 			hints: { phase: 'both' },
 			duration: 30,
 			controls: [sum, another],
+			prediction: {
+				question: 'If the model writes a carry, can it use that digit again later in the same sum?',
+				choices: ['Yes', 'Only after more training'],
+				answer: 0,
+				why: 'The carry is now part of the text. The next prediction can use it with the same weights. That is different from training on another sum.'
+			},
 			body: `
-<p>The <a href="../training-a-tiny-language-model/">training page</a> taught a tiny <a href="../transformers/">transformer</a> to continue Shakespeare one character at a time. This page trained two more with the same code, on sums instead of plays. They are the same size, ${BLOCKS} and ${W} weights each, and were trained for the same ${STEPS} steps on the same randomly drawn sums of numbers with 1 to 8 digits.</p>
+<p>The <a href="../training-a-tiny-language-model/">training page</a> taught a tiny <a href="../transformers/">transformer</a> to continue Shakespeare one character at a time. Here we trained two separate models with the same code, on sums instead of plays. One practised writing the answer directly. The other practised writing its working first. They are the same size, ${BLOCKS} and ${W} weights each, and were trained for the same ${STEPS} steps on the same randomly drawn sums of numbers with 1 to 8 digits.</p>
 <p>Each reads a question such as <code>0000000457+0000000068=</code> (both numbers padded with zeros to ten digits) and writes the answer most significant digit first, the way people write it. The <b>direct</b> model writes the eleven digits of the answer straight away. The <b>scratchpad</b> model first writes its working: for each column, from the units up, the digit it puts down and the carry it passes on; then a <code>&gt;</code> and the same eleven digits.</p>
 <p>Both run here, in your browser, one ${PASS} per character, with ${GREEDY}. Green characters are right, red ones wrong. On the first sum the direct model writes 74,995,824; the answer is 73,995,824. Pick other sums and watch them write.</p>`,
 			notes: `<p>The two models differ only in what they were trained to write: the same width (${D.config.width} numbers per character), the same ${D.config.heads} attention heads, the same context of ${D.config.context} characters, the same seed for the starting weights and the same stream of training sums. Over the question, the training target at each position is a constant filler symbol instead of the next digit: the question's digits are random, so there is nothing to predict there, and the models learn the filler almost at once. From the <code>=</code> on, the target is the completion. Every padded zero is a character the model really writes; the stage greys the leading ones out.</p>`

@@ -21,7 +21,7 @@
 	import Surface from './Surface.svelte';
 	import { MAP, ballAt, clampToMap, createSince, fmt, runsFor, setup, stepsAt } from './shared';
 
-	let { step, t, params, setParam, reduced }: StageProps = $props();
+	let { step, t, params, setParam, reduced, firstPass }: StageProps = $props();
 
 	const s = $derived(setup(step, params));
 	const runs = $derived(runsFor(s));
@@ -177,6 +177,19 @@
 				/>
 			</Readout>
 		{/if}
+	{:else if s.phase === 'gradient' && firstPass}
+		{#each [['Slope to the right', fmt(grad[0])], ['Slope upwards', fmt(grad[1])], ['Arrows', 'dashed uphill · solid downhill']] as [label, value], i (label)}
+			<Readout id="slope-{i}" order={i + 1} {label} {value}>
+				<Label
+					anchor="start"
+					x={RX}
+					y={RY + 20 * i}
+					text="{label} · {value}"
+					size={13}
+					weight={i === 2 ? 600 : 500}
+				/>
+			</Readout>
+		{/each}
 	{:else if s.phase === 'gradient'}
 		<Readout
 			id="partials"
@@ -267,17 +280,17 @@
 			id="settings"
 			order={3}
 			label="Settings"
-			value="η = {fmt(s.lr)}{s.momentum > 0 ? `, β = ${s.momentum}` : ''}{s.noise > 0
-				? `, noise ${s.noise}`
-				: ''}"
+			value="{firstPass ? 'learning rate ' : 'η = '}{fmt(s.lr)}{s.momentum > 0
+				? `, β = ${s.momentum}`
+				: ''}{s.noise > 0 ? `, noise ${s.noise}` : ''}"
 		>
 			<Label
 				anchor="start"
 				x={RX}
 				y={RY + 41}
-				text="η = {fmt(s.lr)}{s.momentum > 0 ? ` · momentum β = ${s.momentum}` : ''}{s.noise > 0
-					? ` · noise ${s.noise}`
-					: ''}{s.land.id === 'line' && s.batch < 21
+				text="{firstPass ? 'learning rate ' : 'η = '}{fmt(s.lr)}{s.momentum > 0
+					? ` · momentum β = ${s.momentum}`
+					: ''}{s.noise > 0 ? ` · noise ${s.noise}` : ''}{s.land.id === 'line' && s.batch < 21
 					? ` · ${s.batch} example${s.batch > 1 ? 's' : ''} per step`
 					: ''}"
 				size={12}

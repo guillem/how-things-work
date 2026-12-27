@@ -96,6 +96,13 @@ export const spec: ExplainerSpec = {
 			chapter: 'repair',
 			scene: 'permission',
 			title: 'Can Qwen change a file?',
+			prediction: {
+				question:
+					'Qwen reports 90 MiB for 4,096 slots after the write. Is that enough to keep the edited file?',
+				choices: ['Keep it', 'Run the file first'],
+				answer: 1,
+				why: 'The message and the edited program can disagree. Test the file on the same input and compare its output with the known result.'
+			},
 			body: `<p>Qwen proposes two numbers for the editor. Look at what the file contains while permission is off. Now allow the write and watch which numbers actually change.</p>
 <p>An <strong>approval</strong> decides whether this request may go ahead. A <strong>sandbox</strong> limits what a running program can reach. You can approve one edit and still keep the rest of the machine out of reach.</p>`,
 			notes: `<p>We recorded both decisions for the same request. The tool in this experiment accepts two numbers for one temporary file. The harness owns the filename, function body and test command. It accepts no code from the model. This narrow interface is one safeguard. We did not run a general shell or build a full operating-system sandbox.</p><p>Here the switch only changes the replay. Your files stay untouched.</p>`,
@@ -173,9 +180,12 @@ export const spec: ExplainerSpec = {
 		},
 		{
 			id: 'trace',
+			freeScroll: true,
 			chapter: 'review',
 			scene: 'trace',
 			title: 'Which run would you accept?',
+			essential: `<p>Set the question to 8,192 slots and try the coding harness. Find the first message from the test runner. Now compare 4,096 slots. Which change would you keep?</p>
+<p>The model writes a request, the harness decides what happens and the tests check the result. A confident answer alone cannot do all three jobs.</p>`,
 			body: `<p>Scrub through the messages. Can you find a run that both answered the question and left a working file? Check who wrote each message. A request comes from Qwen. The result comes from software that actually ran.</p>
 <p>If two apps use the same model, compare what they put in context, what they allow it to do and how they check the result.</p>
 <p><a href="./runs.json" download="agent-harnesses.json">Save all three experiments (JSON)</a>, including the files, denied writes, retries and reviews.</p>`,

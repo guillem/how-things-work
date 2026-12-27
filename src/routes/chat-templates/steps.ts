@@ -67,6 +67,13 @@ export const spec: ExplainerSpec = {
 			chapter: 'read',
 			scene: 'inspect',
 			title: 'One boundary can be one token',
+			prediction: {
+				question:
+					'We send only “And France?” after asking about Japan. If the earlier exchange is missing, what changes first?',
+				choices: ['The input IDs', 'The trained weights'],
+				answer: 0,
+				why: 'The prompt loses the earlier tokens. The model can produce a different answer without learning any new weights. Use the switch on the next screen to check.'
+			},
 			body: `<p>Read the default chat as a list of <dfn data-def="The integer a tokenizer assigns to a piece of text or a special marker.">token IDs</dfn>. Here <strong>&lt;|im_start|&gt;</strong> has ID 1. Turn off special handling. Exactly the same characters now take seven pieces just to spell that first marker.</p>
 <p>Turn it back on and move to position 24. That’s where “What” begins. The symbol ␣ makes a leading space visible. The symbol ↵ stands for a newline. Positions start at zero.</p>`,
 			notes: `<p>With the default system message we measured 37 IDs with special markers and 66 when treating the markers as ordinary text. Both lists reconstruct the same characters. The model receives different numbers. When a chat API accepts messages, let it apply its template once. When preparing a prompt yourself, follow the <a href="https://huggingface.co/docs/transformers/chat_templating">tokenizer’s instructions</a> to avoid adding control tokens twice.</p>`,
@@ -105,6 +112,8 @@ export const spec: ExplainerSpec = {
 			chapter: 'remember',
 			scene: 'turn',
 			title: 'Where did the previous answer go?',
+			essential: `<p>Remember “And France?” Switch the earlier exchange off. The last question stays the same, but the recorded reply changes. Compare the input pieces.</p>
+<p>The app can send the earlier messages again or reuse matching work for a shared beginning. Both are ways to supply context during a reply. Neither requires training.</p>`,
 			body: `<p>Now ask “And France?” after asking about Japan. Switch off the previous exchange. The recorded answer changes even though the last question doesn’t.</p>
 <p>The earlier messages are <strong>part of the next prompt</strong>. A program can send them again, or keep compatible cached work for the shared beginning. Chatting hasn’t trained a new version of the model.</p>`,
 			notes: `<p>Both examples use SmolLM2’s default system message and the assistant cue. The previous exchange contains a user question and a completed assistant reply, each with its own boundary markers. We sent the entire prompt each time and disabled prefix reuse in the recording. A client can also save a transcript on disk independently of the model.</p>`,

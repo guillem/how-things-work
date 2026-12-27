@@ -39,6 +39,13 @@ export const spec: ExplainerSpec = {
 			chapter: 'model',
 			scene: 'practice',
 			title: 'Where do the guesses come from?',
+			prediction: {
+				question:
+					'You hide the city. Both examples end in “is”. What happens when you reveal “Japan is”?',
+				choices: ['Both still fit', 'Only Tokyo fits'],
+				answer: 1,
+				why: 'Only the Tokyo example has that two-word ending. More context narrowed the choices.'
+			},
 			body: `<p>Cover the city names in two examples. If you see only “is”, either city fits. Let our little word counter see one more word. Which example still matches “Japan is”?</p>
 <p>That is the idea behind learning from examples. During <strong>training</strong>, a language model tries to predict the next piece of real text, checks what came next and adjusts numbers inside it. Those numbers are called <strong>weights</strong>.</p>`,
 			notes: `<p>We made this word game from the two recorded sentences. It counts exact endings. The model that actually wrote the replies learned patterns across much more text with a network of connected calculations. We don’t know whether it saw these exact sentences during training.</p>`,
@@ -92,10 +99,9 @@ export const spec: ExplainerSpec = {
 			chapter: 'conversation',
 			scene: 'guide',
 			title: 'What would you like to try?',
-			body: `<p>Pick a goal to see which part of the chat you will change. You can jump in wherever you like.</p>
-<p><strong>Understand the model.</strong> Next, <a href="../learning-from-data/">fit a pattern to examples</a>. Then use that idea to predict text.</p>
-<p><strong>Run one.</strong> Start with <a href="../model-downloads/">the files on Hugging Face</a>. Find out what fits on a laptop and watch a real reply arrive.</p>
-<p><strong>Change its answers.</strong> <a href="../prompting-and-evaluation/">Compare prompts</a> first. Then see <a href="../fine-tuning/#before">the same model before and after practice</a>.</p>`,
+			body: `<p>Choose a goal below, then follow the arrow. You can also open a single lesson here.</p>
+<p>To understand training, <a href="../learning-from-data/">fit a pattern to examples</a>. To run a model, start with <a href="../model-downloads/">the files on Hugging Face</a>.</p>
+<p><a href="../prompting-and-evaluation/">Compare prompts</a> or see <a href="../fine-tuning/#before">the same model before and after practice</a>.</p>`,
 			controls: [
 				{
 					type: 'select',

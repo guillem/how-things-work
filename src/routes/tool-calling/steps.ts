@@ -29,7 +29,7 @@ export const spec: ExplainerSpec = {
 			scene: 'ask',
 			title: 'Can a model use a calculator?',
 			body: `<p>You want to reserve space for a chat. How many mebibytes (MiB) does its <a href="../local-model-memory/#context">KV cache</a> need? A model could guess. Instead, we tell it about a <strong>tool</strong>, a function the app can run.</p>
-<p>Choose a question. Qwen, the model answering, writes a request about SmolLM2, the model we want to run. The app has received some text. The calculator has yet to do any work.</p>`,
+<p>Choose a question. Qwen, the model answering, writes a request about SmolLM2, the model we want to run. One slot holds cached numbers for one token position. The app has received some text. The calculator has yet to do any work.</p>`,
 			notes: `<p>We recorded Qwen2.5-0.5B-Instruct locally with its own chat template and the most likely token each time. The system message says “${system}” We also provide a tool description and its input rules. This lesson replays the model’s actual words and runs the same calculator in your browser.</p>`,
 			controls: [question]
 		},
@@ -38,6 +38,13 @@ export const spec: ExplainerSpec = {
 			chapter: 'proposal',
 			scene: 'request',
 			title: 'What did Qwen ask for?',
+			prediction: {
+				question:
+					'The app receives a valid request for 135 slots. The user never specified a count. Should the app run it?',
+				choices: ['Run it', 'Ask for the count'],
+				answer: 1,
+				why: '135M in the model name refers to learned numbers. A plausible argument can have no basis in the user’s message. Try “No count” next.'
+			},
 			body: `<p>The tags mark a <strong>tool call</strong>. Between them is a JSON object. The <strong>name</strong> picks a function the app knows. The <strong>arguments</strong> carry the values to use.</p>
 <p>Switch between the two fields. Change the question and see which field changes. The model learned to write a request in a particular form. The function itself lives in the app.</p>`,
 			notes: `<p>Our description was “${tool.function.description}” The only argument, <code>slots</code>, must be a whole number from 1 through 8,192. Different models use different markers. Here ↵ marks a line break in the recording.</p>`,
@@ -101,6 +108,8 @@ export const spec: ExplainerSpec = {
 			chapter: 'service',
 			scene: 'result',
 			title: 'Give the answer back to the model',
+			essential: `<p>Try 4,096 slots. The app calls a calculator after it has checked the request. Each SmolLM2 slot costs 22.5 KiB with two-byte numbers. There are 1,024 KiB in a MiB. That makes 90 MiB.</p>
+<p>Send the result back. Qwen can now turn it into a sentence. Compare what the calculator returned with what Qwen said.</p>`,
 			body: `<p>The app adds the request and a <strong>tool message</strong> containing the result to the conversation. Send that history to Qwen. This second run turns a number into a sentence.</p>
 <p>Try all three recorded questions. Does the sentence give the right number <em>and</em> unit? The calculator already supplied both. An app that only needs the amount could show it directly.</p>`,
 			notes: `<p>The input count for the second run includes the original messages, request, tool result and the chat template’s markers. Turning off delivery pauses the replay before that run. It does not show a new model reply.</p>`,

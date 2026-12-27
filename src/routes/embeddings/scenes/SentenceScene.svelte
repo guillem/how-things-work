@@ -21,7 +21,7 @@
 	import WordInput from './WordInput.svelte';
 	import { useReadouts } from '#lib/explainer/readouts.svelte.ts';
 
-	let { step, t, params, reduced, setParam }: StageProps = $props();
+	let { step, t, params, reduced, setParam, firstPass }: StageProps = $props();
 
 	let emb = $state.raw<Embeddings | null>(null);
 	$effect(() => {
@@ -378,7 +378,9 @@
 					id="cos"
 					order={3}
 					label="Angle between the averages"
-					value="θ = {theta.toFixed(0)}°, cos θ = {fmt(cos)}"
+					value={firstPass
+						? `${theta.toFixed(0)}° · smaller angles mean closer directions`
+						: `θ = ${theta.toFixed(0)}°, cos θ = ${fmt(cos)}`}
 				>
 					{#if theta >= 6}
 						<Label
@@ -386,7 +388,7 @@
 							tabular
 							x={mid.x + 4}
 							y={mid.y + 4}
-							text="θ = {theta.toFixed(0)}°"
+							text="{firstPass ? '' : 'θ = '}{theta.toFixed(0)}°"
 							size={13}
 							weight={700}
 						/>
@@ -395,7 +397,7 @@
 						tabular
 						x={C.x + R}
 						y={C.y + 66}
-						text="cos θ = {fmt(cos)}"
+						text={firstPass ? `${theta.toFixed(0)}°` : `cos θ = ${fmt(cos)}`}
 						size={20}
 						anchor="end"
 						weight={700}
@@ -404,9 +406,11 @@
 						tabular
 						x={C.x + R}
 						y={C.y + 88}
-						text={theta < 1
-							? 'the same direction: identical averages'
-							: `an angle of ${theta.toFixed(0)}°`}
+						text={firstPass
+							? 'a smaller angle means closer directions'
+							: theta < 1
+								? 'the same direction: identical averages'
+								: `an angle of ${theta.toFixed(0)}°`}
 						size={12}
 						anchor="end"
 						muted
@@ -505,7 +509,14 @@
 					size={12}
 					muted
 				/>
-				<Label anchor="start" x={PL} y={96} text="angle is 0° and cos θ = 1.00." size={12} muted />
+				<Label
+					anchor="start"
+					x={PL}
+					y={96}
+					text={firstPass ? 'arrows point in the same direction.' : 'angle is 0° and cos θ = 1.00.'}
+					size={12}
+					muted
+				/>
 			</Readout>
 		{/if}
 	{/if}

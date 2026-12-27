@@ -34,7 +34,7 @@
 	import WordInput from './WordInput.svelte';
 	import WordRanks from './WordRanks.svelte';
 
-	let { step, t, params, reduced, setParam }: StageProps = $props();
+	let { step, t, params, reduced, setParam, firstPass }: StageProps = $props();
 
 	let emb = $state.raw<Embeddings | null>(null);
 	$effect(() => {
@@ -512,7 +512,7 @@
 			<label>Search a word{@render searchBox()}</label>
 		{/if}
 		<div class="zoom">
-			{proj === 'pca' ? 'PCA' : 't-SNE'} · zoom × {target.z.toFixed(1)}
+			{firstPass ? 'Word map' : proj === 'pca' ? 'PCA' : 't-SNE'} · zoom × {target.z.toFixed(1)}
 			<div class="buttons">
 				<button type="button" aria-label="Zoom in" onclick={zoomIn}>+</button>
 				<button type="button" aria-label="Zoom out" onclick={zoomOut}>−</button>
@@ -723,7 +723,11 @@
 			tabular
 			x={MAP.x + 14}
 			y={MAP.y + MAP.h - 14}
-			text="{mix.current < 0.5 ? 't-SNE' : 'PCA'} map · zoom × {target.z.toFixed(1)}"
+			text="{firstPass
+				? 'Word'
+				: mix.current < 0.5
+					? 't-SNE'
+					: 'PCA'} map · zoom × {target.z.toFixed(1)}"
 			size={11}
 			muted
 		/>
@@ -736,13 +740,15 @@
 				id="legend-title"
 				order={1}
 				label="Colours"
-				value="12 groups found by k-means in the full 100-D space"
+				value={firstPass
+					? '12 groups formed by comparing all 100 numbers'
+					: '12 groups found by k-means in the full 100-D space'}
 			>
 				<Label
 					anchor="start"
 					x={PL}
 					y={40}
-					text="12 groups, found in 100-D"
+					text={firstPass ? '12 groups of words' : '12 groups, found in 100-D'}
 					size={15}
 					weight={700}
 				/>
@@ -750,7 +756,9 @@
 					anchor="start"
 					x={PL}
 					y={60}
-					text="k-means on the full vectors; each named"
+					text={firstPass
+						? 'Compare all 100 numbers. Name each'
+						: 'k-means on the full vectors; each named'}
 					size={11}
 					muted
 				/>

@@ -13,7 +13,7 @@
 	import { guesses, passage } from '../runs';
 	import { int, pct, visible } from './shared';
 
-	let { t, reduced }: StageProps = $props();
+	let { t, reduced, firstPass }: StageProps = $props();
 
 	const config = configOf(65, DEFAULT.width, DEFAULT.context);
 	const L = layout(config);
@@ -36,12 +36,26 @@
 	const SX = 40;
 	const SW = 440;
 	const IN_Y = 540;
-	const boxes = [
-		{ key: 'emb', y: 470, h: 44, title: 'token + position embeddings', w: emb, tone: 'emb' },
+	const boxes = $derived([
+		{
+			key: 'emb',
+			y: 470,
+			h: 44,
+			title: firstPass ? 'character and position' : 'token + position embeddings',
+			w: emb,
+			tone: 'emb'
+		},
 		{ key: 'b1', y: 360, h: 84, title: 'block 1', w: blocks[0].all, tone: 'block' },
 		{ key: 'b2', y: 250, h: 84, title: 'block 2', w: blocks[1].all, tone: 'block' },
-		{ key: 'out', y: 180, h: 44, title: 'layer norm + read-out', w: readout, tone: 'emb' }
-	];
+		{
+			key: 'out',
+			y: 180,
+			h: 44,
+			title: firstPass ? 'scores for the next character' : 'layer norm + read-out',
+			w: readout,
+			tone: 'emb'
+		}
+	]);
 	const TOP = 112; // the probabilities
 	const LOSS_Y = 64;
 	// the pulse: up the stack while forward, down it while backward
@@ -59,7 +73,7 @@
 	const last = guesses[guesses.length - 1];
 	const probs = last.top[last.top.length - 1];
 
-	const stages = [
+	const stages = $derived([
 		{
 			title: '1  Forward',
 			lines: [
@@ -69,7 +83,10 @@
 		},
 		{
 			title: '2  Loss',
-			lines: [`−ln p of each real next character,`, `averaged over all ${int(TOKENS)}`]
+			lines: [
+				firstPass ? 'Penalties for the real characters,' : '−ln p of each real next character,',
+				`averaged over all ${int(TOKENS)}`
+			]
 		},
 		{
 			title: '3  Backward',
@@ -77,9 +94,12 @@
 		},
 		{
 			title: '4  Update',
-			lines: [`AdamW moves every weight a little`, `downhill; repeat ${int(STEPS)} times`]
+			lines: [
+				firstPass ? 'Take a small step' : 'AdamW moves every weight a little',
+				`downhill; repeat ${int(STEPS)} times`
+			]
 		}
-	];
+	]);
 	const PX = 560;
 	const PW = 384;
 </script>
@@ -177,7 +197,13 @@
 				fill="var(--surface)"
 				stroke="var(--border)"
 			/>
-			<Label x={SX + SW / 2 + 17} y={b.y + 51} anchor="start" size={12} text="MLP (4 × wider)" />
+			<Label
+				x={SX + SW / 2 + 17}
+				y={b.y + 51}
+				anchor="start"
+				size={12}
+				text={firstPass ? 'small network' : 'MLP (4 × wider)'}
+			/>
 			<Label
 				x={SX + SW / 2 + 17}
 				y={b.y + 66}
@@ -207,7 +233,7 @@
 				size={11}
 				muted
 				tabular
-				text={pct(p)}
+				text={pct(p, true)}
 			/>
 		</g>
 	{/each}
@@ -228,7 +254,7 @@
 		size={13}
 		weight={650}
 		color="var(--ttlm-train)"
-		text="loss: average −ln p(next character)"
+		text={firstPass ? 'loss = average penalty' : 'loss: average −ln p(next character)'}
 	/>
 
 	{#if pulseY !== null}

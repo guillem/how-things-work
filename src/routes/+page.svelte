@@ -6,8 +6,11 @@
 	import { catalog, levelNames, type Level } from '#lib/catalog.ts';
 	import { sections, topics, topicBySlug, type Topic } from '#lib/topics.ts';
 	import { paths, byId, stops } from '#lib/paths.ts';
+	import RoutePicker from '#lib/ai-path/RoutePicker.svelte';
+	import ModelMap from '#lib/ai-path/ModelMap.svelte';
+	import { pathId, routeFor, readingList, bookmark } from '#lib/ai-path/routes.ts';
+	import { lengthOf, lessonUrl } from '#lib/ai-path/links.ts';
 	import { progress } from '#lib/progress.svelte.ts';
-	import { resolve } from '$app/paths';
 	import { afterNavigate, goto } from '$app/navigation';
 
 	// Search and filters. The prerendered page lists every topic; the filters
@@ -15,7 +18,10 @@
 	// string (?path= or ?q=&area=&level=) so a filtered list can be shared or returned to.
 	let query = $state('');
 	let path = $state('');
-	const selectedPath = $derived(byId.get(path));
+	let routeId = $state('');
+	const full = $derived(byId.get(path));
+	const route = $derived(path === pathId ? routeFor(routeId) : undefined);
+	const selectedPath = $derived(full && readingList(full, route));
 	let areas = $state<string[]>([]);
 	let levels = $state<Level[]>([]);
 	let ready = $state(false);
@@ -97,38 +103,31 @@
 
 	function choosePath(id: string) {
 		path = path === id ? '' : id;
+		routeId = '';
 		query = '';
 		areas = [];
 		levels = [];
-	}
-
-	// Don't quote a partial time for a path that still has unbuilt stops.
-	function readingTime(slugs: string[]) {
-		let minutes = 0;
-		for (const slug of slugs) {
-			const topic = topicBySlug.get(slug);
-			if (!topic) return '';
-			minutes += topic.minutes;
-		}
-		const hours = Math.floor(minutes / 60);
-		return [hours && `${hours} h`, minutes % 60 && `${minutes % 60} min`].filter(Boolean).join(' ');
 	}
 
 	// Prefer an unfinished bookmark. Otherwise carry on after the furthest completed
 	// lesson, wrapping to earlier gaps only at the end of the reading.
 	function pathEntry(slugs: string[]) {
 		const built = slugs.filter((slug) => topicBySlug.has(slug));
-		const started = built.find((slug) => progress.status(slug) === 'started');
-		const last = built.findLastIndex((slug) => progress.status(slug) === 'done');
+		const started = built.find((slug) => progress.status(bookmark(slug, route)) === 'started');
+		const last = built.findLastIndex((slug) => progress.status(bookmark(slug, route)) === 'done');
 		const slug =
-			started ?? built[last + 1] ?? built.find((slug) => progress.status(slug) === 'new');
+			started ??
+			built[last + 1] ??
+			built.find((slug) => progress.status(bookmark(slug, route)) === 'new');
 		if (!slug) return;
 		return {
 			topic: topicBySlug.get(slug)!,
 			label: started ? 'Resume' : last < 0 ? 'Start here' : 'Up next',
-			href:
-				resolve(...([`/${slug}/`] as Parameters<typeof resolve>)) +
-				(started ? '#' + progress.topics[slug].step : '')
+			href: lessonUrl(
+				slug,
+				route,
+				started ? progress.topics[bookmark(slug, route)].step : undefined
+			)
 		};
 	}
 
@@ -154,6 +153,7 @@
 		const params = new URLSearchParams(location.search);
 		const list = (key: string) => [...new Set(params.get(key)?.split(',').filter(Boolean))];
 		path = byId.has(params.get('path') ?? '') ? params.get('path')! : '';
+		routeId = params.get('route') ?? '';
 		query = path ? '' : (params.get('q') ?? '');
 		areas = path ? [] : list('area').filter((id) => areaOptions.some((c) => c.id === id));
 		levels = path ? [] : levelOptions.filter((l) => list('level').includes(String(l)));
@@ -164,6 +164,7 @@
 	$effect(() => {
 		const params = Object.entries({
 			path,
+			route: route?.id ?? '',
 			q: query.trim(),
 			area: areas.join(','),
 			level: levels.join(',')
@@ -184,8 +185,10 @@
 		searchInput?.focus();
 	}
 
+	const hasProgress = $derived(Object.keys(progress.topics).length > 0);
 	const counts = $derived.by(() => {
 		const c = { done: 0, started: 0, new: 0 };
+		// The catalogue counts full lessons. A route has its own progress bar.
 		for (const t of topics) c[progress.status(t.slug)]++;
 		return c;
 	});
@@ -262,7 +265,8 @@
 							class="chip"
 							aria-pressed={path === option.id}
 							onclick={() => choosePath(option.id)}
-							>{option.title}<span class="n" aria-hidden="true">{stops(option).length} stops</span
+							>{option.title}<span class="n" aria-hidden="true"
+								>{stops(selectedPath?.id === option.id ? selectedPath : option).length} stops</span
 							></button
 						>
 					{/each}
@@ -353,23 +357,14 @@
 						<button type="button" class="reset" onclick={clearFilters}>Clear filters</button>
 					{/if}
 				</p>
-				<section
-					class="tally"
-					class:idle={counts.done + counts.started === 0}
-					aria-label="Your progress"
-				>
+				<section class="tally" class:idle={!hasProgress} aria-label="Your progress">
 					<p class="counts" aria-live="polite">
 						<span class="count done">Done: <b>{counts.done}</b></span>
 						<span class="count started">Started: <b>{counts.started}</b></span>
 						<span class="count new">New: <b>{counts.new}</b></span>
 						<span class="count total">Total: <b>{topics.length}</b></span>
 					</p>
-					<button
-						type="button"
-						class="clear"
-						onclick={clearProgress}
-						disabled={counts.done + counts.started === 0}
-					>
+					<button type="button" class="clear" onclick={clearProgress} disabled={!hasProgress}>
 						Clear all progress
 					</button>
 				</section>
@@ -378,21 +373,26 @@
 			<div class="list">
 				{#if selectedPath}
 					{@const all = stops(selectedPath)}
-					{@const totalTime = readingTime(all)}
-					{@const done = all.filter((slug) => progress.status(slug) === 'done')}
+					{@const totalTime = lengthOf(all, route)}
+					{@const done = all.filter((slug) => progress.status(bookmark(slug, route)) === 'done')}
 					<section class="path" aria-labelledby="path-title">
 						<header class="path-head">
 							<p class="kicker">
 								Reading path · {all.length} stops{totalTime ? ' · ' + totalTime : ''}
 							</p>
 							<h2 id="path-title">{selectedPath.title}</h2>
+							{#if full?.id === pathId}
+								<RoutePicker {route} count={stops(full).length} />
+							{/if}
 							<p class="promise">{selectedPath.promise}</p>
 							{#if progress.loaded}
 								{@const entry = pathEntry(all)}
 								{#if entry}
 									<a href={entry.href} class="path-entry">
 										<span class="entry-text">
-											<span class="entry-label">{entry.label} · {entry.topic.minutes} min</span>
+											<span class="entry-label"
+												>{entry.label} · {lengthOf([entry.topic.slug], route)}</span
+											>
 											<strong>{entry.topic.title}</strong>
 										</span>
 										<span class="arrow" aria-hidden="true">→</span>
@@ -406,6 +406,7 @@
 									<p aria-live="polite">{done.length} of {all.length} done</p>
 								</div>
 							{/if}
+							{#if selectedPath.id === pathId}<ModelMap />{/if}
 							{#if selectedPath.chapters.length > 1}
 								<nav class="chapter-jumps" aria-label="Jump to a chapter">
 									{#each selectedPath.chapters as chapter, i (chapter.slugs[0])}
@@ -413,7 +414,7 @@
 										<button type="button" aria-controls={id} onclick={() => jumpToChapter(id)}>
 											<span class="number" aria-hidden="true">{i + 1}</span>
 											<span>{chapter.title}</span>
-											<span class="duration">{readingTime(chapter.slugs)}</span>
+											<span class="duration">{lengthOf(chapter.slugs, route)}</span>
 										</button>
 									{/each}
 								</nav>
@@ -434,7 +435,11 @@
 								<div class="grid">
 									{#each chapter.slugs as slug (slug)}
 										{@const topic = topicBySlug.get(slug)}
-										{#if topic}<TopicCard {topic} />{:else}<div class="later">
+										{#if topic}<TopicCard
+												{topic}
+												{route}
+												guided={selectedPath.id === pathId}
+											/>{:else}<div class="later">
 												<p class="later-tag">Coming later</p>
 												<p class="later-title">{catalog.bySlug.get(slug)!.title}</p>
 											</div>{/if}

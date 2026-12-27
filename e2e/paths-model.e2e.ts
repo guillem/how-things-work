@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { readFileSync } from 'node:fs';
+import { readingList, routes, selectedSteps } from '../src/lib/ai-path/routes';
+import type { ExplainerSpec } from '../src/lib/explainer/types';
 import { parseCatalog } from '../src/lib/catalog-parse';
 import { assertPaths, parsePaths, stops, place, neighbours } from '../src/lib/paths-parse';
 
@@ -154,4 +156,38 @@ test('positions and navigation cross chapters and stop at the ends', () => {
 	});
 	expect(place(path, 'photosynthesis')).toBeUndefined();
 	expect(neighbours(path, 'photosynthesis')).toEqual({ previous: undefined, next: undefined });
+});
+
+test('the short readings include the background for each goal and Essentials keeps the teaching sequence', async () => {
+	for (const route of routes) {
+		const path = readingList(paths[0], route);
+		assertPaths([path], catalog);
+		const order = stops(path);
+		expect(order[0]).toBe('how-chatbots-answer');
+		if (route.id !== 'essentials') {
+			for (const [i, slug] of order.entries()) {
+				for (const prerequisite of catalog.bySlug.get(slug)!.prerequisites) {
+					expect(order.slice(0, i), slug).toContain(prerequisite);
+				}
+			}
+			continue;
+		}
+
+		// Read the actual scenes. A deleted or renamed step must not silently
+		// break a reading or leave a prediction without a way to check it.
+		let count = 0;
+		for (const slug of order) {
+			const { spec } = (await import(`../src/routes/${slug}/steps.ts`)) as { spec: ExplainerSpec };
+			const scenes = selectedSteps(spec, route);
+			expect(
+				scenes.some((s) => s.prediction),
+				slug
+			).toBe(true);
+			count += scenes.length;
+		}
+		expect(count).toBe(100);
+		expect(neighbours(path, 'transformers').next).toBe('training-a-tiny-language-model');
+		expect(neighbours(path, 'fine-tuning').next).toBe('retrieval-augmented-generation');
+		expect(order.at(-1)).toBe('agent-harnesses');
+	}
 });

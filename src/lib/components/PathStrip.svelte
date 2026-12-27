@@ -3,23 +3,53 @@
 	 * Where this explainer sits on each reading path it belongs to: the path (back to its
 	 * reading list), the chapter and stop, a row of dots for the stops, and the neighbours.
 	 */
-	import { resolve } from '$app/paths';
+	import { lessonUrl, pathUrl } from '#lib/ai-path/links.ts';
+	import {
+		bookmark,
+		readingList,
+		routeFor,
+		opening,
+		pathId,
+		type Route
+	} from '#lib/ai-path/routes.ts';
+	import { progress } from '#lib/progress.svelte.ts';
 	import { entry } from '#lib/catalog.ts';
 	import { type TopicPath, place, neighbours, stops } from '#lib/paths.ts';
 	import { topicBySlug } from '#lib/topics.ts';
 
-	let { slug, paths }: { slug: string; paths: TopicPath[] } = $props();
+	let { slug, paths, route }: { slug: string; paths: TopicPath[]; route?: Route } = $props();
+	const essential = $derived(routeFor('essentials', slug));
+	// The header switches readings at their bookmarks. Inside the step the
+	// reader can also choose to open this exact scene at the other depth.
+	function resume(other?: Route) {
+		const saved = progress.topics[bookmark(slug, other)];
+		return lessonUrl(slug, other, saved && !saved.done ? saved.step : undefined);
+	}
 </script>
 
-{#each paths as path (path.id)}
+{#each paths as full (full.id)}
+	{@const active = full.id === pathId ? route : undefined}
+	{@const path = readingList(full, active)}
 	{@const position = place(path, slug)!}
 	{@const adjacent = neighbours(path, slug)}
 	{@const all = stops(path)}
 	<nav class="strip" aria-label="Path">
 		<p class="where">
 			<span class="kicker">Path</span>
-			<a class="path" href={`${resolve('/')}?path=${encodeURIComponent(path.id)}`}>{path.title}</a>
+			<a class="path" href={pathUrl(active, path.id)}>{path.title}</a>
 		</p>
+		{#if full.id === pathId}
+			<div class="route">
+				<strong>{active?.label ?? (essential ? 'All lessons' : 'Go deeper · optional')}</strong>
+				{#if active}
+					<a href={resume()}>All lessons</a>
+				{:else if essential}
+					<a href={resume(essential)}>Try Essentials</a>
+				{:else}
+					<a href={pathUrl(routeFor('essentials'))}>See Essentials</a>
+				{/if}
+			</div>
+		{/if}
 		<p class="where">
 			<span>{position.chapter.title}</span>
 			<span class="stop"
@@ -45,15 +75,19 @@
 				{#each [{ label: 'Previous', slug: adjacent.previous }, { label: 'Next', slug: adjacent.next }] as neighbour (neighbour.label)}
 					{#if neighbour.slug}
 						{@const built = topicBySlug.get(neighbour.slug)}
+						{@const label =
+							!active && slug === opening && neighbour.label === 'Next'
+								? 'Next in order'
+								: neighbour.label}
 						{#if built}
 							<a
 								class="neighbour {neighbour.label.toLowerCase()}"
-								href={resolve(...([`/${neighbour.slug}/`] as Parameters<typeof resolve>))}
-								aria-label={`${neighbour.label}: ${built.title}`}
+								href={lessonUrl(neighbour.slug, active)}
+								aria-label={`${label}: ${built.title}`}
 							>
 								<span class="label">
 									{#if neighbour.label === 'Previous'}<span aria-hidden="true">←</span>{/if}
-									{neighbour.label}
+									{label}
 									{#if neighbour.label === 'Next'}<span aria-hidden="true">→</span>{/if}
 								</span>
 								<span class="title">{built.title}</span>
@@ -91,6 +125,21 @@
 		flex-wrap: wrap;
 		align-items: baseline;
 		gap: 2px 6px;
+	}
+	.route {
+		display: flex;
+		align-items: baseline;
+		gap: 4px 12px;
+		flex-wrap: wrap;
+		font-size: 0.86rem;
+	}
+	.route strong {
+		font-weight: 550;
+		color: var(--text);
+	}
+	.route a {
+		color: var(--topic-ink);
+		text-underline-offset: 2px;
 	}
 	.where + .where {
 		margin-top: -6px;

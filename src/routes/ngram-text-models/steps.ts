@@ -72,6 +72,8 @@ export const spec: ExplainerSpec = {
 			scene: 'count',
 			duration: 24,
 			controls: [ownWindow],
+			essential: `<p>Type a short line or keep Hamlet’s. The machine slides a window along the text. Each time it sees the same letters, it counts which character follows. A space counts too.</p>
+<p>Find a row with two possible endings. Which came up more often?</p>`,
 			body: `
 <p>Here is a machine that learns to write by counting. Feed it a text. It slides a ${WINDOW} of a few letters along it, one letter at a time, and each time it notes the letter that comes right after the window. Spaces and punctuation count as letters too (the stage shows a space as ␣).</p>
 <p>Type in the box or pick an example. The table fills up as the window moves: each row is a window, and next to it every letter that followed it, with how many times. A window that turns up often collects several different next letters; most windows of a short text turn up once, with a single letter after them.</p>
@@ -85,6 +87,8 @@ export const spec: ExplainerSpec = {
 			scene: 'write',
 			duration: 30,
 			controls: [ownWindow, again],
+			essential: `<p>The machine looks up its last few letters and draws the next character. More frequent choices get a bigger share. It adds that character to its text and repeats.</p>
+<p>Try writing again. This is already a generation loop. The guesses still come from a table of counts.</p>`,
 			body: `
 <p>To write, the machine looks at the last letters it wrote, finds that window in its table, and draws the next letter at random, so that each letter's chance is its share of the counts. Picture a spinner whose slices are as wide as the counts: a common next letter gets a wide slice, a rare one a thin slice.</p>
 <p>The new letter joins the text, the window moves on by one, and it draws again. At the very start, before it has written enough letters, it uses the ones it has. If the current window has no recorded next letter (the window that ends your text has none), the machine drops its oldest letter until it finds counts: that lets it carry on past the end of your text.</p>
@@ -100,6 +104,15 @@ export const spec: ExplainerSpec = {
 			hints: { phase: 'write' },
 			duration: 30,
 			controls: [window, again],
+			prediction: {
+				question:
+					'You let the counter look back ten characters instead of three. What happens to exact matches on new text?',
+				choices: ['More matches', 'Fewer matches'],
+				answer: 1,
+				why: 'Every ten-character match also matches the last three. The reverse can fail. Try both settings on the next screen.'
+			},
+			essential: `<p>Now learn from the first 90% of a real collection of plays called Tiny Shakespeare. Save the rest for testing. Increase the window and look at the spelling.</p>
+<p>Longer matches often look convincing. But what will the machine do with a sequence it never counted?</p>`,
 			body: `
 <p>Now the machine counts ${TINY}: speeches from Shakespeare's plays. It learns from the first 90%, 1,003,854 characters, and writes 600 of its own. Slide the window <em>n</em> from 1 to 10.</p>
 <p>With 1 or 2 letters it writes gibberish with the rhythm of English. With 4, nearly nine words in ten are real words; from 5 on almost all are, with speakers' names, line breaks and punctuation in the right places. The first meter measures this: the share of the written words that occur somewhere in the plays.</p>
@@ -114,6 +127,8 @@ export const spec: ExplainerSpec = {
 			hints: { phase: 'heldout' },
 			duration: 26,
 			controls: [window],
+			essential: `<p>The last tenth of the plays is our test. Every marked character follows a window the counter never saw in training. Try three characters, then ten. At ten, about three in four windows are new.</p>
+<p>The machine can shorten the window until it finds a match. It then loses some of the clues we wanted it to keep.</p>`,
 			body: `
 <p>Writing is not the real test of a model: it should also predict text it has never seen. So the last tenth of Tiny Shakespeare, 111,540 characters spanning the end of <em>The Taming of the Shrew</em> and the beginning of <em>The Tempest</em>, is kept apart as ${HELD_OUT}. The machine never counted it.</p>
 <p>Go through it letter by letter and ask: did the <em>n</em> letters before this one ever appear in the training text? If not, the machine has no counts for that full window and nothing to go on but a shorter one. The stage marks those letters.</p>
@@ -160,11 +175,14 @@ export const spec: ExplainerSpec = {
 		// ------------------------------------------------------------------ limits
 		{
 			id: 'limits',
+			freeScroll: true,
 			chapter: 'limits',
 			title: 'Counting cannot reach far back',
 			scene: 'summary',
 			duration: 26,
 			controls: [window],
+			essential: `<p>A short window misses clues. A long one can leave the counter copying the only match it knows. What if we kept the same guessing game but let practice change a set of numbers instead?</p>
+<p>Try three gaps in one line of a play. First guess for yourself, then compare the counter with a small network as it learns.</p>`,
 			body: `
 <p>Put the three meters side by side. As the window grows, the text gets more fluent, but the share of new text the machine has never seen climbs towards all of it, and its own writing turns into copying. No window is long enough to keep track of who is speaking or what a sentence is about, yet short enough to have been seen.</p>
 <p>A model that looks far back must <em>generalise</em>: treat a window it has never seen like similar ones it has. That is what the neural networks behind chatbots learn to do. They do not count exact windows, and they do not look text up in a stored copy: they turn the text into numbers that put similar contexts close together, and they can look back over thousands of words.</p>

@@ -14,6 +14,11 @@ Chapter 7 shows how [fine-tuning changes the answers](https://guillem.github.io/
 In chapter 8, build an assistant that consults sources, calls a calculator and
 [tests a code change](https://guillem.github.io/how-things-work/agent-harnesses/#tests).
 
+In this checkout, [choose a reading route](docs/AI-WALKTHROUGH.md#choose-a-route).
+Essentials follows 100 steps across 22 lessons. Switch to the full explanation
+at any point. Try [three gaps in a line of Shakespeare](docs/AI-WALKTHROUGH.md#what-changes-when-the-words-stay-the-same)
+to see when training helps, and when a simple counter wins.
+
 For a shorter tour, try [three experiments on quantization, KV caches and looping](docs/AI-WALKTHROUGH.md),
 [compare a model before and after fine-tuning](docs/AI-WALKTHROUGH.md#what-did-the-model-learn)
 or [try one model with three agent harnesses](docs/AI-WALKTHROUGH.md#which-file-works).
@@ -140,6 +145,7 @@ src/
     progress.svelte.ts     reading progress per explainer, saved in the browser's localStorage
     components/            header, footer, theme toggle, topic cards, explainer page shell
     explainer/             the explainer framework (see below)
+    ai-path/               reading routes, model diagram, prediction prompts and Shakespeare comparison
     draw/                  SVG drawing primitives shared by all explainers
     local-model/           small weight samples, recorded token IDs and shared diagrams
   routes/
@@ -198,6 +204,12 @@ The stage is a Svelte snippet that receives `StageProps` on every frame: the cur
 elapsed time `t` in seconds, `playing`, `reduced` (prefers-reduced-motion), `dark` and `params`.
 Scenes draw everything as a pure function of `t`, so pausing, scrubbing speed and reduced motion
 come for free.
+
+The [language-model readings](docs/PATHS.md) select steps without renumbering
+the scene's original `index`. A step with an `essential` introduction shows it
+first on the shortened route. Use `firstPass` in a scene for simpler labels.
+Opening **Go deeper** restores the full text and labels while retaining the
+controls. Optional `prediction` choices include feedback and never gate navigation.
 
 `SceneStage` loads each diagram on demand and prefetches the next component. If a download
 fails, the text and navigation remain available and **Reload this step** preserves the link.

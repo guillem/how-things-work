@@ -145,6 +145,8 @@ export const spec: ExplainerSpec = {
 			hints: { phase: 'tokens' },
 			duration: 24,
 			controls: [sentence()],
+			essential: `<p>Read “The animal didn’t cross the street because it was too tired.” What does “it” refer to? The row for “it” always starts the same. We need a way to mix in clues from this particular sentence.</p>
+<p>A <strong>transformer</strong> repeats the mixing in layers. Each layer has several ways of looking back, called attention heads. We’ll follow just one.</p>`,
 			body: `
 <p>On the <a href="../embeddings/">embeddings</a> page every word had one vector, whatever sentence it was in. That cannot be the whole story. In “the animal didn’t cross the street because <em>it</em> was too tired”, the vector of <em>it</em> is the same as in any other sentence, yet a reader knows it means the animal. And the average of the word vectors could not tell “the dog bit the man” from “the man bit the dog”.</p>
 <p>A <dfn data-def="A neural network that updates every token's vector using the other tokens of the text, through attention, many times over.">transformer</dfn> fixes this by letting every word's vector take in information from the other words. This page looks inside a real one, ${MODEL}. Every number on the stage was computed by running it.</p>
@@ -176,7 +178,16 @@ export const spec: ExplainerSpec = {
 			hints: { phase: 'qkv' },
 			duration: 26,
 			controls: [query],
+			prediction: {
+				question: 'Can “it” use the key for “tired” when GPT-2 is reading from left to right?',
+				choices: ['Yes', 'No'],
+				answer: 1,
+				why: '“Tired” comes later. Hiding later tokens lets us practise predicting them without giving away the answer.'
+			},
+			essential: `<p>Each token gets three lists. A <strong>query</strong> describes what it is looking for. A <strong>key</strong> helps it match a token to that query. The <strong>value</strong> carries information it can take from that token.</p>
+<p>Choose “it”. The model compares its query with the keys up to and including “it”. A close match gets a large share of the mix.</p>`,
 			body: `
+<p>A layer is one round of processing. Each attention head mixes information in its own way. Follow one head before looking at all of them together.</p>
 <p>Here is one attention operation, from <strong>layer 5, head 4</strong> of GPT-2, on our sentence. In it, each token's 768 numbers are multiplied by three learned matrices, each 768 × 64, giving three shorter vectors of 64 numbers:</p>
 <ul>
 <li>a <dfn data-def="The vector a token uses to ask: what am I looking for? It is matched against the keys of the other tokens.">query</dfn> <strong class="tf-q">q</strong>: what this token is looking for;</li>
@@ -209,9 +220,17 @@ export const spec: ExplainerSpec = {
 			hints: { phase: 'weights' },
 			duration: 24,
 			controls: [query],
+			prediction: {
+				question: 'What does the 92% measure?',
+				choices: ['A share of this head’s mix', 'A chance of writing “animal” next'],
+				answer: 0,
+				why: 'It measures how much of the value for “animal” this head takes. The model will calculate next-token chances after the remaining layers.'
+			},
+			essential: `<p>Set the asking token to “it”. In this head, “animal” gets about 92% of the mix. Move one step to “was”. The share drops to about 71%.</p>
+<p>We call these shares <strong>attention weights</strong>. The model works them out afresh. Its stored weights, learned during training, stayed the same.</p>`,
 			body: `
 <p>A <dfn data-def="The function that turns a list of scores s into weights e^s / Σ e^s: all positive, adding up to 1, with the largest score getting the largest share.">softmax</dfn> turns the scores into weights: raise e to the power of each score and divide by the total. All weights are positive and they add up to 1.</p>
-<p>The exponential exaggerates differences. <strong>animal</strong> leads the next score by 3.2, and e<sup>3.2</sup> ≈ 24, so it takes 0.92 of the attention. ⟨start⟩ gets 0.04 and the rest share the remaining 0.04. These are the model's own weights: recomputed here from its q and k, they agree with the stored ones to within 0.003.</p>
+<p>The exponential exaggerates differences. <strong>animal</strong> leads the next score by 3.2, and e<sup>3.2</sup> ≈ 24, so it takes 0.92 of the attention. ⟨start⟩ gets 0.04 and the rest share the remaining 0.04. These shares of a mix are called attention weights. They change with the input while the trained matrices stay fixed. A share of 0.92 here says how much of one value to use. The chance of writing “animal” next is a separate calculation. These are GPT-2’s actual shares: recomputed here from its q and k, they agree with the stored ones to within 0.003.</p>
 <p>Try other tokens: <strong>didn</strong>, <strong>cross</strong> and <strong>was</strong> also look at <strong>animal</strong>; <strong>The</strong> and <strong>street</strong> mostly at ⟨start⟩. This head picks out the subject from many places in the sentence, not only from the pronoun.</p>`
 		},
 		{
@@ -222,6 +241,8 @@ export const spec: ExplainerSpec = {
 			hints: { phase: 'mix' },
 			duration: 26,
 			controls: [query],
+			essential: `<p>Multiply each value by its share and add the results. Follow the biggest contribution into the new list of numbers for “it”. This is what one head sends on.</p>
+<p>Other heads can bring in different clues. Looking at this one head alone cannot tell us everything the model used.</p>`,
 			body: `
 <p>Finally, each value is scaled by its weight and they are added up: 0.92 × v(animal) + 0.04 × v(⟨start⟩) + … The result is the head's output for <strong>it</strong>: 64 numbers, here pointing almost exactly the way of the value of <strong>animal</strong>.</p>
 <p>Joined with the outputs of the layer's other heads, it is added back into the vector of <strong>it</strong>. From then on, the vector at the position of <em>it</em> carries information that came from <em>animal</em>, seven tokens back, in a single operation. No word-by-word passing along the sentence was needed.</p>
@@ -299,6 +320,8 @@ export const spec: ExplainerSpec = {
 			hints: { phase: 'stack' },
 			duration: 28,
 			controls: [sentence('stackS', 'capital')],
+			essential: `<p>Each layer combines the heads’ contributions with the running list, then a small network processes each position. GPT-2 repeats this twelve times before turning the final list into chances for the next piece.</p>
+<p>Where did the stored weights come from? We can watch a smaller model learn them from the plays we used earlier.</p>`,
 			body: `
 <p>A layer of GPT-2, a <dfn data-def="One layer of a transformer: an attention step (tokens exchange information) followed by an MLP (each token processed on its own), each added back to the token's vector.">transformer block</dfn>, is two parts. First the 12 attention heads, where the tokens exchange information. Then a small <a href="../neural-networks/">neural network</a> (an MLP, 768 → 3,072 → 768 neurons) that works on each token's vector on its own. Both add their result to the token's vector.</p>
 <p>GPT-2 small stacks 12 such blocks. Each token's vector flows up through all of them, picking up a little more context at every layer. At the top, the vector of the last token is compared with all 50,257 token embeddings to give a probability for each possible next token: for “… Rome is the capital of”, GPT-2 says <em>Italy</em> (35%).</p>

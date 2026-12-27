@@ -114,7 +114,16 @@ export const spec: ExplainerSpec = {
 					'Or drag the point on the plane to feed the neuron other inputs.'
 				)
 			],
+			prediction: {
+				question: 'The dot turns out to be blue. Which guess should get the bigger penalty?',
+				choices: ['1% blue', '60% blue'],
+				answer: 0,
+				why: 'Giving the true colour only 1% is a much bigger miss. The same scoring rule penalises a model that gives the next letter very little chance.'
+			},
+			essential: `<p>A dot has two coordinates. Can we tell whether it is blue? One <strong>neuron</strong> multiplies each coordinate by a weight, adds a starting offset called a bias, then turns the result into a chance of blue.</p>
+<p>Move the point across the line. Look for the place where blue and orange are equally likely.</p>`,
 			body: `
+<p>We fitted a line to numerical answers. Now the answer is a colour. Giving the true colour a tiny chance earns a large penalty, just as it did for the next character in Shakespeare.</p>
 <p>The task on this page: points in a plane, each one orange or blue, and a model that should tell from a point's two coordinates, <i>x</i>₁ and <i>x</i>₂, which colour it is.</p>
 <p>The building block is the artificial <dfn data-def="A unit that multiplies each input by a weight, adds them up with a bias, and passes the sum through an activation function.">neuron</dfn>. It does three things: it multiplies each input by a <dfn data-def="A number that sets how strongly one input pushes on a neuron's sum; positive pushes up, negative pushes down. Training adjusts the weights.">weight</dfn>, adds the results and a <dfn data-def="A number added to a neuron's sum, whatever the inputs: it shifts where the neuron switches on.">bias</dfn>, and squashes the sum <i>z</i> into an output between 0 and 1:</p>
 <p class="formula"><strong><i>z</i> = <i>w</i>₁<i>x</i>₁ + <i>w</i>₂<i>x</i>₂ + <i>b</i> &nbsp;→&nbsp; output = σ(<i>z</i>)</strong></p>
@@ -130,6 +139,8 @@ export const spec: ExplainerSpec = {
 			hints: { layers: 0, act: 'tanh', lr: 0.3 },
 			duration: 22,
 			controls: [data('data-neuron', 'clusters')],
+			essential: `<p>Let the computer adjust the weights. We score each dot by the chance it gave the real colour. The lower that chance, the bigger the penalty. This is the same idea as scoring the line break in Shakespeare.</p>
+<p>Try the clusters, then the circle in a ring. Can one straight boundary separate the colours in both?</p>`,
 			body: `
 <p>Instead of moving sliders by hand, let the computer find the weights. It needs a <a href="../gradient-descent/#settings">loss</a>: a number that says how wrong the neuron is. For an answer given as a probability the usual choice is the <dfn data-def="The loss −log(probability given to the right answer), averaged over the examples. 0 for a confident right answer, ln 2 ≈ 0.693 for a 50/50 guess, large for a confident wrong one.">cross-entropy</dfn>: minus the logarithm of the probability the neuron gave to the right colour. A sure, right answer costs 0; a 50/50 guess costs 0.693; a sure, wrong answer costs a lot.</p>
 <p>The neuron has three parameters, <i>w</i>₁, <i>w</i>₂ and <i>b</i>, and they are trained by <a href="../gradient-descent/#descend">gradient descent</a>, exactly as the line was: measure which way the loss falls, step that way, repeat.</p>
@@ -145,6 +156,8 @@ export const spec: ExplainerSpec = {
 			hints: { data: 'circle', layers: 1, act: 'tanh', lr: 0.3 },
 			duration: 24,
 			controls: [neurons('neurons-hidden', 3)],
+			essential: `<p>A single line cannot surround a circle. Put several neurons side by side. Each can learn a different boundary. A final neuron combines their answers.</p>
+<p>These middle units form a <strong>hidden layer</strong>. Increase their number and watch the boundary change shape.</p>`,
 			body: `
 <p>Put several neurons side by side, each one looking at the two inputs, and feed their outputs to a final neuron. The middle neurons form a <dfn data-def="A row of neurons that all take the same inputs. In a hidden layer the neurons feed the next layer instead of giving the final answer.">hidden layer</dfn>: hidden because we never see their outputs as the answer, only the final <dfn data-def="The last neuron (or neurons) of a network, whose output is its answer.">output neuron</dfn>'s.</p>
 <p>Each square in the diagram is one neuron, shaded by its output over the whole plane. Every hidden neuron still draws a straight edge, but at its own angle and place. The output neuron weighs and adds <em>their</em> outputs, and the sum of a few soft edges can be a closed shape.</p>
@@ -205,6 +218,8 @@ export const spec: ExplainerSpec = {
 			hints: { phase: 'forward' },
 			duration: 22,
 			controls: [nextExample],
+			essential: `<p>Slow the network down. Follow the two coordinates on the left through two middle neurons to the chance of blue on the right. This calculation from input to prediction is a <strong>forward pass</strong>.</p>
+<p>Compare the prediction with the real colour. We now have a penalty. Which weights should change?</p>`,
 			body: `
 <p>How does training find so many weights at once? Slow everything down to one example and a small network: 2 inputs, 2 hidden tanh neurons, 1 output.</p>
 <p>First the <dfn data-def="Computing a network's output for one input, layer by layer from the inputs to the output, keeping every neuron's sum and output.">forward pass</dfn>: the example's coordinates enter on the left. Each hidden neuron computes its sum <i>z</i> and its output <i>a</i> = tanh(<i>z</i>); the output neuron does the same with the hidden outputs, and gives the probability <i>p</i> that the point is blue.</p>
@@ -218,6 +233,8 @@ export const spec: ExplainerSpec = {
 			hints: { phase: 'backward' },
 			duration: 24,
 			controls: [nextExample],
+			essential: `<p>Trace the connections backwards. For each one, the computer asks how a small change would affect that penalty. A middle neuron matters because it changes what the next neuron receives.</p>
+<p>This way of finding all the slopes is called <strong>backpropagation</strong>. The weights have yet to move.</p>`,
 			body: `
 <p>Now the question is: for each neuron, how much would the loss change if its sum <i>z</i> were a little bigger? That slope, ∂L/∂<i>z</i>, is the neuron's <dfn data-def="The slope ∂L/∂z of the loss with respect to a neuron's sum, written δ. Backpropagation computes it layer by layer, from the output back.">error signal</dfn> δ.</p>
 <p>For the output neuron, with the sigmoid and the cross-entropy, it comes out remarkably simple: <strong>δ = <i>p</i> − <i>y</i></strong>. Too high an answer gives a positive δ, too low a negative one.</p>
@@ -234,6 +251,8 @@ export const spec: ExplainerSpec = {
 			hints: { phase: 'update' },
 			duration: 24,
 			controls: [nextExample],
+			essential: `<p>Now apply a small downhill change to each weight. Step through the update and watch the prediction for the same point change.</p>
+<p>A text model learns by making and scoring predictions too. Before it can do arithmetic on a word or part of a word, it needs a list of numbers to work with.</p>`,
 			body: `
 <p>A weight multiplies the input <i>a</i> that flows into it, and it feeds a neuron with error signal δ. So the slope of the loss for that weight is just</p>
 <p class="formula"><strong>∂L/∂<i>w</i> = <i>a</i><sub>in</sub> × δ<sub>out</sub></strong></p>

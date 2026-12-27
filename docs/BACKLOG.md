@@ -8,6 +8,22 @@ has 215 [explainers](TOPICS.md) in 11 subjects and 2,047 steps. The
 now has 31 stops. A first conversation and eight practical lessons extend
 the earlier 22-stop path. See the [reading order](PATHS.md).
 
+### Beginner readings on main
+
+The [guided readings](AI-WALKTHROUGH.md#choose-a-route) are awaiting release.
+Essentials goes from attention directly to training a tiny model and then
+to the KV cache. Nine complete lessons are optional detours. The four short
+routes end with a chat, a local reply, a fine-tuning comparison or a tested
+file. Full lesson URLs and bookmarks still work.
+
+**Next reader check.** Give a new reader a phone and the goal “I want to run
+a model on my laptop.” Watch their first action on the final screen of the
+opening chat. Then try the [Shakespeare experiment](AI-WALKTHROUGH.md#what-changes-when-the-words-stay-the-same).
+Can they explain why the same text leads to different chances after practice?
+Ask what the 92% for “animal” measures, and what changes when they double the
+context limit without sending a message. Check whether they can find the
+derivation and resume the shorter reading.
+
 ### From a download to a local reply
 
 The original four chapters keep their order and progress. Readers can use the chapter
@@ -59,7 +75,7 @@ the tuned adapter routed nine. All 15 tuned replies used the correct format.
 The questions, split, checkpoint measurements, outputs and [reproduction procedure](../scripts/data/local-assistant/README.md)
 are available for inspection. Readers can try the lessons without installing a model.
 
-**Next reader check.** Ask a newcomer to try a question with no good lesson.
+**Check the help desk.** Ask a newcomer to try a question with no good lesson.
 Can they explain why an answer can pass a format check and still be useless?
 Show them the 4,096-slot run. What evidence would persuade them to keep or
 reject the edit? Then ask which change would help with an outdated fact,

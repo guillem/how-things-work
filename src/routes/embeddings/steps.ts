@@ -99,6 +99,8 @@ export const spec: ExplainerSpec = {
 			hints: { phase: 'numbers' },
 			duration: 22,
 			controls: [wordA, wordB],
+			essential: `<p>Here one word is represented by 100 numbers. This learned list is called an <strong>embedding</strong>. Compare the bars for “king” and “queen”, then swap “queen” for “banana”. Look for patterns across the whole strip.</p>
+<p>In a chatbot a token ID tells us <em>which row</em> to read. The embedding is <em>what is in that row</em>.</p>`,
 			body: `
 <p>A computer cannot do arithmetic with the word “king”. It can do arithmetic with numbers, so language programs turn every word into a list of numbers: a <dfn data-def="A list of numbers that stands for something (here a word), chosen so that similar things get similar lists. Also called a word vector.">word embedding</dfn>. On the stage are the real embeddings of two words, 100 numbers each, drawn as a strip of 100 bars: up for a positive number, down for a negative one.</p>
 <p>A list of 100 numbers is a <a href="../linear-transformations/">vector</a>, just like the arrows (2, 1) on a flat grid, only with 100 numbers instead of 2: an arrow in a space with 100 <dfn data-def="One of the independent directions of a space. A flat grid has two (across and up); a vector of 100 numbers lives in a space with 100.">dimensions</dfn>. Nobody can picture 100 dimensions, but the arithmetic is the same as in two.</p>
@@ -130,6 +132,8 @@ export const spec: ExplainerSpec = {
 			scene: 'map',
 			hints: { phase: 'map' },
 			duration: 26,
+			essential: `<p>Every dot stands for one of 3,292 real word embeddings. To draw them on a flat screen we have compressed 100 numbers into two coordinates. Look for groups of related words.</p>
+<p>The map tries to keep neighbours close. It can distort distances. A large gap on this screen alone tells us little about the words.</p>`,
 			body: `
 <p>Here are all 3,292 words, one dot each. To fit 100 dimensions onto a flat screen they have been squashed down to two by <dfn data-def="t-distributed stochastic neighbour embedding (van der Maaten &amp; Hinton, 2008): a method that places points on a flat map so that points that are close in the full space stay close on the map. Distances between far-apart groups mean little.">t-SNE</dfn>, a method that tries to keep each word next to the words it is close to in the full space.</p>
 <p>Related words gather in clumps: months, first names, countries, American cities, sport, war, money, kings and queens. The colours were not painted on the map: a computer sorted the 100-number vectors into 12 groups (<dfn data-def="A method that sorts points into k groups by repeatedly assigning each point to the group centre it makes the smallest angle with, and moving each centre to the middle of its group.">k-means</dfn>) in the full space, and the groups come out together on the map.</p>
@@ -212,6 +216,14 @@ export const spec: ExplainerSpec = {
 			scene: 'sentences',
 			hints: { phase: 'compare' },
 			duration: 26,
+			prediction: {
+				question: 'Which has a different average, “the dog bit the man” or “the man bit the dog”?',
+				choices: ['The averages match', 'The averages differ'],
+				answer: 0,
+				why: 'We add the very same lists and divide by the same count. The order changes the meaning, but averaging loses that clue.'
+			},
+			essential: `<p>We can turn several words into one list by averaging their numbers. Compare “Shares fell sharply on Wall Street” with “the stock market dropped”. Even with no words in common, their lists point in similar directions.</p>
+<p>Now imagine swapping two words in one sentence.</p>`,
 			body: `
 <p>A simple way to give a whole sentence a vector: average the vectors of its words. Small words that are not in our list (<em>the</em>, <em>a</em>, <em>on</em>…) are skipped and shown crossed out. Two sentences can then be compared like two words, by the angle between their average vectors.</p>
 <p>“Shares fell sharply on Wall Street” and “the stock market dropped” share no word at all, yet their cosine is 0.89: the words point the same way. “The team won the match” and “the bank raised interest rates” score 0.41. Edit either sentence and watch the angle change.</p>`,
@@ -225,6 +237,8 @@ export const spec: ExplainerSpec = {
 			hints: { phase: 'order' },
 			duration: 22,
 			controls: [orderCase],
+			essential: `<p>Compare who bites whom. The two averages are identical. We need a way to include the position of each piece and the other pieces around it.</p>
+<p>Next we’ll switch from this map of whole words to a model called GPT-2. It has its own table for pieces of words, with a different number of values in each row.</p>`,
 			body: `
 <p>An average does not care about order. “The dog bit the man” and “the man bit the dog” contain the same words, so their averages are identical: cosine 1.00, an angle of 0°, although the news is very different. “The film was not good, it was bad” and “the film was not bad, it was good” say opposite things, and also score 1.00 (and <em>not</em> itself is not even in our list).</p>
 <p>To understand a sentence, a program has to know which word does what to which. That is the job of the <dfn data-def="A neural network that updates each word's vector using the other words of the sentence, so that the vector of “bit” can depend on who bit whom.">transformer</dfn> networks behind modern language models: they start from word embeddings like these, and then let every word's vector take in information from the words around it.</p>`

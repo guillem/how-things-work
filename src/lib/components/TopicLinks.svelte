@@ -9,13 +9,14 @@
 
 	interface Props {
 		slug: string;
+		optional?: boolean;
 	}
-	let { slug }: Props = $props();
+	let { slug, optional = false }: Props = $props();
 
 	const meta = $derived(entry(slug));
 	const groups = $derived(
 		[
-			{ title: 'Read first', slugs: meta.prerequisites },
+			{ title: optional ? 'Optional background' : 'Read first', slugs: meta.prerequisites },
 			{ title: 'Related', slugs: meta.related },
 			{ title: 'Leads on to', slugs: dependents(slug) }
 		].filter((g) => g.slugs.length > 0)

@@ -20,7 +20,7 @@
 	import { bands, bars, clipCaps, fix, label, num, top } from './shared';
 	import TokenChip from './TokenChip.svelte';
 
-	let { step, t, params, reduced, setParam }: StageProps = $props();
+	let { step, t, params, reduced, setParam, firstPass }: StageProps = $props();
 
 	const f = gpt2.featured;
 	const s = gpt2.sentence(f.sentence);
@@ -141,6 +141,14 @@
 			`M${MAT.x + (i + 1) * MAT.cell + 1} ${ROW.y + i * ROW.h + 1}h${(N - i - 1) * MAT.cell - 2}v${ROW.h - 2}h${-((N - i - 1) * MAT.cell - 2)}Z`
 	).join('');
 
+	const caption = $derived(
+		phase === 'qkv'
+			? 'Query asks · keys match · values carry clues'
+			: phase === 'weights'
+				? 'All the shares add up to 100%'
+				: 'Add up the shares of each value'
+	);
+	const share = (v: number) => (v * 100).toFixed(1) + '%';
 	const formula = $derived(
 		phase === 'qkv'
 			? 'q = x W_Q,  k = x W_K,  v = x W_V  (64 numbers each)'
@@ -178,8 +186,21 @@
 		<line x1={Q.x} y1={Q.mid} x2={Q.x + 64 * Q.bw} y2={Q.mid} stroke="var(--stage-line)" />
 		<path d={qBars} fill="var(--tf-q)" />
 		<path d={qCaps} fill="var(--stage-ink)" />
-		<Readout id="formula" order={9} label="Formula" value={formula}>
-			<Label tabular x={944} y={Q.mid + 5} anchor="end" size={13} weight={600} text={formula} />
+		<Readout
+			id="formula"
+			order={9}
+			label={firstPass ? 'This head' : 'Formula'}
+			value={firstPass ? caption : formula}
+		>
+			<Label
+				tabular
+				x={944}
+				y={Q.mid + 5}
+				anchor="end"
+				size={13}
+				weight={600}
+				text={firstPass ? caption : formula}
+			/>
 		</Readout>
 		<Label
 			anchor="start"
@@ -293,7 +314,7 @@
 						x={700}
 						y={cy(j) + 4}
 						size={12}
-						text={scoreText(j)}
+						text={firstPass ? share(at.weights[j]) : scoreText(j)}
 						weight={j === lead.j ? 650 : 500}
 					/>
 				</Readout>
@@ -328,7 +349,7 @@
 						anchor="end"
 						size={11}
 						muted={r.w < 0.05}
-						text="{fix(r.w)} ×"
+						text={firstPass ? share(r.w) : `${fix(r.w)} ×`}
 					/>
 				</Readout>
 				<line x1={MX.x} y1={cy(r.j)} x2={MX.x + 128} y2={cy(r.j)} stroke="var(--stage-line)" />
@@ -378,8 +399,8 @@
 			<Readout
 				id="cos"
 				order={3}
-				label="Output vs value of “{names[lead.j]}”"
-				value="cos = {fix(leadCos)}"
+				label={firstPass ? 'Largest share' : `Output vs value of “${names[lead.j]}”`}
+				value={firstPass ? `${names[lead.j]} · ${share(lead.w)}` : `cos = ${fix(leadCos)}`}
 			>
 				<Label
 					anchor="start"
@@ -387,7 +408,9 @@
 					x={OUT.x}
 					y={OUT.mid + 222}
 					size={13}
-					text="cosine between the two: {fix(leadCos)}"
+					text={firstPass
+						? `“${names[lead.j]}” supplies ${share(lead.w)} of the mix`
+						: `cosine between the two: ${fix(leadCos)}`}
 				/>
 			</Readout>
 		</g>
@@ -506,9 +529,12 @@
 	<Readout
 		id="best"
 		order={2}
-		label={phase === 'scores' ? 'Highest scores' : 'Largest weights'}
+		label={firstPass ? 'Largest shares' : phase === 'scores' ? 'Highest scores' : 'Largest weights'}
 		value={best
-			.map((b) => `${names[b.j]} ${phase === 'scores' ? fix(at.scores[b.j]) : fix(b.w)}`)
+			.map(
+				(b) =>
+					`${names[b.j]} ${firstPass ? share(b.w) : phase === 'scores' ? fix(at.scores[b.j]) : fix(b.w)}`
+			)
 			.join(' · ')}
 		opacity={phase === 'qkv' ? 0 : 1}><g></g></Readout
 	>

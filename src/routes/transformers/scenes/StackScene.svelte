@@ -12,7 +12,7 @@
 	import { gpt2 } from '../gpt2';
 	import { fix, label, sentenceOf } from './shared';
 
-	let { t, params, reduced }: StageProps = $props();
+	let { t, params, reduced, firstPass }: StageProps = $props();
 
 	const s = $derived(sentenceOf({ s: params.stackS }, 'capital'));
 	const names = $derived(s.tokens.map((tk) => label(tk)));
@@ -50,6 +50,62 @@
 	const next = $derived(s.next);
 	const NX = { x: 640, y: 380, w: 230, h: 30 };
 	const tail = $derived(names.slice(Math.max(1, s.n - 4)).join(' '));
+	const blocks = $derived(
+		firstPass
+			? [
+					{
+						y: 52,
+						text: 'Look back through 12 attention heads',
+						sub: 'Each head can bring in different clues',
+						c: 'var(--tf-att)'
+					},
+					{
+						y: 112,
+						text: 'Combine the 12 results',
+						sub: 'Add that information to the list for this token',
+						c: 'var(--tf-att)'
+					},
+					{
+						y: 172,
+						text: 'Use a small neural network',
+						sub: 'It works on each position separately',
+						c: 'var(--tf-v)'
+					},
+					{
+						y: 232,
+						text: 'Add the result to the running list',
+						sub: 'Pass the updated list on',
+						c: 'var(--tf-v)'
+					}
+				]
+			: [
+					{
+						y: 52,
+						text: 'LayerNorm, then 12 attention heads',
+						sub: 'tokens exchange information',
+						c: 'var(--tf-att)'
+					},
+					{
+						y: 112,
+						text: 'join the 12 × 64 numbers, × W_O, add',
+						sub: `attention: ${fmt(pc.attention)} numbers`,
+						c: 'var(--tf-att)'
+					},
+					{
+						y: 172,
+						text: 'LayerNorm, then an MLP 768 → 3,072 → 768',
+						sub: 'each token on its own',
+						c: 'var(--tf-v)'
+					},
+					{
+						y: 232,
+						text: 'add the result to the token’s vector',
+						sub: `MLP: ${fmt(pc.mlp)} numbers`,
+						c: 'var(--tf-v)'
+					}
+				]
+	);
+	const actions = ['12 heads', 'Combine', 'Network', 'Add back'];
 </script>
 
 <g>
@@ -165,7 +221,7 @@
 
 	<!-- one block -->
 	<Label anchor="start" x={560} y={30} size={14} weight={650} text="Inside each block" />
-	{#each [{ y: 52, text: 'LayerNorm, then 12 attention heads', sub: 'tokens exchange information', c: 'var(--tf-att)' }, { y: 112, text: 'join the 12 × 64 numbers, × W_O, add', sub: `attention: ${fmt(pc.attention)} numbers`, c: 'var(--tf-att)' }, { y: 172, text: 'LayerNorm, then an MLP 768 → 3,072 → 768', sub: 'each token on its own', c: 'var(--tf-v)' }, { y: 232, text: 'add the result to the token’s vector', sub: `MLP: ${fmt(pc.mlp)} numbers`, c: 'var(--tf-v)' }] as b (b.y)}
+	{#each blocks as b, index (b.y)}
 		<rect
 			x={560}
 			y={b.y}
@@ -177,6 +233,9 @@
 			stroke-width="1.4"
 		/>
 		<Readout id="blk-{b.y}">
+			{#snippet narrow()}
+				<Label x={752} y={b.y + 33} size={29} weight={620} text={actions[index]} />
+			{/snippet}
 			<Label anchor="start" tabular x={574} y={b.y + 20} size={12} weight={600} text={b.text} />
 			<Label anchor="start" tabular x={574} y={b.y + 37} size={11} muted text={b.sub} />
 		</Readout>
@@ -184,7 +243,7 @@
 	<Readout
 		id="params"
 		order={2}
-		label="Parameters"
+		label={firstPass ? 'Learned numbers' : 'Parameters'}
 		value="{fmt(gpt2.config.params)} in all; {fmt(pc.perBlock)} per block"
 	>
 		<Label
@@ -252,7 +311,9 @@
 		id="block"
 		order={4}
 		label="Each block"
-		value="12 attention heads, then an MLP (768 → 3,072 → 768); each adds its result to the token’s vector"
+		value={firstPass
+			? '12 heads mix clues. A small network processes each position. Both add to the list of numbers.'
+			: '12 attention heads, then an MLP (768 → 3,072 → 768); each adds its result to the token’s vector'}
 		><g></g></Readout
 	>
 	<Readout

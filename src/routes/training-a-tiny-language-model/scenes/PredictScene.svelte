@@ -16,7 +16,7 @@
 	import { SAMPLE_STEPS } from '../train';
 	import { int, nats, num, pct, visible } from './shared';
 
-	let { step, t, params, reduced, setParam }: StageProps = $props();
+	let { step, t, params, reduced, setParam, firstPass }: StageProps = $props();
 
 	const phase = $derived(String(step.hints?.phase ?? 'predict'));
 	const chars = Array.from(passage);
@@ -161,14 +161,28 @@
 				stroke-width="2.5"
 			/>
 		</g>
-		<Readout id="uniform" order={4} label="Uniform guess" value="ln 65 = {nats(UNIFORM)} nats">
-			<Label x={BOX.x - 6} y={barY(UNIFORM) + 4} anchor="end" size={11} muted text="ln 65" />
+		<Readout
+			id="uniform"
+			order={4}
+			label={firstPass ? 'Penalty for equal chances' : 'Uniform guess'}
+			value={firstPass ? nats(UNIFORM) : `ln 65 = ${nats(UNIFORM)} nats`}
+		>
+			<Label
+				x={BOX.x - 6}
+				y={barY(UNIFORM) + 4}
+				anchor="end"
+				size={11}
+				muted
+				text={firstPass ? nats(UNIFORM) : 'ln 65'}
+			/>
 		</Readout>
 		<Readout
 			id="mean"
 			order={3}
 			label="Average surprise on this line"
-			value="{nats(mean)} nats · perplexity {Math.exp(mean).toFixed(1)}"
+			value={firstPass
+				? nats(mean)
+				: `${nats(mean)} nats · perplexity ${Math.exp(mean).toFixed(1)}`}
 			color="var(--ttlm-train)"
 		>
 			<Label
@@ -187,9 +201,9 @@
 				size={13}
 				weight={phase === 'average' ? 650 : 500}
 				tabular
-				text="average surprise on this line: {nats(mean)} nats per character · perplexity e^{nats(
-					mean
-				)} = {Math.exp(mean).toFixed(1)}"
+				text={firstPass
+					? `Average penalty on this line · ${nats(mean)} per character`
+					: `average surprise on this line: ${nats(mean)} nats per character · perplexity e^${nats(mean)} = ${Math.exp(mean).toFixed(1)}`}
 			/>
 		</Readout>
 		<Readout id="axis">
@@ -201,7 +215,7 @@
 				anchor="start"
 				size={11}
 				muted
-				text="surprise at each character, −ln p (nats)"
+				text={firstPass ? 'penalty for each character' : 'surprise at each character, −ln p (nats)'}
 			/>
 		</Readout>
 	</g>
@@ -260,7 +274,9 @@
 			id="actual"
 			order={2}
 			label="The real next character"
-			value="“{visible(target)}”: p = {pct(actualP)}, surprise {nats(-Math.log(actualP))} nats"
+			value={firstPass
+				? `“${visible(target)}” · ${pct(actualP)} chance · penalty ${nats(-Math.log(actualP))}`
+				: `“${visible(target)}”: p = ${pct(actualP)}, surprise ${nats(-Math.log(actualP))} nats`}
 			color="var(--ttlm-pick)"
 		>
 			<Label
@@ -271,11 +287,9 @@
 				weight={650}
 				color="var(--ttlm-pick)"
 				tabular
-				text="the real next character, “{visible(target)}”{inTop
-					? ''
-					: ' (not in the four)'}: p = {pct(actualP)}, surprise −ln p = {nats(
-					-Math.log(actualP)
-				)} nats"
+				text={firstPass
+					? `The play continues with “${visible(target)}” · ${pct(actualP)} chance · penalty ${nats(-Math.log(actualP))}`
+					: `the real next character, “${visible(target)}”${inTop ? '' : ' (not in the four)'}: p = ${pct(actualP)}, surprise −ln p = ${nats(-Math.log(actualP))} nats`}
 			/>
 		</Readout>
 	</g>

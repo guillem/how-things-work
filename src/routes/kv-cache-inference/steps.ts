@@ -81,6 +81,15 @@ export const spec: ExplainerSpec = {
 			hints: { mode: 'recompute' },
 			duration: 30,
 			controls: [rewrite],
+			prediction: {
+				question:
+					'A new character arrives at the end. Could the earlier positions have used that new character?',
+				choices: ['Yes', 'No'],
+				answer: 1,
+				why: 'Each position can see only itself and what came before. Its keys and values can be reused as long as that beginning stays the same.'
+			},
+			essential: `<p>Try another small model trained on Shakespeare. This version can read up to 64 characters. It begins with “ROMEO:” and chooses one more character at a time.</p>
+<p>The simplest program reads the whole text again after each choice. Watch how much work it repeats for characters already on the screen.</p>`,
 			body: `
 <p>A <a href="../transformers/">transformer</a> language model produces text one token at a time: it reads everything written so far, gives a probability to every possible next token, one is drawn, it is added to the text, and the model runs again. Here the model is the tiny GPT of <a href="../training-a-tiny-language-model/">training a tiny language model</a>: 2 layers, 4 heads, 32 numbers wide, trained on Shakespeare, reading up to 64 characters. It is writing after the prompt “ROMEO:”.</p>
 <p>The simplest way to run it is the way it was trained: give it the whole window every time. To write the 8th character it runs 7 positions through both layers; to write the 65th, all 64, although 63 of them were already run for the 64th. The bars count the arithmetic (in ${FLOP}s, counted inside the model's loops as it runs) for each new character: they grow with the text, from 380 thousand to 3.9 million.</p>`,
@@ -94,6 +103,8 @@ export const spec: ExplainerSpec = {
 			hints: { mode: 'cache' },
 			duration: 30,
 			controls: [rewrite],
+			essential: `<p>Each layer saves two lists per position. A <strong>key</strong> lets later tokens find that position. A <strong>value</strong> supplies its information. This working memory is called the <strong>KV cache</strong>.</p>
+<p>The app only needs to process the new character and look back at the saved lists. The cache grows as the model writes. Its trained weights stay fixed.</p>`,
 			body: `
 <p>Attention is ${CAUSAL}: a position only looks back. So when a new character arrives, nothing about the earlier positions changes: their ${KV}, in every layer, are exactly what they were one step ago. Only the new position needs computing: its query is compared with all the stored keys, and it mixes the stored values.</p>
 <p>A <strong>KV cache</strong> keeps them. Each step runs one position through the model, adds its key and value in each layer to the cache (the grid filling up), and reads the rest. The arithmetic per character now hardly grows: 55 thousand FLOPs at the start, 70 thousand at the end, the growth being attention over a longer cache. Over the 58 characters, counting the prompt's own steps, recomputing does 31 times the arithmetic.</p>`,
@@ -107,6 +118,8 @@ export const spec: ExplainerSpec = {
 			hints: { mode: 'compare' },
 			duration: 26,
 			controls: [rewrite],
+			essential: `<p>Try another set of draws. Both runs use the same model, prompt and draws. Here the cached and uncached calculations produce exactly the same probabilities and all 58 characters match.</p>
+<p>Next, switch from the tiny writing experiment to SmolLM2, the chatbot from the introduction. We’ll find its file. Saving a download on disk is a different kind of caching.</p>`,
 			body: `
 <p>The cache is not an approximation. The page has just run the same generation twice, in your browser: once with the training page's model, recomputing the whole window for every character, and once with the cache. The two texts are the same character for character, and the largest difference between their probabilities, over every character and every one of the 65 possible next characters, is shown under them: zero, to the last bit of a 64-bit number, since both do the same arithmetic in the same order.</p>
 <p>What the cache saves is arithmetic, not memory traffic. Each step still reads every weight it multiplies by (27,617 numbers here, 8 bytes each), and now also the cache, which grows with the text: by the end of the window it is 64 kB beside 221 kB of weights. In a real model this is the part that matters.</p>`,

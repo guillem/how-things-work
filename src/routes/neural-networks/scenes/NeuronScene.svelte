@@ -10,7 +10,7 @@
 	import { dataset, sigmoid } from '../network';
 	import { bands, cellCoord, dots, fix, fmt } from './shared';
 
-	let { t, params, setParam, reduced }: StageProps = $props();
+	let { t, params, setParam, reduced, firstPass }: StageProps = $props();
 
 	const num = (v: unknown, d: number) => (Number.isFinite(Number(v)) ? Number(v) : d);
 	const w1 = $derived(num(params.w1, 2));
@@ -205,14 +205,18 @@
 	<Readout
 		id="line"
 		order={3}
-		label="Boundary (z = 0)"
-		value="{fix(w1, 1)} x₁ {signed(w2, 1)} x₂ {signed(b, 1)} = 0: {lineNote}"
+		label={firstPass ? 'Equal chances' : 'Boundary (z = 0)'}
+		value={firstPass
+			? lineNote
+			: `${fix(w1, 1)} x₁ ${signed(w2, 1)} x₂ ${signed(b, 1)} = 0: ${lineNote}`}
 	>
 		<Label
 			anchor="start"
 			x={P.x}
 			y={P.y + P.size + 44}
-			text="boundary, where z = 0: {fix(w1, 1)} x₁ {signed(w2, 1)} x₂ {signed(b, 1)} = 0"
+			text={firstPass
+				? 'Boundary · both colours are equally likely'
+				: `boundary, where z = 0: ${fix(w1, 1)} x₁ ${signed(w2, 1)} x₂ ${signed(b, 1)} = 0`}
 			size={13}
 			weight={600}
 		/>
@@ -316,12 +320,19 @@
 			color={wColor(b)}
 			weight={600}
 		/>
-		<Label x={SUM.x} y={SUM.y + 6} text="Σ" anchor="middle" size={18} weight={600} />
+		<Label
+			x={SUM.x}
+			y={SUM.y + 6}
+			text={firstPass ? '+' : 'Σ'}
+			anchor="middle"
+			size={18}
+			weight={600}
+		/>
 		<Label x={SUM.x} y={SUM.y + SUM.r + 18} text="sum z" anchor="middle" size={12} muted />
 		<Label
 			x={SIG.x + SIG.w / 2}
 			y={SIG.y + SIG.h + 22}
-			text="sigmoid σ"
+			text={firstPass ? 'to a chance' : 'sigmoid σ'}
 			anchor="middle"
 			size={12}
 			muted
@@ -333,7 +344,9 @@
 		id="sum"
 		order={2}
 		label="Sum and output"
-		value="z = {fmt(z)} → σ(z) = {fix(p)}: {Math.round(p * 100)}% blue"
+		value={firstPass
+			? `${fmt(z)} → ${Math.round(p * 100)}% blue`
+			: `z = ${fmt(z)} → σ(z) = ${fix(p)}: ${Math.round(p * 100)}% blue`}
 	>
 		<Label
 			anchor="start"
@@ -350,7 +363,9 @@
 			anchor="start"
 			x={470}
 			y={446}
-			text="output σ(z) = 1 / (1 + e⁻ᶻ) = {fix(p)}: {Math.round(p * 100)}% sure it is blue"
+			text={firstPass
+				? `Chance of blue · ${Math.round(p * 100)}%`
+				: `output σ(z) = 1 / (1 + e⁻ᶻ) = ${fix(p)}: ${Math.round(p * 100)}% sure it is blue`}
 			size={14}
 			color={p >= 0.5 ? 'var(--nn-b)' : 'var(--nn-a)'}
 			weight={600}
