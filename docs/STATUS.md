@@ -24,13 +24,28 @@ and their bookmarks remain available.
   line change as the point moves downhill.
 - Follow GPT-2’s “␣animal” from ID 5044 to an attention share. Switching
   from “it” to “was” carries the chosen word into the next explanation.
-  The Shakespeare comparison opens the counterexample at “BAPTI → S”.
+  The tiny model’s surprise step opens at “BAPTI → S” in the Shakespeare line.
 - Start with the downloaded Q4_0 file, compare one weight on the practice
   ruler and in the file, then distinguish filled and reserved slots before
   predicting memory use. Both terminal tools have setup checks before use.
 - Reveal the tuned answer and compare the demo with test 15. In the search
   exercise, a new question retrieves fresh passages before the reader
   builds the prompt. Unreadable JSON leaves the later checks ungraded.
+
+#### Local checks
+
+- The [ten new browser tests](../e2e/essentials.e2e.ts) ran in a full pass
+  of 4,200 browser tests. All 2,351 model and 15 workflow tests passed.
+  A follow-up made each goal’s accessible name include its visible action.
+  The 41 affected browser tests and three model tests passed after that change.
+- Chrome Stable 159.0.8154.113 visited all 100 Essentials steps at 1,366
+  and 320 px. At both widths the 22 comparisons opened, all 99 **Go deeper**
+  panels preserved the controls and a reload restored 22 completed lessons.
+- On the final local build, keyboard navigation covered 470 step visits
+  across all six routes, including shared steps. Only Essentials showed
+  the new comparisons. Automated accessibility checks on 14 screens at
+  three widths reported no violations. The [first-time reader study](BACKLOG.md#beginner-readings)
+  remains open.
 
 ### Guided readings for the AI path · v1.3.13
 

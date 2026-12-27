@@ -33,7 +33,6 @@
 		<g
 			class="choice"
 			role="button"
-			aria-label={s.title}
 			aria-pressed={on}
 			tabindex="0"
 			onclick={() => setParam('goal', s.id)}

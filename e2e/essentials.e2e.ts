@@ -10,7 +10,7 @@ test('the large goal rows and the route link agree for touch and keyboard users'
 	page
 }) => {
 	await page.goto('./how-chatbots-answer/?route=essentials#map');
-	const run = page.getByRole('button', { name: 'Run it', exact: true });
+	const run = page.getByRole('button', { name: 'Run it Load a model file', exact: true });
 	await run.tap();
 	await expect(page.getByRole('radio', { name: 'Run it' })).toBeChecked();
 	await expect(readouts(page)).toContainText('Hugging Face');
@@ -21,12 +21,16 @@ test('the large goal rows and the route link agree for touch and keyboard users'
 	await expect(
 		page.getByRole('link', { name: /Run it locally.*Downloading a model/ })
 	).toHaveAttribute('href', /model-downloads\/\?route=run$/);
-	await page.getByRole('button', { name: 'Change replies' }).press('Enter');
+	await page
+		.getByRole('button', { name: 'Change replies Compare prompts', exact: true })
+		.press('Enter');
 	await expect(run).toHaveAttribute('aria-pressed', 'false');
 	await expect(
 		page.getByRole('link', { name: /Change replies.*Prompting and evaluation/ })
 	).toHaveAttribute('href', /prompting-and-evaluation\/\?route=change$/);
-	await page.getByRole('button', { name: 'Understand it' }).press('Space');
+	await page
+		.getByRole('button', { name: 'Understand it Learn from examples', exact: true })
+		.press('Space');
 	await page.getByRole('link', { name: /Essentials.*How machines learn/ }).tap();
 	await expect(page).toHaveURL(/learning-from-data\/\?route=essentials$/);
 });
