@@ -1,6 +1,6 @@
 # Status
 
-Last updated 2026-12-27. **[v1.3.12](https://github.com/guillem/how-things-work/actions/runs/52029829536)
+Last updated 2026-12-27. **[v1.3.13](https://github.com/guillem/how-things-work/actions/runs/52107319286)
 is live.** The next suggested work is in the
 [backlog](BACKLOG.md#recommended-order). Open the [dashboard](full-picture.html) for an overview.
 
@@ -12,25 +12,51 @@ has **215 explainers, 2,047 steps and 38 AI topics**. The
 has 31 stops and 247 steps in eight chapters, an estimated 8 h 5 min.
 All 22 earlier lessons keep their relative order and progress keys.
 
-### Guided readings for the AI path · on main, unreleased
+### Guided readings for the AI path · v1.3.13
 
-- [Essentials and four short routes](AI-WALKTHROUGH.md#choose-a-route) reuse
-  the 31 lessons. Essentials selects 100 steps across 22 stops. The whole
-  path retains its 247 steps and original links. Shortened lessons have
+- The [six routes](AI-WALKTHROUGH.md#choose-a-route) reuse the 31 lessons.
+  [Essentials](https://guillem.github.io/how-things-work/?path=language-models&route=essentials)
+  selects 100 steps across 22 stops. The full path retains its 247 steps
+  and original links. Shortened lessons have
   separate bookmarks. Whole lessons share catalogue progress.
 - The [model map](../src/lib/ai-path/ModelMap.svelte) follows the introductory
   SmolLM2 conversation. Each lesson highlights a part of that diagram. The
-  [Shakespeare experiment](DATA-SOURCES.md#one-line-two-predictors) connects
-  counting, loss and training with three gaps and 11 saved checkpoints.
+  [Shakespeare experiment](https://guillem.github.io/how-things-work/ngram-text-models/?route=essentials#limits)
+  connects counting, loss and training with three gaps and [11 saved checkpoints](DATA-SOURCES.md#one-line-two-predictors).
 - Every lesson invites at least one prediction. The last lesson asks the
   reader to choose among prompting, fine-tuning, retrieval and a tool for
-  four help desk questions. All activities are optional.
-- **Local verification.** All 15 workflow tests, 2,351 model tests and 4,190
-  production browser tests passed. In Chrome Stable 159.0.8154.113, we
-  walked all six routes at 320, 390 and 1,366 px. At each width the two
-  Shakespeare lessons agreed with the recording for every gap at all 11
-  checkpoints. The [first-time reader study](BACKLOG.md#beginner-readings-on-main)
+  [four help desk questions](https://guillem.github.io/how-things-work/agent-harnesses/?route=assistant#trace).
+  All activities are optional. The [first-time reader study](BACKLOG.md#beginner-readings)
   remains open.
+
+#### Live route checks
+
+- **Navigation and progress.** Chrome Stable 159.0.8154.113 followed every
+  route by mouse at 1,366 px, touch emulation at 320 px and keyboard at
+  390 px. Each walkthrough covered 470 step visits across the six routes,
+  counting shared lessons each time. Every route kept its completions after
+  a reload. A v1.3.12 test profile kept four bookmarks, two completions and
+  dark mode on desktop and phone layouts. The short and full versions of
+  gradient descent resumed at separate steps.
+- **Exercises.** All 68 choices across 33 predictions gave the expected
+  feedback. We tried every answer to the four help desk cases, followed the
+  evidence links and checked the calculator and model replies at 1,024,
+  4,096 and 8,192 slots. The two Shakespeare lessons agreed with the
+  recording on the character, probability and penalty in all 99 checks
+  (three gaps, 11 checkpoints, three widths).
+- **Reading depth and layout.** Opening and closing **Go deeper** at all
+  62 shortened explanations preserved the control settings. All nine
+  optional lessons and all three QLoRA shortcuts were reachable.
+  We tried the five parts of the model map at six widths, including a session
+  with browser storage blocked. On desktop and phone layouts, 18 sample
+  animations played, paused and resumed. The word map responded to zoom,
+  pan and reset. The 24 automated accessibility scans reported no violations.
+- **Release checks.** Fresh formatting, lint, types, 15 workflow tests,
+  2,351 model tests and 4,190 browser tests passed before deployment.
+  All 22 live tests passed across the [route and exercise checks](../e2e/ai-reading.e2e.ts),
+  [path navigation](../e2e/paths.e2e.ts) and [opening chat](../e2e/how-chatbots-answer.e2e.ts).
+  A separate 320 px walkthrough visited all 2,047 steps on the site and
+  checked 888 links to related lessons and 602 links in lesson text and notes.
 
 ### A first conversation and a practical AI path · v1.3.12
 
@@ -392,6 +418,14 @@ beginner path.
 
 ## Published site
 
+- The [v1.3.13 release](https://github.com/guillem/how-things-work/actions/runs/52107319286)
+  deployed build `1798373897113` from `095dd30b` on 2026-12-27. The
+  [live smoke test](https://github.com/guillem/how-things-work/actions/runs/52107319286/job/161124275574)
+  verified the home page, all 215 topics and 487 assets. The release archive
+  matched GitHub’s SHA-256 digest. Its 7,480 internal references resolved,
+  and the sitemap listed all 216 pages. All 1,772 public files matched the
+  tested build byte for byte. Fresh requests for the 28 files Chrome
+  revalidated with HTTP 304 returned HTTP 200 and the expected contents.
 - The [v1.3.12 release](https://github.com/guillem/how-things-work/actions/runs/52029829536)
   deployed build `1798330362064` from `01473109` on 2026-12-27. The [live smoke test](https://github.com/guillem/how-things-work/actions/runs/52029829536/job/160875544023)
   verified the home page, all 215 topics and 489 assets. The release archive

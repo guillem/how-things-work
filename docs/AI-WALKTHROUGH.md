@@ -9,19 +9,19 @@ Leave the controls at their defaults unless the experiment asks you to change th
 
 ## Choose a route
 
-The route picker is in this checkout. Open **How a language model works**
-in the catalogue and choose **Essentials** or expand **Short routes by goal**.
+Choose a route below or open [How a language model works](https://guillem.github.io/how-things-work/?path=language-models)
+and select **Essentials** or expand **Short routes by goal**.
 The times below include the opening chat. The last step of that chat also
 offers a way forward, with the time or steps left from there.
 
-| Route              | Length                           | What to try                                                                                                                                      |
-| ------------------ | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Essentials         | 22 lessons, 100 steps            | Follow a prediction from training to a working assistant. Open **Go deeper** for the maths or **Full lesson at this step** for every experiment. |
-| Understand a chat  | 29 min                           | Ask “And France?” twice. Which information changed?                                                                                              |
-| Run it locally     | 1 h 17 min                       | Find a model file, budget its memory and explain why the reply stopped.                                                                          |
-| Change replies     | 35 min                           | Compare the original prompt, a prompt with examples and a trained adapter on the same 15 questions.                                              |
-| Build an assistant | 1 h 17 min                       | Look up evidence, check a quotation, call a calculator and test the edited file.                                                                 |
-| All lessons        | 31 lessons, 247 steps, 8 h 5 min | Explore the full sequence, including positional encoding, scaling, preference learning and speculative decoding.                                 |
+| Route                                                                                                 | Length                           | What to try                                                                                                                                      |
+| ----------------------------------------------------------------------------------------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [Essentials](https://guillem.github.io/how-things-work/?path=language-models&route=essentials)        | 22 lessons, 100 steps            | Follow a prediction from training to a working assistant. Open **Go deeper** for the maths or **Full lesson at this step** for every experiment. |
+| [Understand a chat](https://guillem.github.io/how-things-work/?path=language-models&route=chat)       | 29 min                           | Ask “And France?” twice. Which information changed?                                                                                              |
+| [Run it locally](https://guillem.github.io/how-things-work/?path=language-models&route=run)           | 1 h 17 min                       | Find a model file, budget its memory and explain why the reply stopped.                                                                          |
+| [Change replies](https://guillem.github.io/how-things-work/?path=language-models&route=change)        | 35 min                           | Compare the original prompt, a prompt with examples and a trained adapter on the same 15 questions.                                              |
+| [Build an assistant](https://guillem.github.io/how-things-work/?path=language-models&route=assistant) | 1 h 17 min                       | Look up evidence, check a quotation, call a calculator and test the edited file.                                                                 |
+| [All lessons](https://guillem.github.io/how-things-work/?path=language-models)                        | 31 lessons, 247 steps, 8 h 5 min | Explore the full sequence, including positional encoding, scaling, preference learning and speculative decoding.                                 |
 
 In Essentials, open **Go deeper** to see a derivation. When a diagram has
 introductory labels, its formulas reappear without moving the controls.
@@ -36,8 +36,8 @@ one attention head’s mix when processing “it”.
 
 ## What changes when the words stay the same?
 
-Finish **Counting machines that write**. Try **First word** in the Shakespeare
-experiment. The play reads `BAPTISTA:`, a line break and `G`. Guess the
+Open the [Shakespeare experiment](https://guillem.github.io/how-things-work/ngram-text-models/?route=essentials#limits).
+Choose **First word**. The play reads `BAPTISTA:`, a line break and `G`. Guess the
 next letter before moving the slider. Is the trained model always better?
 
 <details>
@@ -255,3 +255,11 @@ for the original records. You can also [rerun the file checks with Node](../scri
 without downloading Qwen.
 
 </details>
+
+## What would you change at the help desk?
+
+Try the [four help desk cases](https://guillem.github.io/how-things-work/agent-harnesses/?route=assistant#trace).
+Decide whether each problem calls for a better prompt, fine-tuning, a current
+source or a tool. Follow the evidence link under each answer to check it.
+For the memory question, choose **4,096 slots** in the calculator lesson
+and turn on **Send the result**. Do the tool message and Qwen’s reply agree?

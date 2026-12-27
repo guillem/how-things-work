@@ -1,6 +1,6 @@
 # Backlog
 
-## Roadmap after v1.3.12
+## Roadmap after v1.3.13
 
 Reviewed 25–27 December 2026. The [live release](STATUS.md#published-site)
 has 215 [explainers](TOPICS.md) in 11 subjects and 2,047 steps. The
@@ -8,10 +8,11 @@ has 215 [explainers](TOPICS.md) in 11 subjects and 2,047 steps. The
 now has 31 stops. A first conversation and eight practical lessons extend
 the earlier 22-stop path. See the [reading order](PATHS.md).
 
-### Beginner readings on main
+### Beginner readings
 
-The [guided readings](AI-WALKTHROUGH.md#choose-a-route) are awaiting release.
-Essentials goes from attention directly to training a tiny model and then
+The [six routes](AI-WALKTHROUGH.md#choose-a-route) are live.
+[Essentials](https://guillem.github.io/how-things-work/?path=language-models&route=essentials)
+goes from attention directly to training a tiny model and then
 to the KV cache. Nine complete lessons are optional detours. The four short
 routes end with a chat, a local reply, a fine-tuning comparison or a tested
 file. Full lesson URLs and bookmarks still work.
@@ -199,6 +200,9 @@ and try opening a shared link halfway through a reading.
 
 ### Closed or corrected in this review
 
+- v1.3.13 added Essentials and four short routes. The opening chat now
+  leads to the chosen goal. Try a [Shakespeare prediction](https://guillem.github.io/how-things-work/ngram-text-models/?route=essentials#limits)
+  or [four help desk cases](https://guillem.github.io/how-things-work/agent-harnesses/?route=assistant#trace).
 - v1.3.12 added a first chat and eight practical lessons. The
   [walkthrough](AI-WALKTHROUGH.md#what-did-the-model-learn) compares real replies
   before and after fine-tuning, then tries three [agent harnesses](https://guillem.github.io/how-things-work/agent-harnesses/).

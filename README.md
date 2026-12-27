@@ -14,9 +14,10 @@ Chapter 7 shows how [fine-tuning changes the answers](https://guillem.github.io/
 In chapter 8, build an assistant that consults sources, calls a calculator and
 [tests a code change](https://guillem.github.io/how-things-work/agent-harnesses/#tests).
 
-In this checkout, [choose a reading route](docs/AI-WALKTHROUGH.md#choose-a-route).
-Essentials follows 100 steps across 22 lessons. Switch to the full explanation
-at any point. Try [three gaps in a line of Shakespeare](docs/AI-WALKTHROUGH.md#what-changes-when-the-words-stay-the-same)
+Choose one of [six reading routes](docs/AI-WALKTHROUGH.md#choose-a-route).
+[Essentials](https://guillem.github.io/how-things-work/?path=language-models&route=essentials)
+follows 100 steps across 22 lessons. Switch to the full explanation at
+any point. Try [three gaps in a line of Shakespeare](https://guillem.github.io/how-things-work/ngram-text-models/?route=essentials#limits)
 to see when training helps, and when a simple counter wins.
 
 For a shorter tour, try [three experiments on quantization, KV caches and looping](docs/AI-WALKTHROUGH.md),
