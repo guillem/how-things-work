@@ -1,6 +1,6 @@
 # Status
 
-Last updated 2026-12-27. **[v1.3.13](https://github.com/guillem/how-things-work/actions/runs/52107319286)
+Last updated 2026-12-27. **[v1.3.14](https://github.com/guillem/how-things-work/actions/runs/52120618634)
 is live.** The next suggested work is in the
 [backlog](BACKLOG.md#recommended-order). Open the [dashboard](full-picture.html) for an overview.
 
@@ -12,12 +12,12 @@ has **215 explainers, 2,047 steps and 38 AI topics**. The
 has 31 stops and 247 steps in eight chapters, an estimated 8 h 5 min.
 All 22 earlier lessons keep their relative order and progress keys.
 
-### Following one example through Essentials · unreleased
+### Following one example through Essentials · v1.3.14
 
-The [walkthrough](AI-WALKTHROUGH.md#choose-a-route) keeps 22 lessons and
-100 steps. Each lesson asks **What changed, and what stayed fixed?** The
-reader can check their answer without leaving the step. The full lessons
-and their bookmarks remain available.
+[Essentials](https://guillem.github.io/how-things-work/?path=language-models&route=essentials)
+keeps 22 lessons and 100 steps. Each lesson asks **What changed, and what
+stayed fixed?** The reader can check their answer without leaving the step.
+The full lessons and their bookmarks remain available.
 
 - Use the rows in the opening diagram by touch, mouse or keyboard. Follow
   the fitted line onto a map, raise the map by the loss and watch the same
@@ -32,20 +32,36 @@ and their bookmarks remain available.
   exercise, a new question retrieves fresh passages before the reader
   builds the prompt. Unreadable JSON leaves the later checks ungraded.
 
-#### Local checks
+#### Live Essentials checks
 
-- The [ten new browser tests](../e2e/essentials.e2e.ts) ran in a full pass
-  of 4,200 browser tests. All 2,351 model and 15 workflow tests passed.
-  A follow-up made each goal’s accessible name include its visible action.
-  The 41 affected browser tests and three model tests passed after that change.
-- Chrome Stable 159.0.8154.113 visited all 100 Essentials steps at 1,366
-  and 320 px. At both widths the 22 comparisons opened, all 99 **Go deeper**
-  panels preserved the controls and a reload restored 22 completed lessons.
-- On the final local build, keyboard navigation covered 470 step visits
-  across all six routes, including shared steps. Only Essentials showed
-  the new comparisons. Automated accessibility checks on 14 screens at
-  three widths reported no violations. The [first-time reader study](BACKLOG.md#beginner-readings)
-  remains open.
+- Chrome Stable 159.0.8154.113 followed all 100 steps by mouse at 1,366 px,
+  keyboard at 390 px and touch emulation at 320 px. At each width we
+  opened all 22 comparisons and all 99 **Go deeper** panels, tried all
+  50 answers across 24 predictions and all 16 choices across the four
+  help desk cases. A reload restored 22 completed lessons.
+- A v1.3.13 test reader retained all eight bookmarks, three completions
+  and dark mode. We resumed all five unfinished readings, including the
+  separate short and full versions of gradient descent. The nine optional
+  lessons and four help desk evidence links opened their intended steps.
+  At 768 px with browser storage blocked, we opened all 22 comparisons
+  from direct links and switched all 21 shortened lessons to full and back.
+- All 21 map heights kept the same line and loss. Both Shakespeare lessons
+  agreed at all 11 checkpoints for all three gaps. The two quantization views
+  agreed on all 64 weights with the practice ruler set to 2, 4 and 8 bits.
+  The actual Q4_0 values matched the recorded bytes in every case.
+- The [tuned replies](https://guillem.github.io/how-things-work/fine-tuning/?route=essentials#before)
+  matched the demo and all 15 held-out recordings. They used the right
+  format 15 times and picked the right lesson nine times. All four
+  shortlist sizes preserved the reader’s first search while a
+  [new question](https://guillem.github.io/how-things-work/retrieval-augmented-generation/?route=essentials#context)
+  retrieved M1 and M2.
+- All 143 selected browser tests passed on the live site, including the
+  [ten new Essentials checks](../e2e/essentials.e2e.ts). The first run sent
+  keys to a disabled slider before the Shakespeare lesson loaded. The test
+  now checks that the slider is enabled and shows the initial line break
+  before pressing the keys. The live build stayed the same.
+  Automated accessibility checks on 14 screens at three widths reported no
+  violations. The [first-time reader study](BACKLOG.md#beginner-readings) remains open.
 
 ### Guided readings for the AI path · v1.3.13
 
@@ -453,6 +469,14 @@ beginner path.
 
 ## Published site
 
+- The [v1.3.14 release](https://github.com/guillem/how-things-work/actions/runs/52120618634)
+  deployed build `1798380638989` from `5fb481a5` on 2026-12-27. Fresh formatting,
+  lint, types, 15 workflow tests, 2,351 model tests and 4,200 browser tests
+  passed before deployment. The [live smoke test](https://github.com/guillem/how-things-work/actions/runs/52120618634/job/161172078442)
+  verified the home page, all 215 topics and 487 assets. All 1,775 public
+  files matched the tested archive byte for byte. Its 7,689 internal
+  references resolved and the sitemap listed all 216 pages. A separate
+  320 px walkthrough visited all 2,047 steps across the catalogue.
 - The [v1.3.13 release](https://github.com/guillem/how-things-work/actions/runs/52107319286)
   deployed build `1798373897113` from `095dd30b` on 2026-12-27. The
   [live smoke test](https://github.com/guillem/how-things-work/actions/runs/52107319286/job/161124275574)
