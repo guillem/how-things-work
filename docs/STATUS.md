@@ -1,6 +1,6 @@
 # Status
 
-Last updated 2026-12-27. **[v1.3.15](https://github.com/guillem/how-things-work/actions/runs/52156715505)
+Last updated 2026-12-27. **[v1.3.16](https://github.com/guillem/how-things-work/actions/runs/52158776484)
 is live.** The next suggested work is in the
 [backlog](BACKLOG.md#recommended-order). Open the [dashboard](full-picture.html) for an overview.
 
@@ -11,6 +11,31 @@ has **215 explainers, 2,047 steps and 38 AI topics**. The
 [language-model path](https://guillem.github.io/how-things-work/?path=language-models)
 has 31 stops and 247 steps in eight chapters, an estimated 8 h 5 min.
 All 22 earlier lessons keep their relative order and progress keys.
+
+### Comparing sentences in Embeddings · v1.3.16
+
+The four example buttons in [Compare two sentences](https://guillem.github.io/how-things-work/embeddings/?route=essentials#sentences)
+now use their two visible lines as their accessible names. This removes
+the extra separator flagged in v1.3.15. Chrome found each button by
+its visible text in Essentials and the full lesson. A click, Enter and
+Space each loaded both fields correctly. Tab and Shift+Tab reached all
+four pairs in order. Chrome exposed the selected pair as pressed.
+The phone menu gave the same angles and cosine scores as the desktop
+buttons. Desktop screenshots matched v1.3.15 in both readings.
+
+- All 153 selected browser tests passed on GitHub Pages, including the
+  [sentence pair test](../e2e/embeddings.e2e.ts). All 100 step links opened
+  the expected title and diagram in new tabs. Automated accessibility scans
+  of all 100 Essentials steps at 1,366 and 320 px found no violations.
+- Mouse, keyboard and emulated touch walkthroughs each covered all 22
+  lessons, 54 choices across 24 predictions, 15 exercises and four help
+  desk cases. Each exercise gave feedback on an unsuccessful attempt,
+  cleared it on an edit and accepted a solution. All 39 feedback messages
+  stayed visible on short phone screens in both orientations.
+- Each walkthrough kept 22 of 22 completions after reload. A returning
+  v1.3.15 test reader kept eight bookmarks, three completions and dark
+  mode. With browser storage blocked, all 21 shortened lessons switched
+  to the full explanation and back at the same step.
 
 ### Practising in Essentials · v1.3.15
 
@@ -519,6 +544,14 @@ beginner path.
 
 ## Published site
 
+- The [v1.3.16 release](https://github.com/guillem/how-things-work/actions/runs/52158776484)
+  deployed build `1798399222638` from `ebc7de3c` on 2026-12-27. Fresh formatting,
+  lint, types, 15 workflow tests, 2,351 model tests and 4,210 browser tests
+  passed before deployment. The [live smoke test](https://github.com/guillem/how-things-work/actions/runs/52158776484/job/161288784363)
+  verified the home page, all 215 topics and 491 assets. The release archive
+  matched GitHub’s SHA-256 digest. Its 7,694 internal references resolved
+  and the sitemap listed all 216 pages. All 1,776 public files matched
+  the tested build byte for byte without retries.
 - The [v1.3.15 release](https://github.com/guillem/how-things-work/actions/runs/52156715505)
   deployed build `1798398223044` from `d487cbd0` on 2026-12-27. Fresh formatting,
   lint, types, 15 workflow tests, 2,351 model tests and 4,209 browser tests

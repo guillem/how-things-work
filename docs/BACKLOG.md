@@ -1,6 +1,6 @@
 # Backlog
 
-## Roadmap after v1.3.15
+## Roadmap after v1.3.16
 
 Reviewed 25–27 December 2026. The [live release](STATUS.md#published-site)
 has 215 [explainers](TOPICS.md) in 11 subjects and 2,047 steps. The
