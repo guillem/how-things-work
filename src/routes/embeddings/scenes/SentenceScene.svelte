@@ -449,7 +449,6 @@
 						class="emb-chip"
 						role="button"
 						tabindex="0"
-						aria-label="Compare {pr[0]} · {pr[1]}"
 						aria-pressed={on}
 						onclick={() => usePreset(pr)}
 						onkeydown={(e) => buttonKey(e, () => usePreset(pr))}

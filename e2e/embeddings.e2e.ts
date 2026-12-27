@@ -211,6 +211,25 @@ test('a failed analogy shows where the expected word ranks', async ({ page }) =>
 	await expect(stage(page)).toContainText('1. nurse');
 });
 
+test('choose a sentence pair by its two visible lines and load both sentences', async ({
+	page
+}) => {
+	await page.goto('./embeddings/?route=essentials#sentences');
+	// Choose the initial pair last so every activation changes both fields.
+	for (const [first, second] of [
+		['the team won the match', 'the bank raised interest rates'],
+		['heavy rain and strong wind', 'a storm is coming'],
+		['a cat sat on the mat', 'a dog slept on the sofa'],
+		['shares fell sharply on wall street', 'the stock market dropped']
+	]) {
+		const pair = page.getByRole('button', { name: `${first} ${second}`, exact: true });
+		await pair.press('Space');
+		await expect(pair).toHaveAttribute('aria-pressed', 'true');
+		await expect(page.getByRole('textbox', { name: 'Sentence 1' })).toHaveValue(first);
+		await expect(page.getByRole('textbox', { name: 'Sentence 2' })).toHaveValue(second);
+	}
+});
+
 test('sentences: no shared word but a small angle; same words in another order: 1.00', async ({
 	page
 }) => {
