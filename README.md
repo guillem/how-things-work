@@ -6,11 +6,13 @@ GitHub Pages: **[Explore the explainers](https://guillem.github.io/how-things-wo
 See [`docs/STATUS.md`](docs/STATUS.md) for the current release and catalogue progress.
 
 The [language-model path](https://guillem.github.io/how-things-work/?path=language-models)
-on GitHub Pages has 22 stops in v1.3.11. The [31-stop version on main](docs/PATHS.md)
-opens with a nine-minute chat. Use chapter 5 for a [Hugging Face download](https://guillem.github.io/how-things-work/model-downloads/),
-chapter 6 for a [local reply](https://guillem.github.io/how-things-work/local-model-memory/),
-chapter 7 to teach a task and chapter 8 to build an assistant that consults sources,
-calls a calculator and tests a code change.
+has 31 stops in [eight chapters](docs/PATHS.md). Start with a
+[nine-minute chat](https://guillem.github.io/how-things-work/how-chatbots-answer/).
+In chapters 5 and 6, follow a [Hugging Face download](https://guillem.github.io/how-things-work/model-downloads/)
+all the way to a [local reply](https://guillem.github.io/how-things-work/local-inference/#decode).
+Chapter 7 shows how [fine-tuning changes the answers](https://guillem.github.io/how-things-work/fine-tuning/#test).
+In chapter 8, build an assistant that consults sources, calls a calculator and
+[tests a code change](https://guillem.github.io/how-things-work/agent-harnesses/#tests).
 
 For a shorter tour, try [three experiments on quantization, KV caches and looping](docs/AI-WALKTHROUGH.md),
 [compare a model before and after fine-tuning](docs/AI-WALKTHROUGH.md#what-did-the-model-learn)

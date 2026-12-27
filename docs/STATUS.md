@@ -1,22 +1,63 @@
 # Status
 
-Last updated 2026-12-26. **[v1.3.11](https://github.com/guillem/how-things-work/actions/runs/51956340372)
+Last updated 2026-12-27. **[v1.3.12](https://github.com/guillem/how-things-work/actions/runs/52029829536)
 is live.** The next suggested work is in the
 [backlog](BACKLOG.md#recommended-order). Open the [dashboard](full-picture.html) for an overview.
 
 ## Current development
 
-**Published on GitHub Pages.** The catalogue has 206 explainers, 1,986 steps and
-29 AI topics. The [language-model path](https://guillem.github.io/how-things-work/?path=language-models)
-keeps the first 16 stops in order and adds six. Its 186 steps take an estimated
-6 h 5 min. Each chapter button shows the time from the cards and moves keyboard
-focus to the chapter.
+**Published on GitHub Pages.** The [catalogue](https://guillem.github.io/how-things-work/)
+has **215 explainers, 2,047 steps and 38 AI topics**. The
+[language-model path](https://guillem.github.io/how-things-work/?path=language-models)
+has 31 stops and 247 steps in eight chapters, an estimated 8 h 5 min.
+All 22 earlier lessons keep their relative order and progress keys.
 
-### A first conversation and a practical AI path · on main, unreleased
+### A first conversation and a practical AI path · v1.3.12
 
-The catalogue on `main` has **215 explainers, 2,047 steps and 38 AI topics**.
-The [reading order](PATHS.md) covers 31 stops and 247 steps in an estimated
-8 h 5 min. All 22 earlier stops keep their relative order and their progress keys.
+- Start with [a nine-minute conversation](https://guillem.github.io/how-things-work/how-chatbots-answer/).
+  Try the same follow-up with and without the earlier exchange. The four
+  links at the end lead to learning from examples, downloading a model,
+  writing a prompt or comparing replies before and after training.
+- **[Teaching a task](https://guillem.github.io/how-things-work/prompting-and-evaluation/)** takes
+  about 54 minutes. Compare [actual fine-tuning results](https://guillem.github.io/how-things-work/fine-tuning/#test),
+  [switch off an adapter](https://guillem.github.io/how-things-work/lora-adapters/#switch) and
+  [inspect QLoRA memory use](https://guillem.github.io/how-things-work/qlora/#peak).
+- **[Building an assistant](https://guillem.github.io/how-things-work/retrieval-augmented-generation/)**
+  takes about 57 minutes. Try [a valid but misleading reply](https://guillem.github.io/how-things-work/structured-output/#repair),
+  [a calculator request](https://guillem.github.io/how-things-work/tool-calling/#check) and
+  [three agent harnesses](https://guillem.github.io/how-things-work/agent-harnesses/).
+  Follow the [reader exercises](AI-WALKTHROUGH.md#what-did-the-model-learn)
+  or inspect the [recordings and methods](DATA-SOURCES.md#from-the-first-conversation-to-a-fair-test).
+
+#### Live checks
+
+- **All nine new lessons.** The 42 live browser tests passed. In Chrome Stable
+  at 320 and 1,280 px, each of the 61 new steps opened from a direct link,
+  played, paused and resumed. We tried all 92 controls at both sizes, including
+  every option, both switch positions and both ends of each slider. The prompt
+  baseline, the 80 training chats and the harness recording all downloaded
+  with the expected contents. The 244 automated accessibility scans across
+  both themes and widths reported no violations.
+- **Navigation and progress.** Starting at the first chat, we followed all 247
+  steps and all 30 links between lessons by touch in phone emulation and by
+  mouse on desktop. Both runs kept all 31 completions after reload. A saved
+  v1.3.11 profile retained its 21 completions, dark theme and bookmark at
+  [the decode loop](https://guillem.github.io/how-things-work/local-inference/#decode).
+  The introduction’s four shortcuts also worked by keyboard. At both widths,
+  all eight chapter buttons put the heading below the site header. We found
+  the new lessons with 22 title and keyword searches and resumed each lesson
+  at its saved step from the results.
+- **Recorded examples.** Across four widths, 1,332 checks of questions, replies
+  and token counts matched the recordings. That includes all 15 held-out
+  questions before and after fine-tuning. The three harnesses passed 2,922
+  comparisons across 768 states at six widths. We also checked all 61 target
+  tokens in the five training examples, all 35 generation steps in the JSON
+  trace and all 20 combinations of a lesson ID and a quotation.
+- **Release checks.** Fresh formatting, lint and type checks passed, along
+  with 15 workflow tests, 2,349 model tests and 4,181 browser tests on the
+  production build. A separate keyboard walkthrough covered all 247 live
+  path steps. The phone walkthrough checked all 2,047 steps across the
+  site, 888 related links and 598 links in lesson text and notes.
 
 #### Agent harnesses · stop 31
 
@@ -173,7 +214,7 @@ The [reading order](PATHS.md) covers 31 stops and 247 steps in an estimated
   production build.
 
 The [backlog](BACKLOG.md#from-a-download-to-a-local-reply) suggests a first-time
-reader exercise. The [continuation on main](BACKLOG.md#what-to-do-with-a-local-model)
+reader exercise. The [follow-up in v1.3.12](BACKLOG.md#what-to-do-with-a-local-model)
 covers fine-tuning, retrieval and tools. **A day outdoors** remains the proposed
 beginner path.
 
@@ -331,6 +372,13 @@ beginner path.
 
 ## Published site
 
+- The [v1.3.12 release](https://github.com/guillem/how-things-work/actions/runs/52029829536)
+  deployed build `1798330362064` from `01473109` on 2026-12-27. The [live smoke test](https://github.com/guillem/how-things-work/actions/runs/52029829536/job/160875544023)
+  verified the home page, all 215 topics and 489 assets. The release archive
+  matched GitHub’s SHA-256 digest. All 6,809 internal references resolved and
+  the sitemap listed all 216 pages. All 1,771 public files matched the
+  tested build byte for byte. Fresh requests for the 23 files Chrome
+  revalidated with HTTP 304 returned HTTP 200 and the expected contents.
 - The [v1.3.11 release](https://github.com/guillem/how-things-work/actions/runs/51956340372)
   deployed build `1798292750799` from `74876515` on 2026-12-26. The [live smoke test](https://github.com/guillem/how-things-work/actions/runs/51956340372/job/160641344359)
   checked the home page, 206 topics and 468 assets. The archive matched GitHub’s

@@ -499,7 +499,7 @@
 				<h1>How Things Work <span class="accent">— the full picture</span></h1>
 
 				<span class="updated"
-					>Reviewed 25–26 December 2026 ·
+					>Reviewed 25–27 December 2026 ·
 					<a href="https://guillem.github.io/how-things-work/">Live site ↗</a></span
 				>
 			</header>
@@ -509,16 +509,16 @@
 				<a href="DATA-SOURCES.md">Data sources</a> · <a href="#releases">Releases</a>
 			</nav>
 			<div class="badges">
-				<span class="badge"><span class="dot green"></span>v1.3.11 live since 26 December</span>
+				<span class="badge"><span class="dot green"></span>v1.3.12 live since 27 December</span>
 				<span class="badge"
-					><span class="dot green"></span>Release tests · 2,312 model · 4,074 browser</span
+					><span class="dot green"></span>Release tests · 2,349 model · 4,181 browser</span
 				>
-				<span class="badge"><span class="dot green"></span>All 1,675 live files verified</span>
-				<span class="badge">On main · 1 introduction + 8 practical lessons</span>
+				<span class="badge"><span class="dot green"></span>All 1,771 live files verified</span>
+				<span class="badge">New · 1 introduction + 8 practical lessons</span>
 			</div>
 			<div class="hero">
 				<div class="row">
-					<span class="big">215</span><span class="of">of 215 built on main</span
+					<span class="big">215</span><span class="of">of 215 published</span
 					><span class="pct">100%</span>
 				</div>
 				<div class="track"><div class="fill"></div></div>
@@ -529,7 +529,7 @@
 					</div>
 					<div class="stat">
 						<div class="n">2,047</div>
-						<div class="l">Steps on main</div>
+						<div class="l">Steps online</div>
 					</div>
 					<div class="stat">
 						<div class="n">40</div>
@@ -544,40 +544,82 @@
 			<section>
 				<h2 class="blue">
 					A first chat and a practical AI path
-					<span class="count">On main · 247 steps · 8 h 5 min</span>
+					<span class="count"
+						><a href="https://guillem.github.io/how-things-work/?path=language-models"
+							>31 stops · 247 steps · 8 h 5 min</a
+						></span
+					>
 				</h2>
 				<p>
-					Start with a nine-minute chat. Remove the earlier turn before asking “And France?” to see
-					what the model can infer. Each chapter opens with a question. Returning readers can resume
-					at a saved step.
+					Start with a
+					<a href="https://guillem.github.io/how-things-work/how-chatbots-answer/"
+						>nine-minute chat</a
+					>. Remove the earlier turn before asking “And France?” to see what the model can infer.
+					Each chapter opens with a question. Returning readers can resume at a saved step.
 				</p>
 				<div class="site-grid">
 					<div class="site-box">
 						<h3>7 · Teaching a task · 54 min</h3>
 						<ul class="tight">
-							<li class="done">24 · Save the original prompt, reply and score.</li>
 							<li class="done">
-								25 · Compare SmolLM2 before and after fine-tuning on 80 examples.
+								24 ·
+								<a href="https://guillem.github.io/how-things-work/prompting-and-evaluation/"
+									>Save the original prompt</a
+								>, reply and score.
 							</li>
-							<li class="done">26 · Switch off the LoRA adapter and inspect the change.</li>
-							<li class="done">27 · Check QLoRA memory use during training and inference.</li>
+							<li class="done">
+								25 ·
+								<a href="https://guillem.github.io/how-things-work/fine-tuning/#test"
+									>Compare SmolLM2’s replies</a
+								>
+								before and after fine-tuning on 80 examples.
+							</li>
+							<li class="done">
+								26 ·
+								<a href="https://guillem.github.io/how-things-work/lora-adapters/#switch"
+									>Switch off the LoRA adapter</a
+								>
+								and inspect the change.
+							</li>
+							<li class="done">
+								27 ·
+								<a href="https://guillem.github.io/how-things-work/qlora/#peak"
+									>Check QLoRA memory use</a
+								>
+								during training and inference.
+							</li>
 						</ul>
 					</div>
 					<div class="site-box">
 						<h3>8 · Building an assistant · 57 min</h3>
 						<ul class="tight">
 							<li class="done">
-								28 · Retrieve evidence and see what happens when the source changes.
+								28 ·
+								<a
+									href="https://guillem.github.io/how-things-work/retrieval-augmented-generation/#evidence"
+									>Retrieve evidence</a
+								>
+								and see what happens when the source changes.
 							</li>
-							<li class="done">29 · Repair a quotation with the wrong lesson ID in valid JSON.</li>
 							<li class="done">
-								30 · Catch an invented input, run a KV-cache calculation and cap repeated tool
-								calls.
+								29 ·
+								<a href="https://guillem.github.io/how-things-work/structured-output/#repair"
+									>Correct the lesson ID</a
+								>
+								in a valid JSON reply that cites the wrong lesson.
+							</li>
+							<li class="done">
+								30 ·
+								<a href="https://guillem.github.io/how-things-work/tool-calling/#check"
+									>Catch an invented input</a
+								>, run a KV-cache calculation and cap repeated tool calls.
 							</li>
 							<li class="done">
 								31 ·
-								<a href="AI-WALKTHROUGH.md#which-file-works">Compare three agent harnesses</a> and
-								check Qwen’s edit against the tests.
+								<a href="https://guillem.github.io/how-things-work/agent-harnesses/"
+									>Compare three agent harnesses</a
+								>
+								and check Qwen’s edit against the tests.
 							</li>
 						</ul>
 					</div>
@@ -592,12 +634,12 @@
 			</section>
 			<section>
 				<h2 class="blue">
-					Live in v1.3.11 · From Hugging Face to an offline reply
+					From Hugging Face to an offline reply
 					<span class="count"
 						><a href="https://guillem.github.io/how-things-work/?path=language-models"
-							>22 stops · 6 h 5 min</a
+							>Chapters 5 and 6</a
 						>
-						· 206 live topics</span
+						· 68 min</span
 					>
 				</h2>
 				<div class="site-grid">
@@ -605,18 +647,18 @@
 						<h3>5 · Files from Hugging Face · 34 min</h3>
 						<ul class="tight">
 							<li class="done">
-								17 ·
+								18 ·
 								<a href="https://guillem.github.io/how-things-work/model-downloads/"
 									>Choose a file</a
 								>
 								and find it in the local cache.
 							</li>
 							<li class="done">
-								18 · Trace a SmolLM2 weight to its
+								19 · Trace a SmolLM2 weight to its
 								<a href="https://guillem.github.io/how-things-work/model-files/">bytes on disk</a>.
 							</li>
 							<li class="done">
-								19 · Unpack
+								20 · Unpack
 								<a href="https://guillem.github.io/how-things-work/weight-quantization/"
 									>four-bit codes</a
 								>
@@ -628,19 +670,19 @@
 						<h3>6 · Running locally · 34 min</h3>
 						<ul class="tight">
 							<li class="done">
-								20 · Fit a model and KV cache into
+								21 · Fit a model and KV cache into
 								<a href="https://guillem.github.io/how-things-work/local-model-memory/"
 									>available memory</a
 								>.
 							</li>
 							<li class="done">
-								21 · Compare
+								22 · Compare
 								<a href="https://guillem.github.io/how-things-work/chat-templates/"
 									>chat templates</a
 								>, token IDs and history.
 							</li>
 							<li class="done">
-								22 ·
+								23 ·
 								<a href="https://guillem.github.io/how-things-work/local-inference/"
 									>Replay a reply</a
 								>
@@ -929,7 +971,7 @@
 						</div>
 						<div class="mini"><i style="width: 100%"></i></div>
 						<details class="done-list">
-							<summary>29 live · 9 more on main</summary>
+							<summary>38 published · 9 new in v1.3.12</summary>
 							<div class="done-items">
 								learning-from-data gradient-descent neural-networks convolution-vision embeddings
 								transformers language-models diffusion-models reinforcement-learning · new since
@@ -1101,6 +1143,16 @@
 				<h2>Releases</h2>
 				<div class="releases">
 					<div class="rel latest">
+						<span class="tag">v1.3.12</span><span class="date">2026-12-27</span>
+						<span>
+							Added a first conversation and eight practical AI lessons. Compare real answers before
+							and after training and see how one model behaves in three harnesses.
+							<a href="https://github.com/guillem/how-things-work/actions/runs/52029829536"
+								>Release checks and deployment</a
+							>
+						</span>
+					</div>
+					<div class="rel">
 						<span class="tag">v1.3.11</span><span class="date">2026-12-26</span>
 						<span
 							>Fixed searches for “K-V caches” and “looping”. The updated diagram shows when a

@@ -1,12 +1,12 @@
 # Backlog
 
-## Roadmap after v1.3.11
+## Roadmap after v1.3.12
 
-Reviewed 25–26 December 2026. The [live release](STATUS.md#published-site) has 206
-explainers in 11 subjects and 1,986 steps. Six new lessons extend the
+Reviewed 25–27 December 2026. The [live release](STATUS.md#published-site)
+has 215 [explainers](TOPICS.md) in 11 subjects and 2,047 steps. The
 [language-model path](https://guillem.github.io/how-things-work/?path=language-models)
-from 16 to 22 stops. The [expanded reading on main](PATHS.md) now has 31 stops.
-The [catalogue](TOPICS.md) on main has 215 explainers and 2,047 steps.
+now has 31 stops. A first conversation and eight practical lessons extend
+the earlier 22-stop path. See the [reading order](PATHS.md).
 
 ### From a download to a local reply
 
@@ -26,7 +26,7 @@ prioritize a short setup guide for the affected platform.
 
 ### What to do with a local model
 
-**Built on main, awaiting release.** A nine-minute opening chat and eight
+**Released in v1.3.12.** A nine-minute opening chat and eight
 practical lessons add 61 steps. The opening lesson takes away the earlier
 turn before asking “And France?” and offers three routes. Follow the whole
 reading, jump to chapter 5 for a download or go to chapter 7 to teach a task.
@@ -80,7 +80,7 @@ and the [agent harness experiment](DATA-SOURCES.md#agent-harnesses).
 
 ### Recommended order
 
-1. **Try a short beginner path.** “Start here” offers 40 choices on main. The language-model
+1. **Try a short beginner path.** “Start here” offers 40 choices. The language-model
    path begins at level 0 and takes an estimated 8 hours 5 minutes in full. Offer **A day outdoors**
    alongside the beginner list, keeping `?level=0` intact. Its 33 steps follow sunlight
    from a shadow to the breeze at the shore. All four lessons are level 0 and have no
@@ -137,7 +137,7 @@ validator and include every listed prerequisite before it is needed. The short c
 introduces the subject before the more advanced [earlier suggestions](grok_paths.md#later-paths).
 Implement selected readings in [PATHS.md](PATHS.md) and update the path tests.
 
-**Resuming a long path.** On main, the first four chapters take 37, 62, 99
+**Resuming a long path.** The first four chapters take 37, 62, 99
 and 108 minutes. Downloads and local inference take 34 minutes each. Teaching
 a task adds 54 minutes and building an assistant adds 57. The path offers
 the first unfinished bookmark in reading order. If there are no bookmarks,
@@ -183,6 +183,9 @@ and try opening a shared link halfway through a reading.
 
 ### Closed or corrected in this review
 
+- v1.3.12 added a first chat and eight practical lessons. The
+  [walkthrough](AI-WALKTHROUGH.md#what-did-the-model-learn) compares real replies
+  before and after fine-tuning, then tries three [agent harnesses](https://guillem.github.io/how-things-work/agent-harnesses/).
 - v1.3.11 fixed searches for “K-V caches” and “looping”. The [three experiments](AI-WALKTHROUGH.md)
   connect quantization, cache memory and the decode loop to recorded model replies.
 - v1.3.10 added six lessons on downloading and running a model. Readers can

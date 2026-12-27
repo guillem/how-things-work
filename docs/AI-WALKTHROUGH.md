@@ -92,26 +92,27 @@ files and recorded replies.
 
 ## What did the model learn?
 
-This exercise uses the expanded [reading path on main](PATHS.md).
-In a local preview, open **How a language model works**. Start with
-**What happens when you ask a chatbot?** Try “And France?” with and
-without the earlier conversation. Did the model learn something new,
+In the [language-model path](https://guillem.github.io/how-things-work/?path=language-models),
+open [the first conversation](https://guillem.github.io/how-things-work/how-chatbots-answer/#context).
+Try “And France?” with and without the earlier conversation. Did the model learn something new,
 or did the app supply a missing clue?
 
 Jump to **Teaching a task**. Try to route “I downloaded the model, so why
 does it still run out of memory?” to one of four help pages. There is also
 an **Other** option. Write down your choice before you look at the replies.
 
-1. In **Prompting and evaluation**, compare the short instruction with five
-   examples. On the last step save the baseline. Count correct choices separately
+1. In [Prompting and evaluation](https://guillem.github.io/how-things-work/prompting-and-evaluation/#examples),
+   compare the short instruction with five examples. On the last step
+   save the baseline. Count correct choices separately
    from tidy answers.
-2. In **Supervised fine-tuning**, open step 4 and move **Passes through the data**
+2. On [step 4 of Supervised fine-tuning](https://guillem.github.io/how-things-work/fine-tuning/#train),
+   move **Passes through the data**
    from 0 to 1 to 2. When did the answer first look right? When did it
    first send you to the right lesson?
 3. On step 5 turn on **Close view of trained checkpoints**. Compare passes
    2 and 4. Which checkpoint would you keep if the next reader will ask a
    different question?
-4. On step 6 try test question 8. Give the original model **Five examples**.
+4. On [step 6](https://guillem.github.io/how-things-work/fine-tuning/#test), try test question 8. Give the original model **Five examples**.
    How many extra input tokens does it need? Which reply would you trust?
    Now try question 15. What did both models miss?
 5. On the last step compare **Format** with the correct choices. Which
@@ -150,15 +151,15 @@ changing the scored test.
 
 **Try a different job.** A reader asks how many MiB to reserve for 4,096
 slots. A link to a lesson is less useful here than a number. In **Building
-an assistant**, open **Tool calling and AI agents**. On step 5 choose
-4,096 slots and switch on **Send the result**. Which part of the system
+an assistant**, open [step 5 of Tool calling and AI agents](https://guillem.github.io/how-things-work/tool-calling/#return).
+Choose 4,096 slots and switch on **Send the result**. Which part of the system
 computed 90 MiB? On step 6, see what the model said when the calculation
 failed.
 
 ## Which file works?
 
-Open **Agent harnesses** at the end of **Building an assistant** in the
-[local preview](../README.md#develop). Qwen has two jobs. Fix a JavaScript
+Open [Agent harnesses](https://guillem.github.io/how-things-work/agent-harnesses/) at the end of
+**Building an assistant**. Qwen has two jobs. Fix a JavaScript
 file and tell you how much memory to reserve for another model’s KV cache.
 A slot holds the keys and values for one token position.
 
