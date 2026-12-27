@@ -6,7 +6,7 @@
 	import Signal from '#lib/local-model/Signal.svelte';
 	import { number, fileSize } from '#lib/local-model/smol.ts';
 	import { profile, cache, memory } from '../memory';
-	let { step, params, t, reduced }: StageProps = $props();
+	let { step, params, t, reduced, firstPass }: StageProps = $props();
 	const model = $derived(profile(params.example));
 	const tensors = $derived(model.file - model.header);
 	const kv = $derived(cache(model, 1, 1, Number(params.precision)));
@@ -56,6 +56,65 @@
 				{ label: 'On disk', value: fileSize(model.file), color: blue },
 				{ label: 'Header and padding', value: memory(model.header) },
 				{ label: 'Arrays in memory', value: memory(tensors), color: violet }
+			]}
+		/>
+	{:else if firstPass}
+		{@const sample = cache(model, 1024, 512, Number(params.precision))}
+		<Label x={480} y={114} text="One slot holds one token’s keys and values" size={29} />
+		{#each ['Keys', 'Values'] as name, i (name)}
+			{@const x = 70 + 420 * i}
+			{@const color = i ? green : orange}
+			<rect
+				{x}
+				y="144"
+				width="400"
+				height="76"
+				rx="12"
+				stroke={color}
+				fill={color}
+				fill-opacity=".08"
+				stroke-width="2.5"
+			/>
+			<Label
+				x={x + 200}
+				y={193}
+				text={name + ' · ' + memory(sample.perToken / 2)}
+				size={30}
+				{color}
+				weight={650}
+			/>
+		{/each}
+		<Label x={480} y={287} text="1,024 slots reserved" color={blue} size={32} weight={640} />
+		<rect
+			x="70"
+			y="313"
+			width="820"
+			height="64"
+			rx="6"
+			fill={blue}
+			fill-opacity=".09"
+			stroke={blue}
+			stroke-width="3"
+		/>
+		<rect
+			x="70"
+			y="313"
+			width={(820 * sample.occupied) / sample.context}
+			height="64"
+			rx="6"
+			fill={green}
+			fill-opacity=".85"
+		/>
+		{#each Array(15).keys() as i (i)}
+			<path d="M{70 + ((i + 1) * 820) / 16} 314v62" stroke="var(--stage-bg)" stroke-width="3" />
+		{/each}
+		<Label x={275} y={431} text="512 filled" color={green} size={30} weight={650} />
+		<Label x={685} y={431} text="512 still empty" size={30} />
+		<Ledger
+			items={[
+				{ label: 'One slot', value: memory(sample.perToken) },
+				{ label: '512 filled', value: memory(sample.live), color: green },
+				{ label: '1,024 reserved', value: memory(sample.capacity), color: blue }
 			]}
 		/>
 	{:else}

@@ -112,6 +112,12 @@ export const spec: ExplainerSpec = {
 			chapter: 'remember',
 			scene: 'turn',
 			title: 'Where did the previous answer go?',
+			comparison: {
+				changed:
+					'Removing the earlier exchange shortened the prompt and changed the reply to “And France?”',
+				fixed:
+					'The last question and the model weights stayed the same. Turning history off didn’t retrain the model.'
+			},
 			essential: `<p>Remember “And France?” Switch the earlier exchange off. The last question stays the same, but the recorded reply changes. Compare the input pieces.</p>
 <p>The app can send the earlier messages again or reuse matching work for a shared beginning. Both are ways to supply context during a reply. Neither requires training.</p>`,
 			body: `<p>Now ask “And France?” after asking about Japan. Switch off the previous exchange. The recorded answer changes even though the last question doesn’t.</p>

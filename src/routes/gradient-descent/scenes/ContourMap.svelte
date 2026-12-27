@@ -22,12 +22,15 @@
 		start: [number, number];
 		trails: Trail[];
 		arrows: boolean;
+		plain?: boolean;
 		showMinima: boolean;
 		/** Pulse inviting a drag (0–1). */
 		invite: number;
 		onmove: (p: [number, number]) => void;
 	}
-	let { land, start, trails, arrows, showMinima, invite, onmove }: Props = $props();
+	let { land, start, trails, arrows, plain, showMinima, invite, onmove }: Props = $props();
+	const across = $derived(plain ? 'Tilt' : land.xName);
+	const up = $derived(plain ? 'Shift' : land.yName);
 
 	const levels = $derived(contours(land));
 	const X = (x: number) => mapX(land, x);
@@ -74,19 +77,19 @@
 		return `M${f(x)} ${f(y)}L${f(ex)} ${f(ey)}M${f(ax)} ${f(ay)}L${f(ex)} ${f(ey)}L${f(bx)} ${f(by)}`;
 	}
 
-	// The gradient at the start point: uphill (dashed) and downhill (solid), three times the field's scale.
+	// Keep the arrowheads inside the map even when the reader starts near an edge.
 	const local = $derived.by(() => {
 		if (!arrows) return null;
 		const [gx, gy] = land.grad(start[0], start[1]);
-		const k = 3 * field.scale;
 		const px = X(start[0]);
 		const py = Y(start[1]);
-		return {
-			up: arrowPath(px, py, gx * k, -gy * k, 9),
-			down: arrowPath(px, py, -gx * k, gy * k, 9),
-			upEnd: { x: px + gx * k, y: py - gy * k },
-			downEnd: { x: px - gx * k, y: py + gy * k }
+		const room = (p: number, d: number) =>
+			d > 0 ? (MAP.size - p - 3) / d : d < 0 ? (3 - p) / d : Infinity;
+		const arrow = (dx: number, dy: number) => {
+			const k = Math.min(3 * field.scale, room(px - MAP.x, dx), room(py - MAP.y, dy));
+			return k > 0 ? arrowPath(px, py, k * dx, k * dy, 9) : '';
 		};
+		return { up: arrow(gx, -gy), down: arrow(-gx, gy) };
 	});
 
 	const trailPaths = $derived(
@@ -237,7 +240,7 @@
 		y={Y(start[1])}
 		label="Starting point on the map"
 		value={0}
-		valuetext="{land.xName} {start[0].toFixed(2)}, {land.yName} {start[1].toFixed(2)}"
+		valuetext="{across} {start[0].toFixed(2)}, {up} {start[1].toFixed(2)}"
 		color="var(--gd-ball)"
 		r={7}
 		onmove={(p: Point) => onmove(fromMap(land, p.x, p.y))}
@@ -260,10 +263,10 @@
 		<Label
 			x={MAP.x + MAP.size / 2}
 			y={MAP.y + MAP.size + 32}
-			text="{land.xName} →"
+			text="{across} →"
 			anchor="middle"
 			size={12}
 		/>
-		<Label anchor="start" x={MAP.x + 6} y={MAP.y - 9} text="↑ {land.yName}" size={12} />
+		<Label anchor="start" x={MAP.x + 6} y={MAP.y - 9} text="↑ {up}" size={12} />
 	</Readout>
 </g>

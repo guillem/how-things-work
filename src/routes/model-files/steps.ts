@@ -54,8 +54,14 @@ export const spec: ExplainerSpec = {
 			chapter: 'map',
 			scene: 'overview',
 			title: 'A file with a table of contents',
-			essential: `<p>The start of the file is a directory. It tells the program where each collection of numbers lives and how to read it. Each collection is called a <strong>tensor</strong>. Think of a row of numbers, a whole table or a stack of tables.</p>
-<p>Switch files. Both carry the same 272 named arrays. Why might one take less space?</p>`,
+			essentialControls: [{ ...format, default: 'gguf' }],
+			comparison: {
+				changed:
+					'The file format and the space used to store each table can change. Q4_0 rounds many weights.',
+				fixed: 'Both versions describe the same 272 tables with the same shapes.'
+			},
+			essential: `<p>Open the <strong>91.9 MB Q4_0 GGUF</strong> from the download lesson. The directory at the front tells the program where to find each collection of numbers and how to read it. Each collection is a <strong>tensor</strong>, like a row, a table or a stack of tables.</p>
+<p>Switch to Safetensors, the original 269.1 MB weights file. Count the tensors in each. How can the same number of tables take less space?</p>`,
 			body: `<p>Open the SmolLM2 weights in a text editor and most of the file looks like noise. A loader reads the beginning first. It finds a list of <dfn data-def="A named array of numbers. A vector has one dimension, a matrix has two.">tensors</dfn>, their shapes, the way their numbers are stored and where each array begins.</p>
 <p>Switch files. The <strong>same 272 arrays</strong> take very different amounts of space. The GGUF also carries settings, tokenizer data and a chat template.</p>`,
 			notes: `<p>The original <a href="https://huggingface.co/${original.repo}/tree/${original.revision}">Safetensors checkpoint</a> starts with an eight-byte length and 30,528 bytes of JSON. The program finds architecture settings in config.json alongside it. The <a href="https://huggingface.co/${conversion.repo}/tree/${conversion.revision}">converted GGUF</a> starts with a format signature, version, counts, metadata and its array directory. Here the payload begins at byte 1,785,952, including alignment.</p>`,
@@ -72,8 +78,8 @@ export const spec: ExplainerSpec = {
 				answer: 1,
 				why: 'An ID tells the program where to look. The model scores tokens using their learned lists and the text it has seen.'
 			},
-			essential: `<p>Remember “ Japan” in the question? In SmolLM2 it has ID 3085. That tells the program to look up row 3085. It reads a list of <strong>576 learned numbers</strong>.</p>
-<p>The model also uses this table at the other end to score possible next tokens. Turn sharing off. How much space would a second table take?</p>`,
+			essential: `<p>For SmolLM2, “␣Japan” has ID 3085. Row 3085 holds <strong>576 learned numbers</strong>. GPT‑2 used 768 per row. Each model has its own vocabulary and row width.</p>
+<p>SmolLM2 uses the table again to score possible next tokens. Turn sharing off. How much space would a second copy take?</p>`,
 			body: `<p>In the question about Japan, ID 3085 tells SmolLM2 where to find the piece “␣Japan”. The number is a row address. The row holds what the model learned.</p>
 <p>Each of the 49,152 possible tokens has a row of 576 numbers. To read a token the model looks up its row. To predict the next token it scores the final state against <strong>every</strong> row.</p>
 <p>This model shares the same table at both ends. Turn sharing off to see how many numbers a second independent table would add. The label “135M” rounds the real total.</p>`,
@@ -87,8 +93,9 @@ export const spec: ExplainerSpec = {
 			chapter: 'layers',
 			scene: 'directory',
 			title: 'Follow one layer',
-			essential: `<p>The model runs through 30 layers. At each one, different tables turn the same input into a query to ask with, keys to match and values to carry forward.</p>
-<p>Switch from Query to Key. A table’s shape tells us how many numbers go in and come out. Both take 576. The keys share work, so we need just 192 numbers to describe them at this position.</p>`,
+			essential: `<p>SmolLM2 has 30 layers. At each one, tables turn the same input into a query to ask with, keys to match and values to carry forward.</p>
+<p>Switch from Query to Key. Both take in 576 numbers. The query table puts out 576 and the key table just 192.</p>
+<p>Next we’ll zoom in on <strong>layer 0, Query, row 0, column 4</strong>. Counting starts at zero, so that’s the fifth weight in the first row. Its original value is about <strong>1.17</strong>.</p>`,
 			body: `<p>Between input and output, 30 layers use different sets of weights. In each one a query looks for information, a key helps it find a match and a value carries the information. Those are different projections of the same input.</p>
 <p>Switch from <strong>Query</strong> to <strong>Key</strong>. SmolLM2 shares three key heads among nine query heads. Both take 576 numbers in, but the key produces only 192. Try <strong>Down</strong>, which shrinks the feed-forward layer back to width 576.</p>`,
 			notes: `<p>Each head has width 64. One layer has query, key, value and output projections, three feed-forward matrices and two normalization vectors. Together that is nine arrays. Add the token table and one final normalization vector to get 30 × 9 + 2 = 272. The drawing groups the entries into tiles to show the proportions of the matrices.</p>`,

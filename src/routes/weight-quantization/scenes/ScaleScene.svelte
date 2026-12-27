@@ -7,8 +7,12 @@
 	const outlier = $derived(step.id === 'outlier');
 	const bits = $derived(Number(params.bits));
 	const group = $derived(outlier ? Number(params.group) : 32);
-	const data = $derived(grid(bits, outlier ? Number(params.gain) : 1, group));
-	const col = $derived(Number(params.example));
+	// The separate outlier experiment always starts from the original first block.
+	const column = $derived(outlier ? 4 : Number(params.column));
+	const data = $derived(
+		grid(bits, outlier ? Number(params.gain) : 1, group, Math.floor(column / 32))
+	);
+	const col = $derived(column % 32);
 	const unit = $derived(data.scales[0]);
 	const source = $derived(data.values[col]),
 		rounded = $derived(data.rounded[col]);
@@ -88,7 +92,7 @@
 		<Label
 			x={480}
 			y={58}
-			text={2 * data.steps + 1 + ' marks · ' + bits + ' bits'}
+			text={'Column ' + column + ' · ' + (2 * data.steps + 1) + ' marks · ' + bits + ' bits'}
 			size={36}
 			weight={670}
 		/>

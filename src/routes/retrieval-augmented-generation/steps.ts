@@ -45,6 +45,7 @@ export const spec: ExplainerSpec = {
 			chapter: 'find',
 			scene: 'search',
 			title: 'Search by meaning',
+			essentialControls: [countControl],
 			prediction: {
 				question:
 					'The passage we need is third in the search results. We keep only two. Could reranking those two bring the third one back?',
@@ -52,6 +53,9 @@ export const spec: ExplainerSpec = {
 				answer: 1,
 				why: 'Reranking can only reorder the shortlist. The passage must first make it through search.'
 			},
+			essential: `<p>Start with <strong>Before typing</strong>. A search model turns the question and each of eight passages into lists of numbers called embeddings. More similar lists score higher here.</p>
+<p>M1 explains why memory can fill up before you type. It comes third. Shrink the <strong>shortlist</strong>, the passages we keep, to two. You have C2 and C1.</p>
+<p><strong>Reranking</strong> means reading the shortlisted passages more closely and reordering them. Which passages could that move to first place?</p>`,
 			body: `<p>Ask what might happen before you type anything. A search model turns each passage and the question into a list of 384 numbers called an <a href="../embeddings/#sentences">embedding</a>. Lists pointing in similar directions get higher scores.</p>
 <p>Look for M1, the passage about reserving space before the first message. It comes third for “Before typing”. Shrink the shortlist to two. Can the next stage still find M1?</p>`,
 			notes: `<p>We ran all-MiniLM-L6-v2 locally, took a mean over tokens and scaled each list to length one. Their dot product is cosine similarity, between −1 and 1. It is a clue about relevance. A value of 0.75 does not mean a 75% chance of being true. The four queries illustrate behaviours we observed, including misrankings.</p>`,
@@ -76,8 +80,33 @@ export const spec: ExplainerSpec = {
 			chapter: 'read',
 			scene: 'context',
 			title: 'What actually reaches the model?',
-			essential: `<p>The app takes the best passages from the shortlist and puts them before the question. Try including M2 as well as M1. Watch how the number of input tokens changes.</p>
-<p>M2 says 22.5 <strong>KiB per token</strong>. M1 says 22.5 <strong>MiB for 1,024 slots</strong>. There are 1,024 KiB in one MiB. The numbers look alike but answer different questions.</p>`,
+			essentialControls: [
+				{
+					type: 'select',
+					id: 'phase',
+					label: 'Follow the evidence',
+					default: 'prior',
+					options: [
+						{ value: 'prior', label: 'Your shortlist' },
+						{ value: 'fresh', label: 'Try a new question' },
+						{ value: 'prompt', label: 'Build the prompt' }
+					]
+				},
+				{
+					...contextControl,
+					disabled: (p) => p.phase !== 'prompt',
+					help: 'Build the prompt to change the passages.'
+				}
+			],
+			comparison: {
+				changed:
+					'A new question led to a new search. M1 and M2 came first for Cache size. Reranking C2 and C1 could never add M1.',
+				fixed:
+					'The search model and all eight source passages stayed the same. The new search could still read every passage.'
+			},
+			essential: `<p>Start with <strong>Your shortlist</strong>. If you kept two, M1 is missing. Shuffling C2 and C1 can’t bring it back.</p>
+<p>Choose <strong>Try a new question</strong>. Now we ask about cache size and search all eight passages again. Which two come first?</p>
+<p>Choose <strong>Build the prompt</strong> to send those passages with the new question. Toggle M2. Watch the input count. M1 gives MiB for the whole window. M2 gives KiB per token.</p>`,
 			body: `<p>Now ask a specific question. “${value.question}” With three candidates the first two after reranking are M1 and M2. Try sending only M1, then both. Watch the size of the input.</p>
 <p>The program puts the passage IDs and text before the question. M2 mentions the same digits as M1. Compare the underlined units. <strong>KiB per token</strong> and <strong>MiB for the window</strong> answer different questions.</p>`,
 			notes: `<p>Qwen’s system message was “${value.system}” The user message contains each selected passage on its own line, then a blank line and the question. The input count includes the model’s own role markers.</p>`,
@@ -88,6 +117,8 @@ export const spec: ExplainerSpec = {
 			chapter: 'read',
 			scene: 'generate',
 			title: 'Does the evidence guarantee an answer?',
+			essential: `<p>For <strong>Cache size</strong> we searched all eight passages again and got M1, then M2. We sent the new question with M1 alone or both passages to two local models. Switch M2 on and off to compare the recorded replies.</p>
+<p>SmolLM2 hit the output limit. Qwen gave the right amount but left out the passage ID. A model still writes one token at a time, even with the answer in front of it.</p>`,
 			body: `<p>We sent the cache question and the selected passages to two local models. Look at their actual replies. Our small SmolLM2 ran out of tokens. Qwen gave the right amount but omitted the requested passage ID.</p>
 <p>Switch M2 on and off. The evidence changes what a model can read. The model still writes one token at a time and may ignore part of an instruction.</p>`,
 			notes: `<p>We used the original SmolLM2-135M-Instruct and Qwen2.5-0.5B-Instruct, with no adapters. We chose the most likely token each time, stopping at the end marker or 32 new tokens. Each coloured dash counts one token, including the end marker if chosen. Both rows play at a common pace. ↵ marks a line break. This one question cannot rank the models.</p>`,

@@ -1,6 +1,12 @@
-import type { ExplainerSpec } from '#lib/explainer/index.ts';
+import type { Control, ExplainerSpec } from '#lib/explainer/index.ts';
 import { testControl, measureControl, system } from '#lib/local-assistant/routing.ts';
 import { pairControl, epochControl, lookControl, tokenControl } from './model.ts';
+const reveal: Control = {
+	type: 'toggle',
+	id: 'reveal',
+	label: 'Show the tuned answer',
+	default: true
+};
 export const spec: ExplainerSpec = {
 	slug: 'fine-tuning',
 	title: 'Supervised fine-tuning',
@@ -17,11 +23,14 @@ export const spec: ExplainerSpec = {
 			chapter: 'teach',
 			scene: 'compare',
 			title: 'Same question, different reply',
+			essentialControls: [{ ...reveal, default: false }],
+			essential: `<p>Look at the same reader’s question. Which lesson would you suggest? Predict the label, then <strong>show the tuned answer</strong>. Both replies are real recordings with the same short instruction and no examples in the prompt.</p>
+<p>Between runs we taught a small set of extra weights, an <strong>adapter</strong>, using 80 questions with answers. The original weights stayed fixed. Teaching an already trained model with answers we supply is called <strong>supervised fine-tuning</strong>.</p>`,
 			body: `<p>You have the model file, yet it runs out of memory. Which lesson should you read? The first reply goes in circles. Hide the tuned answer, make a prediction, then reveal it.</p>
 <p>We gave SmolLM2 the same instruction and question twice. Between runs we practised 80 examples with it. The original weights stayed fixed. A small set of extra weights called an <strong>adapter</strong> learned a correction. Starting from a trained model and adjusting it using answers we supply is called <strong>supervised fine-tuning</strong>, or SFT.</p>`,
 			notes: `<p>These are real recordings of SmolLM2-135M-Instruct, using its original chat template. We kept the most likely token each time, stopping at an end marker or 32 new tokens. We added small trainable weights called an adapter. The browser replays the results. Each coloured dash stands for one token the model chose, including the end marker if it chose one. Both rows play at the same pace so you can compare lengths. They don’t measure speed.</p>
 <p>The exact instruction for both runs was “${system}” There were no worked examples in either prompt. This demo was never counted as a test.</p>`,
-			controls: [{ type: 'toggle', id: 'reveal', label: 'Show the tuned answer', default: true }]
+			controls: [reveal]
 		},
 		{
 			id: 'pair',
@@ -119,8 +128,15 @@ export const spec: ExplainerSpec = {
 			chapter: 'measure',
 			scene: 'tally',
 			title: 'What did training buy us?',
-			essential: `<p>Open the two checks for format and correct lesson. With the short instruction alone we went from 0 to 9 correct choices out of 15. All 15 replies used the correct format. Six still sent someone to the wrong lesson.</p>
-<p>With training we changed how the model responds. If a number in a handbook changes tomorrow, how could we give it the new fact without more practice?</p>`,
+			comparison: {
+				changed:
+					'A small adapter learned from 80 examples. With it, the same short prompt led to more correct choices.',
+				fixed:
+					'The original model weights, the short instruction and all 15 test questions stayed the same for the before and after runs.'
+			},
+			essential: `<p>Compare the same 15 test questions. With the short instruction, training raised the number of correct choices from <strong>0 to 9</strong>. Try Format. All 15 tuned replies fit the pattern, even the six wrong ones.</p>
+<p>Test 15 asked how to start a saved model offline. The answer said Memory. We wanted Files. The successful demo was separate from these 15 tests.</p>
+<p>What if a fact in the help desk handbook changes tomorrow? Could we give the model the new fact without more training?</p>`,
 			body: `<p>With the short instruction alone, correct choices rose from <strong>0 to 9 out of 15</strong>. Adding five examples to the original prompt got three. All 15 tuned replies followed the format, including the six wrong choices.</p>
 <p>Try grading the exact wording. Our tuned model learned a small menu of replies. That can help a support team route questions. It tells us little about its ability to explain a new problem.</p>`,
 			notes: `<p>After scoring, we asked a new question. “The model fits until I ask for a longer conversation. What should I check?” The tuned model picked Chat and suggested inspecting message roles. I’d investigate the <a href="../local-model-memory/#context">space for the KV cache</a> first. A longer conversation can need more space even with the same model file.</p>

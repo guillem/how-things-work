@@ -19,14 +19,19 @@
 		land: Landscape;
 		trails: Trail[];
 		showMinima: boolean;
+		lift?: number;
+		plain?: boolean;
 	}
-	let { land, trails, showMinima }: Props = $props();
+	let { land, trails, showMinima, lift = 1, plain }: Props = $props();
 
-	const grid = $derived(mesh(land));
+	const grid = $derived(mesh(land, lift));
+	const caption = $derived(
+		lift === 0 ? 'Flat map · colour shows loss' : 'Higher means more error · top cut flat'
+	);
 	const inside = (p: { x: number; y: number }) =>
 		p.x >= land.x[0] && p.x <= land.x[1] && p.y >= land.y[0] && p.y <= land.y[1];
 	const at = (p: { x: number; y: number }) =>
-		project(land, p.x, p.y, heightOf(land, land.f(p.x, p.y)));
+		project(land, p.x, p.y, lift * heightOf(land, land.f(p.x, p.y)));
 
 	const drawn = $derived(
 		trails.map((tr) => {
@@ -66,8 +71,22 @@
 	<!-- the floor of the picture: the map, flat -->
 	<path d={base} fill="none" stroke="var(--stage-line)" stroke-dasharray="3 4" />
 	<Readout id="surface-axes">
-		<Label x={axisA.x} y={axisA.y + 26} text="{land.xName} →" anchor="middle" size={12} muted />
-		<Label anchor="start" x={axisB.x + 14} y={axisB.y + 8} text="{land.yName} ↗" size={12} muted />
+		<Label
+			x={axisA.x}
+			y={axisA.y + 26}
+			text="{plain ? 'Tilt' : land.xName} →"
+			anchor="middle"
+			size={12}
+			muted
+		/>
+		<Label
+			anchor="start"
+			x={axisB.x + 14}
+			y={axisB.y + 8}
+			text="{plain ? 'Shift' : land.yName} ↗"
+			size={12}
+			muted
+		/>
 	</Readout>
 
 	{#each grid.rows as row (row.key)}
@@ -110,14 +129,26 @@
 		{/if}
 	{/each}
 
-	<Readout id="surface-title">
+	<Readout id="surface-title" label={plain ? 'View' : undefined} value={caption} order={4}>
 		<Label
 			anchor="start"
 			x={LEFT.x + 4}
 			y={LEFT.y + 14}
-			text="height = loss (cut off flat at the top)"
+			text={plain || lift === 0 ? caption : 'height = loss (cut off flat at the top)'}
 			size={12}
 			muted
 		/>
+		{#snippet narrow()}
+			{#if plain}
+				<Label
+					x={LEFT.x}
+					y={28}
+					text={lift === 0 ? 'Flat map' : 'Higher means more error'}
+					anchor="start"
+					size={23}
+					weight={630}
+				/>
+			{/if}
+		{/snippet}
 	</Readout>
 </g>

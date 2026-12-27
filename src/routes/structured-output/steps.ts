@@ -17,6 +17,14 @@ export const spec: ExplainerSpec = {
 			chapter: 'expect',
 			scene: 'reply',
 			title: 'What can the app read?',
+			comparison: {
+				changed:
+					'Constraining the reply made question 5 readable as JSON. It also let Qwen choose an unrelated quote.',
+				fixed:
+					'The question, the available sentences and the model weights stayed fixed. The app still has to check the evidence.'
+			},
+			essential: `<p>The app needs a lesson name and a quotation to build a link. We asked Qwen for <strong>JSON</strong>, a text format that labels each value. Try question 5. Can a person read the free reply? Can the app find the two fields?</p>
+<p>Turn on <strong>Constrain the reply</strong>. The app only allows next tokens that can still fit its rules. Check the lesson and the quotation. Do they tell you what pins a model version?</p>`,
 			body: `<p>You want a button that opens the right lesson and shows a quotation. A person might understand “Files” followed by a sentence. An app needs to know where each field begins and ends. Ask for <strong>JSON</strong>, a text format for labelled values.</p>
 <p>Inspect Qwen’s reply to question 5. Turn on the <strong>constraint</strong>. At each step the app now allows only tokens that can still lead to an approved layout with a known ID and a quotation from our list. Can the app read it? Would it open the right page?</p>`,
 			notes: `<p>We sent Qwen2.5-0.5B-Instruct five real sentences labelled by lesson, then one question. Our instruction was “${system}” We chose the most likely token each time, with a limit of 96. Each coloured dash counts one generated token, including the end marker. These are curated examples of behaviour, separate from the routing test.</p>`,
@@ -45,6 +53,9 @@ export const spec: ExplainerSpec = {
 				answer: 1,
 				why: 'One reply quoted a correct sentence but pointed to the wrong lesson. The app must check where the sentence came from and whether it answers this question.'
 			},
+			essential: `<p>Switch to <strong>question 1 about cache size</strong>. Both Intact and Free reply come from this question. This is a different free reply from the one about model versions.</p>
+<p>The braces group two named fields. Each value should be text in quotation marks. These rules are the <strong>schema</strong>. Try two deliberate edits. Remove a brace, then replace the quote with a number. Where does each check stop?</p>
+<p>Try Free reply. This time the app can read the fields, but Qwen put a whole sentence where the lesson ID belongs.</p>`,
 			body: `<p>The braces enclose an object. Each field has a name and a value. Both values should be strings, pieces of text between quotation marks. That requirement is part of the <strong>schema</strong>, the rules for the data we expect.</p>
 <p>Try removing the closing brace. Then try putting a number in the quote field. Now look at the unmodified free reply. The value in its lesson field includes a whole sentence. Would that ID work?</p>`,
 			notes: `<p>The intact and free replies come from the same cache question. The missing brace and numeric quote are deliberate test edits. A parser checks the syntax. Our next check calls for exactly two string fields named lesson and quote. We also check the ID against the four lessons.</p>`,

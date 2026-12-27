@@ -12,6 +12,26 @@ has **215 explainers, 2,047 steps and 38 AI topics**. The
 has 31 stops and 247 steps in eight chapters, an estimated 8 h 5 min.
 All 22 earlier lessons keep their relative order and progress keys.
 
+### Following one example through Essentials · unreleased
+
+The [walkthrough](AI-WALKTHROUGH.md#choose-a-route) keeps 22 lessons and
+100 steps. Each lesson asks **What changed, and what stayed fixed?** The
+reader can check their answer without leaving the step. The full lessons
+and their bookmarks remain available.
+
+- Use the rows in the opening diagram by touch, mouse or keyboard. Follow
+  the fitted line onto a map, raise the map by the loss and watch the same
+  line change as the point moves downhill.
+- Follow GPT-2’s “␣animal” from ID 5044 to an attention share. Switching
+  from “it” to “was” carries the chosen word into the next explanation.
+  The Shakespeare comparison opens the counterexample at “BAPTI → S”.
+- Start with the downloaded Q4_0 file, compare one weight on the practice
+  ruler and in the file, then distinguish filled and reserved slots before
+  predicting memory use. Both terminal tools have setup checks before use.
+- Reveal the tuned answer and compare the demo with test 15. In the search
+  exercise, a new question retrieves fresh passages before the reader
+  builds the prompt. Unreadable JSON leaves the later checks ungraded.
+
 ### Guided readings for the AI path · v1.3.13
 
 - The [six routes](AI-WALKTHROUGH.md#choose-a-route) reuse the 31 lessons.

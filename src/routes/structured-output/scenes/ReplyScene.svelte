@@ -5,9 +5,10 @@
 	import Paper from '#lib/local-assistant/Paper.svelte';
 	import ReplyPaper from '#lib/local-assistant/ReplyPaper.svelte';
 	import { completion } from '../model.ts';
-	let { params, t, reduced }: StageProps = $props();
+	let { params, t, reduced, firstPass }: StageProps = $props();
 	const strict = $derived(Boolean(params.constrain));
 	const item = $derived(completion(Number(params.case) - 1, strict));
+	const unreadable = $derived(!item.passes[0]);
 </script>
 
 <g>
@@ -27,19 +28,19 @@
 	<Ledger
 		items={[
 			{
-				label: 'Valid JSON',
+				label: firstPass ? 'Readable JSON' : 'Valid JSON',
 				value: item.passes[0] ? 'Yes' : 'No',
 				color: item.passes[0] ? green : red
 			},
 			{
 				label: 'Known ID',
-				value: item.passes[2] ? 'Yes' : 'No',
-				color: item.passes[2] ? green : red
+				value: unreadable ? 'Couldn’t check' : item.passes[2] ? 'Yes' : 'No',
+				color: unreadable ? undefined : item.passes[2] ? green : red
 			},
 			{
-				label: 'Correct answer',
-				value: item.passes[4] ? 'Yes' : 'No',
-				color: item.passes[4] ? green : red
+				label: firstPass ? 'Answers the question' : 'Correct answer',
+				value: unreadable ? 'Couldn’t check' : item.passes[4] ? 'Yes' : 'No',
+				color: unreadable ? undefined : item.passes[4] ? green : red
 			}
 		]}
 	/>

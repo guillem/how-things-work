@@ -141,14 +141,14 @@
 			`M${MAT.x + (i + 1) * MAT.cell + 1} ${ROW.y + i * ROW.h + 1}h${(N - i - 1) * MAT.cell - 2}v${ROW.h - 2}h${-((N - i - 1) * MAT.cell - 2)}Z`
 	).join('');
 
+	const share = (v: number) => (v * 100).toFixed(1) + '%';
 	const caption = $derived(
 		phase === 'qkv'
 			? 'Query asks · keys match · values carry clues'
 			: phase === 'weights'
-				? 'All the shares add up to 100%'
-				: 'Add up the shares of each value'
+				? `Mix for “${names[qi]}” · All the shares add up to 100%`
+				: `Mix for “${names[qi]}” · ${share(lead.w)} from “${names[lead.j]}”`
 	);
-	const share = (v: number) => (v * 100).toFixed(1) + '%';
 	const formula = $derived(
 		phase === 'qkv'
 			? 'q = x W_Q,  k = x W_K,  v = x W_V  (64 numbers each)'
@@ -264,7 +264,11 @@
 				anchor={phase === 'scores' ? 'middle' : 'start'}
 				size={11}
 				weight={600}
-				text={phase === 'scores' ? 'score (line = 0)' : 'attention weight'}
+				text={phase === 'scores'
+					? 'score (line = 0)'
+					: firstPass
+						? 'share of this mix'
+						: 'attention weight'}
 			/>
 			{#if phase === 'scores'}
 				<line

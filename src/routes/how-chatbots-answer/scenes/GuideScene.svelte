@@ -4,7 +4,7 @@
 	import { blue, green, violet, line } from '#lib/local-model/colors.ts';
 	import Ledger from '#lib/local-model/Ledger.svelte';
 	import { cycle } from '#lib/draw/index.ts';
-	let { t, reduced, params }: StageProps = $props();
+	let { t, reduced, params, setParam }: StageProps = $props();
 	const stops = [
 		{
 			id: 'learn',
@@ -30,37 +30,52 @@
 	{#each stops as s, i (s.id)}
 		{@const y = 97 + i * 119}
 		{@const on = s === selected}
-		<rect
-			x="35"
-			{y}
-			width="890"
-			height="100"
-			rx="16"
-			stroke={on ? s.color : line}
-			stroke-width={on ? 5 : 2}
-			fill={s.color}
-			fill-opacity={on ? 0.11 : 0.026}
-		/>
-		<circle cx="92" cy={y + 50} r="23" stroke={s.color} fill="none" stroke-width="4" />
-		{#if on}<circle cx="92" cy={y + 50} r="12" fill={s.color} />{/if}
-		<Label
-			x={143}
-			y={y + 61}
-			text={s.title}
-			anchor="start"
-			size={32}
-			weight={650}
-			color={s.color}
-		/>
-		<path
-			d={'M400 ' + (y + 48) + 'h77'}
-			stroke={s.color}
-			stroke-width="5"
-			stroke-dasharray="9 6"
-			stroke-dashoffset={!reduced && on ? -cycle(t, 2) * 75 : 0}
-		/>
-		<path d={'M470 ' + (y + 36) + 'l14 12-14 12'} stroke={s.color} fill="none" stroke-width="4" />
-		<Label x={519} y={y + 61} text={s.action} anchor="start" size={32} weight={on ? 660 : 510} />
+		<g
+			class="choice"
+			role="button"
+			aria-label={s.title}
+			aria-pressed={on}
+			tabindex="0"
+			onclick={() => setParam('goal', s.id)}
+			onkeydown={(event) => {
+				if (event.key === 'Enter' || event.key === ' ') {
+					event.preventDefault();
+					setParam('goal', s.id);
+				}
+			}}
+		>
+			<rect
+				x="35"
+				{y}
+				width="890"
+				height="100"
+				rx="16"
+				stroke={on ? s.color : line}
+				stroke-width={on ? 5 : 2}
+				fill={s.color}
+				fill-opacity={on ? 0.11 : 0.026}
+			/>
+			<circle cx="92" cy={y + 50} r="23" stroke={s.color} fill="none" stroke-width="4" />
+			{#if on}<circle cx="92" cy={y + 50} r="12" fill={s.color} />{/if}
+			<Label
+				x={143}
+				y={y + 61}
+				text={s.title}
+				anchor="start"
+				size={32}
+				weight={650}
+				color={s.color}
+			/>
+			<path
+				d={'M400 ' + (y + 48) + 'h77'}
+				stroke={s.color}
+				stroke-width="5"
+				stroke-dasharray="9 6"
+				stroke-dashoffset={!reduced && on ? -cycle(t, 2) * 75 : 0}
+			/>
+			<path d={'M470 ' + (y + 36) + 'l14 12-14 12'} stroke={s.color} fill="none" stroke-width="4" />
+			<Label x={519} y={y + 61} text={s.action} anchor="start" size={32} weight={on ? 660 : 510} />
+		</g>
 	{/each}
 	<Ledger
 		items={[
@@ -69,3 +84,17 @@
 		]}
 	/>
 </g>
+
+<style>
+	.choice {
+		cursor: pointer;
+	}
+	.choice:hover rect,
+	.choice:focus-visible rect {
+		stroke-width: 6;
+	}
+	.choice:focus-visible {
+		outline: 5px solid var(--stage-ink);
+		outline-offset: 6px;
+	}
+</style>

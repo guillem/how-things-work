@@ -130,6 +130,12 @@ export const spec: ExplainerSpec = {
 			id: 'predict',
 			chapter: 'task',
 			title: 'A model that guesses the next character',
+			comparison: {
+				changed:
+					'The model practised on other lines. After 100 updates, the chance of a line break after “BAPTISTA:” went from 1.3% to 85.8%.',
+				fixed:
+					'We kept this line out of training. Each saved version saw the same text up to the gap. In the opening chat we did the reverse and changed the text instead.'
+			},
 			scene: 'predict',
 			hints: { phase: 'predict' },
 			duration: 30,
@@ -146,6 +152,7 @@ export const spec: ExplainerSpec = {
 			id: 'surprise',
 			chapter: 'task',
 			title: 'One number: the average surprise',
+			essentialControls: [ckpt, { ...pos, id: 'surprisePos', default: 5 }],
 			scene: 'predict',
 			hints: { phase: 'average' },
 			duration: 30,
@@ -156,8 +163,8 @@ export const spec: ExplainerSpec = {
 				answer: 1,
 				why: 'Try Character 5. The chance drops from about 1.7% to 0.5%, even while the average improves. In the counting lesson all six matches gave “S”.'
 			},
-			essential: `<p>A tall bar means the model gave the next real character a tiny chance. We call that penalty <strong>surprise</strong>. The line across the bars shows the average for this passage.</p>
-<p>Slide from 0 to 3,000 steps. The average falls. Does every single bar shrink?</p>`,
+			essential: `<p>The model gave the real next character a tiny chance wherever you see a tall bar. We call that penalty <strong>surprise</strong>. The line across the bars shows the average for this passage.</p>
+<p>Start at <strong>Character 5</strong>, the “S” after “BAPTI”. Make your prediction below, then compare 0 with 3,000 training steps. Does that one bar move the same way as the average?</p>`,
 			body: `
 <p>Score each guess by its surprise, −ln p, where p is the probability the model gave to the character that really came: 0 if it was certain and right, ln 65 = 4.17 nats for a uniform guess, more for a character it thought unlikely. The bars are the surprises along the line. Their mean is the line's ${CE}, in nats per character, and it is the one number training lowers, averaged over the training text instead of one line.</p>
 <p>The ${PPL} is e to that mean: untrained it is 65, as if the model picked among 65 equally likely characters; trained, it is down to a handful. It is only comparable between models that cut text into the same symbols and are measured on the same text: a character's perplexity and a word's or a token's are in different units, because the thing being predicted differs.</p>`,

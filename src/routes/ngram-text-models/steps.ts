@@ -181,8 +181,15 @@ export const spec: ExplainerSpec = {
 			scene: 'summary',
 			duration: 26,
 			controls: [window],
+			essentialControls: [{ ...window, label: 'Window for the graphs' }],
 			essential: `<p>A short window misses clues. A long one can leave the counter copying the only match it knows. What if we kept the same guessing game but let practice change a set of numbers instead?</p>
-<p>Try three gaps in one line of a play. First guess for yourself, then compare the counter with a small network as it learns.</p>`,
+<p>Try three gaps in one line of a play. First guess for yourself, then compare the counter with a small model as it learns.</p>`,
+			comparison: {
+				changed:
+					'Training on other lines changed the numbers inside the tiny model. Its guess for the first “o” in “Good” improved, while its guess for the “S” in the name got worse.',
+				fixed:
+					'At each gap we kept the letters before it and the correct answer the same. The counter kept its original counts.'
+			},
 			body: `
 <p>Put the three meters side by side. As the window grows, the text gets more fluent, but the share of new text the machine has never seen climbs towards all of it, and its own writing turns into copying. No window is long enough to keep track of who is speaking or what a sentence is about, yet short enough to have been seen.</p>
 <p>A model that looks far back must <em>generalise</em>: treat a window it has never seen like similar ones it has. That is what the neural networks behind chatbots learn to do. They do not count exact windows, and they do not look text up in a stored copy: they turn the text into numbers that put similar contexts close together, and they can look back over thousands of words.</p>

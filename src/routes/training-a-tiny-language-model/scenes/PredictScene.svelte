@@ -26,7 +26,10 @@
 		return SAMPLE_STEPS.reduce((a, b) => (Math.abs(b - v) < Math.abs(a - v) ? b : a));
 	});
 	const g = $derived(guesses.find((x) => x.step === ckpt) ?? guesses[0]);
-	const pos = $derived(Math.max(1, Math.min(N, Math.round(num(params.pos, 9)))));
+	const cursor = $derived(
+		phase === 'average' && params.surprisePos !== undefined ? 'surprisePos' : 'pos'
+	);
+	const pos = $derived(Math.max(1, Math.min(N, Math.round(num(params[cursor], 9)))));
 	const surprise = $derived(g.actual.map((p) => -Math.log(p)));
 	const mean = $derived(surprise.reduce((a, b) => a + b, 0) / surprise.length);
 	const UNIFORM = Math.log(65);
@@ -64,7 +67,7 @@
 	);
 
 	function choose(i: number) {
-		setParam('pos', i);
+		setParam(cursor, i);
 	}
 </script>
 

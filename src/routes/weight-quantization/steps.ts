@@ -40,13 +40,12 @@ export const spec: ExplainerSpec = {
 				answer: 1,
 				why: 'Both now have the same code. The scale puts the mark back on the ruler, but the original differences are gone.'
 			},
+			essential: `<p>Follow <strong>column 4</strong> in the first query row of layer 0. Its weight is 1.171875. Imagine a ruler with just a few marks. We can store the nearest mark’s short code and keep the spacing (the <strong>scale</strong>) once for 32 weights. This rounding is <strong>quantization</strong>.</p>
+<p>Four bits give 16 possible codes. Our practice ruler uses 15 marks, with zero in the middle. Column 4 sets the end of this ruler, so it lands exactly on a mark. Try column 20 with two bits, then eight. Return to 4 bits and column 4 to compare with the download.</p>`,
 			body: `<p>Imagine a ruler with only a few marks. Round each weight to a nearby mark and store the mark’s short code. This is <strong>quantization</strong>. Here a group of weights shares one <dfn data-def="The spacing between adjacent marks on this ruler.">scale</dfn>. Multiply a signed code by that scale to recover an approximate weight.</p>
-<p>Try a simple rule on 32 real query weights from SmolLM2. Round each weight to the nearest mark. At two bits, where does column 1 land? Try eight bits.</p>`,
+<p>Try a simple rule on 32 real query weights from SmolLM2. Round each weight to the nearest mark. At two bits, where does column 1 land? Try eight bits. Moving past column 31 starts the next group with its own spacing.</p>`,
 			notes: `<p>For this experiment we space marks evenly from the negative to the positive of the largest magnitude, keeping zero exactly. Four bits have 16 possible codes. We use 15 of them, −7 through +7. This teaching rule leaves one unused. The actual file uses a different rule, which we’ll decode in a moment.</p>`,
-			controls: [
-				bits,
-				{ type: 'range', id: 'example', label: 'Column to follow', min: 0, max: 31, default: 1 }
-			]
+			controls: [bits, { ...column, label: 'Column to follow' }]
 		},
 		{
 			id: 'outlier',
@@ -94,8 +93,16 @@ export const spec: ExplainerSpec = {
 			chapter: 'read',
 			scene: 'block',
 			title: 'Recover a number and measure the miss',
-			essential: `<p>Now inspect the real Q4_0 download. Each group of 32 weights shares a scale. For each weight, read its four-bit code, subtract eight and multiply by the scale.</p>
-<p>At column 4 an original value near 1.17 comes back near 1.09. Try column 20. Both use a short code. Neither code stores every detail of the original.</p>`,
+			essentialControls: [{ ...bits, label: 'Practice ruler only' }, column],
+			comparison: {
+				changed:
+					'A different rule gave column 4 a different value. In the actual file, each code is four bits and the spacing comes from the file.',
+				fixed:
+					'We read the same position in the same query table. Moving the practice ruler leaves those saved bytes alone.'
+			},
+			essential: `<p>Compare the <strong>same weight</strong> on the practice ruler and in the Q4_0 file. The file uses all 16 codes. Code 8 means zero. Subtract eight from the code and multiply by the group’s scale to read a weight.</p>
+<p>At column 4, code 0 means −8 steps. This group’s scale is negative, so the result is positive. About <strong>1.17 becomes 1.09</strong>. At column 20 a small negative weight becomes zero.</p>
+<p>Change the practice ruler’s bits. Can that change the file you already downloaded?</p>`,
 			body: `<p>The decoder subtracts eight from the code and multiplies by the block’s scale. This particular scale is negative. At column 4, zero becomes −8 and two negatives multiply to give <strong>1.091796875</strong>. The original was 1.171875.</p>
 <p>Compare column 20. Code 8 gives zero for any scale. Move past 31 to see a new block. Several original numbers can map to the same code, so unpacking can’t restore the lost detail.</p>`,
 			notes: `<p>These are the first two blocks of <strong>blk.0.attn_q.weight</strong> in the <a href="https://huggingface.co/${conversion.repo}/tree/${conversion.revision}">bartowski conversion</a> of SmolLM2-135M-Instruct. The scales are half-precision floats. We follow the <a href="https://github.com/ggml-org/llama.cpp/blob/7b923e60a/ggml/src/ggml-quants.c">GGML Q4_0 decoder</a>. Other formats use different layouts and may store offsets as well.</p>`,
@@ -129,8 +136,8 @@ export const spec: ExplainerSpec = {
 			chapter: 'trade',
 			scene: 'impact',
 			title: 'Why a four-bit file is bigger than expected',
-			essential: `<p>If every weight took exactly four bits the file would be about 67 MB. The real Q4_0 download takes 91.9 MB. Groups need scales, some tables use more bits and the file includes instructions for the reader.</p>
-<p>Compare the other downloads. Now think about where the model will keep information from the conversation.</p>`,
+			essential: `<p>Eight bits fit in a byte, so two four-bit codes fit side by side. If that were all we needed, 134.5 million weights would fit in about 67 MB.</p>
+<p>The real <strong>Q4_0</strong> download is <strong>91.9 MB</strong>. Each group needs a scale, some tables use more bits and the file has a directory. Compare it with the f16 version. Where will the conversation go when the program starts?</p>`,
 			body: `<p>Four bits for each of 134.5 million weights would take 67.3 MB. A Q4_0 block needs <strong>18 bytes for 32 weights</strong> with its scale. That’s 4.5 bits each, even before accounting for the rest of the file.</p>
 <p>In this download the large token table uses eight-bit codes, three matrices use Q4_1 and the normalization weights stay at 32 bits. Include the header and the file reaches <strong>91.9 MB</strong>. Compare other downloads from the same repository.</p>
 <p>Even with four-bit weights, a runtime can store the conversation’s <a href="../local-model-memory/#pair">keys and values</a> at 16 bits per number. Those two precision settings are independent.</p>`,

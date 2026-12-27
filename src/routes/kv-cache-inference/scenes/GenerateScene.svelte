@@ -342,7 +342,7 @@
 			{
 				id: 'rec',
 				y: 74,
-				title: 'recomputing the whole window (the training page’s model)',
+				title: 'recomputing every position from the start',
 				s: c.recomputed
 			},
 			{ id: 'kv', y: 154, title: 'with the KV cache', s: c.cached }

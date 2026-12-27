@@ -92,6 +92,12 @@ export const spec: ExplainerSpec = {
 			chapter: 'iterate',
 			scene: 'decode',
 			title: 'The decode loop, one token at a time',
+			comparison: {
+				changed:
+					'Feeding “The” back in grew the KV cache by one position and gave us the next prediction.',
+				fixed:
+					'The program used the same learned weights from the same Q4_0 file. Generating a reply didn’t train it.'
+			},
 			prediction: {
 				question:
 					'Both replies have reached a period at token seven. If we allow one more token, must both runs stop with an end marker?',
@@ -150,6 +156,9 @@ export const spec: ExplainerSpec = {
 			chapter: 'end',
 			scene: 'decode',
 			title: 'Did it finish or run out of tokens?',
+			essential: `<p>Give each question seven tokens. Both answers end in a period, but both hit the limit. Raise it to eight. Japan stops with an invisible end marker. France starts another sentence.</p>
+<p><strong>Optional offline run.</strong> Use the same terminal folder where you <a href="../model-downloads/?route=essentials#transfer">saved Q4_0</a>. Check <code>hf version</code> and <code>llama-cli --help</code> first. If either fails, revisit <a href="../model-downloads/?route=essentials#preview">tool setup</a>.</p>
+<p>The command follows your settings. It finds the file offline, then runs one turn on your CPU. If the file is missing, check the folder and repeat the save online. With France and eight tokens, our reply begins “The capital of France is Paris.” Other builds may give different answers.</p>`,
 			body: `<p>Give each question seven tokens. Both answers end in a period, but both runs hit the limit. Raise it to eight. Japan stops with an invisible end marker. France starts another sentence. A period alone can’t tell you why a run ended.</p>
 <p>To try your settings, use the same folder and tools as in the <a href="../model-downloads/#preview">download walkthrough</a>. The command below changes with your controls. It looks up the saved file offline, then runs one chat turn. Other builds can produce different text.</p>`,
 			notes: `<p><code>-m</code> names the cached GGUF, <code>-t 4</code> requests four CPU threads, <code>-c 1024</code> sets context, <code>--temp 0</code> chooses greedily and <code>-n</code> caps new tokens. This run uses the CPU with GPU layers disabled.</p>

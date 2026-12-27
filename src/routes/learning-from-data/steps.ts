@@ -77,8 +77,8 @@ export const spec: ExplainerSpec = {
 			hints: { phase: 'points' },
 			duration: 16,
 			controls: [fresh],
-			essential: `<p>Start with a prediction we can draw. Each dot is an example. Pick a place along the bottom. How high should the next dot sit?</p>
-<p>These dots come from a hidden rule with some random variation. Try a new set of examples. What stays similar?</p>`,
+			essential: `<p>How does practice improve a guess? Start with a prediction we can draw. Imagine measuring a bumpy trail. Each dot records a place along the trail (across) and its height (up or down).</p>
+<p>Here the computer made up the measurements. Pick a gap between two dots. What height would you guess there? Try <strong>New examples</strong> to see what stays similar.</p>`,
 			body: `
 <p>A chatbot predicts the next piece of text. How can <strong>examples</strong> teach it to predict something new? Start with a prediction we can draw. Given a spot along the bottom of the chart, how high should the next dot go?</p>
 <p>Each dot is one example: an input along the bottom (<i>x</i>) and the measured output up the side (<i>y</i>) — think of the temperature on a day and how much a plant grew, or the size of a house and its price. The examples follow a pattern, but each one is a little off: measurements are noisy.</p>
@@ -92,7 +92,7 @@ export const spec: ExplainerSpec = {
 			hints: { phase: 'line' },
 			duration: 18,
 			controls: [fresh],
-			essential: `<p>The computer fits a straight line to the dots. Two settings decide where it goes. One tilts it and the other moves it up or down.</p>
+			essential: `<p>The dot shows the height we measured. The line shows the height the model guesses at the same place. Two settings control the line. One tilts it and the other shifts it up or down.</p>
 <p>Pull a dot away from the others. See how the line changes its predictions even for the dots you left alone.</p>`,
 			body: `
 <p>The simplest rule is a straight line: output = <i>a</i> × input + <i>b</i>. This is a <dfn data-def="A rule with adjustable settings (parameters) that turns an input into a predicted output.">model</dfn> with two settings, the slope <i>a</i> and the height <i>b</i>. <strong>Learning</strong> means choosing the settings that fit the examples best.</p>
@@ -102,6 +102,11 @@ export const spec: ExplainerSpec = {
 			id: 'error',
 			chapter: 'fit',
 			title: 'Measuring how wrong it is',
+			comparison: {
+				changed:
+					'Moving one measurement can tilt the fitted line, changing its predictions even at the other dots.',
+				fixed: 'We still fit a straight line. We still judge it by the average of the squared gaps.'
+			},
 			scene: 'fit',
 			hints: { phase: 'error' },
 			duration: 18,

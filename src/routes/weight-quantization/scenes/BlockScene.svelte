@@ -2,8 +2,8 @@
 	import { Label, cycle, smoothstep } from '#lib/draw/index.ts';
 	import { Readout, type StageProps } from '#lib/explainer/index.ts';
 	import Ledger from '#lib/local-model/Ledger.svelte';
-	import { decoded, precision } from '../rounding';
-	let { step, t, params, reduced }: StageProps = $props();
+	import { decoded, grid, precision } from '../rounding';
+	let { step, t, params, reduced, firstPass }: StageProps = $props();
 	const column = $derived(Number(params.column));
 	const d = $derived(decoded[column]);
 	const base = $derived(32 * d.block);
@@ -99,7 +99,9 @@
 		<Label
 			x={480}
 			y={58}
-			text={'Block ' + d.block + ' · column ' + column}
+			text={firstPass
+				? 'Layer 0 · Query · Row 0 · Column ' + column
+				: 'Block ' + d.block + ' · column ' + column}
 			size={35}
 			weight={660}
 		/>
@@ -143,40 +145,75 @@
 				{/if}
 			</g>
 		{/each}
-		<Label
-			x={480}
-			y={360}
-			text={'(' + d.code + ' − 8) × (' + precision(d.scale, 14) + ')'}
-			size={35}
-			weight={620}
-			tabular
-		/>
-		<Label
-			x={480}
-			y={435}
-			text={'= ' + precision(d.value, 14)}
-			size={44}
-			color={green}
-			weight={680}
-			tabular
-		/>
-		<Readout id="scale" label="Block scale" value={precision(d.scale, 14)} />
-		<Ledger
-			items={[
-				{
-					label: 'Original',
-					value: precision(d.source, 12),
-					color: violet,
-					short: precision(d.source, 5)
-				},
-				{
-					label: 'Unpacked',
-					value: precision(d.value, 14),
-					color: green,
-					short: precision(d.value, 5)
-				},
-				{ label: 'Absolute error', value: precision(d.error, 14), short: precision(d.error, 5) }
-			]}
-		/>
+		{#if firstPass}
+			{@const bits = Number(params.bits)}
+			{@const trial = grid(bits, 1, 32, d.block)}
+			{@const rounded = trial.rounded[column - base]}
+			<Label x={480} y={354} text="Lines show original weights · bars show Q4_0" size={27} />
+			<Label
+				x={480}
+				y={424}
+				text={'Code ' +
+					d.code +
+					' → ' +
+					(d.code - 8) +
+					' × (' +
+					precision(d.scale, 5) +
+					') ≈ ' +
+					precision(d.value, 4)}
+				size={33}
+				color={green}
+				weight={650}
+			/>
+			<Readout
+				id="rule"
+				label="Q4_0 code"
+				value={String(d.code)}
+				note={'Subtract 8, then multiply by ' + precision(d.scale, 8)}
+			/>
+			<Ledger
+				items={[
+					{ label: 'Original', value: precision(d.source, 7), color: violet },
+					{ label: 'Practice · ' + bits + ' bits', value: precision(rounded, 7), color: orange },
+					{ label: 'Q4_0 file', value: precision(d.value, 7), color: green }
+				]}
+			/>
+		{:else}
+			<Label
+				x={480}
+				y={360}
+				text={'(' + d.code + ' − 8) × (' + precision(d.scale, 14) + ')'}
+				size={35}
+				weight={620}
+				tabular
+			/>
+			<Label
+				x={480}
+				y={435}
+				text={'= ' + precision(d.value, 14)}
+				size={44}
+				color={green}
+				weight={680}
+				tabular
+			/>
+			<Readout id="scale" label="Block scale" value={precision(d.scale, 14)} />
+			<Ledger
+				items={[
+					{
+						label: 'Original',
+						value: precision(d.source, 12),
+						color: violet,
+						short: precision(d.source, 5)
+					},
+					{
+						label: 'Unpacked',
+						value: precision(d.value, 14),
+						color: green,
+						short: precision(d.value, 5)
+					},
+					{ label: 'Absolute error', value: precision(d.error, 14), short: precision(d.error, 5) }
+				]}
+			/>
+		{/if}
 	{/if}
 </g>

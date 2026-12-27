@@ -66,8 +66,11 @@ export function setup(step: Step, params: Params) {
 			: (hint('land') ?? 'wells')
 	) as LandscapeId;
 	const land = landscapes[landId];
-	// The two "explore" steps share their point, so dragging it on one carries to the other.
-	const startKey = `start:${phase === 'explore' ? 'explore' : step.id}:${landId}`;
+	// Follow one chosen line from the data to the surface, then start the
+	// descent there. Later experiments have their own starting points.
+	const followLine =
+		phase === 'explore' || phase === 'gradient' || step.id === 'descend' || step.id === 'train';
+	const startKey = `start:${followLine ? 'explore' : step.id}:${landId}`;
 	const fallback = parsePoint(hint('start')) ?? land.start;
 	const start = clampToMap(land, parsePoint(params[startKey]) ?? fallback);
 	const lr = value('lr', 0.3);
@@ -245,15 +248,17 @@ const meshCache = new Map<LandscapeId, Mesh>();
  * can overlap on screen, so drawing the rows from the back is enough to hide
  * what is behind (the painter's algorithm).
  */
-export function mesh(land: Landscape): Mesh {
-	const cached = meshCache.get(land.id);
+export function mesh(land: Landscape, lift = 1): Mesh {
+	// Only the projection changes while the reader raises the surface. Keep
+	// the colour of each patch tied to its actual loss, even on the flat map.
+	const cached = lift === 1 && meshCache.get(land.id);
 	if (cached) return cached;
 	const N = 36;
 	const BANDS = 12;
 	const xs = Array.from({ length: N + 1 }, (_, i) => land.x[0] + ((land.x[1] - land.x[0]) * i) / N);
 	const ys = Array.from({ length: N + 1 }, (_, j) => land.y[0] + ((land.y[1] - land.y[0]) * j) / N);
 	const Z = ys.map((y) => xs.map((x) => heightOf(land, land.f(x, y))));
-	const P = ys.map((y, j) => xs.map((x, i) => project(land, x, y, Z[j][i])));
+	const P = ys.map((y, j) => xs.map((x, i) => project(land, x, y, lift * Z[j][i])));
 	const pt = (p: { x: number; y: number }) => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`;
 	const rows: Mesh['rows'] = [];
 	for (let j = N - 1; j >= 0; j--) {
@@ -278,7 +283,7 @@ export function mesh(land: Landscape): Mesh {
 		rows.push({ key: String(j), patches, line: d });
 	}
 	const m = { rows };
-	meshCache.set(land.id, m);
+	if (lift === 1) meshCache.set(land.id, m);
 	return m;
 }
 

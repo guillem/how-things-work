@@ -5,9 +5,11 @@
 	import Ledger from '#lib/local-model/Ledger.svelte';
 	import Paper from '#lib/local-assistant/Paper.svelte';
 	import { retrieval } from '../model.ts';
-	let { params, t, reduced }: StageProps = $props();
-	const count = $derived(Number(params.count));
-	const result = $derived(retrieval(Number(params.query), count, false));
+	let { step, params, t, reduced }: StageProps = $props();
+	// Replaying the second query must not overwrite the reader’s first shortlist.
+	const fresh = $derived(step.id === 'context' && params.phase === 'fresh');
+	const count = $derived(fresh ? 2 : Number(params.count));
+	const result = $derived(retrieval(fresh ? 0 : Number(params.query), count, false));
 	const scanning = $derived(reduced ? -1 : Math.floor(cycle(t, 6.4) * result.all.length));
 </script>
 
@@ -15,8 +17,8 @@
 	<Paper
 		y={12}
 		height={136}
-		title="Question"
-		note="Cosine similarity"
+		title={fresh ? 'Cache size · new search' : params.phase ? 'Before typing' : 'Question'}
+		note={params.phase ? 'Searched all ' + result.all.length + ' passages' : 'Cosine similarity'}
 		text={result.question}
 		color={blue}
 	/>

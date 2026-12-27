@@ -56,6 +56,8 @@
 	);
 
 	const exploring = $derived(s.phase === 'explore' || s.phase === 'gradient');
+	const lift = $derived(s.phase === 'gradient' ? Number(params.lift ?? 100) / 100 : 1);
+	const settings = $derived(`Tilt ${fmt(here.x)} · Shift ${fmt(here.y)}`);
 	const invite = $derived(exploring && !reduced && t < 6.5 ? cycle(t, 1.6) : 0);
 	function move([x, y]: [number, number]) {
 		const [cx, cy] = clampToMap(s.land, [x, y]);
@@ -99,9 +101,9 @@
 
 <g>
 	{#if s.left === 'data'}
-		<DataPlot a={here.x} b={here.y} showBest={s.phase === 'run'} />
+		<DataPlot a={here.x} b={here.y} showBest={s.phase === 'run'} plain={firstPass} />
 	{:else}
-		<Surface land={s.land} {trails} showMinima={s.phase !== 'gradient'} />
+		<Surface land={s.land} {trails} showMinima={s.phase !== 'gradient'} {lift} plain={firstPass} />
 	{/if}
 
 	<ContourMap
@@ -109,12 +111,30 @@
 		start={s.start}
 		{trails}
 		arrows={s.phase === 'gradient'}
+		plain={firstPass}
 		showMinima={!(s.phase === 'explore' && s.left === 'data')}
 		{invite}
 		onmove={move}
 	/>
 
-	{#if balls.length}
+	{#if firstPass && (s.phase === 'gradient' || step.id === 'descend')}
+		<!-- The small plot uses the same examples and settings as the previous step. -->
+		<g transform="translate(6 406) scale(.46)">
+			<DataPlot a={here.x} b={here.y} showBest={false} plain compact />
+		</g>
+		<Readout id="your-line" order={-1} label="Your line" value={settings} color="var(--gd-line)">
+			<Label
+				x={250}
+				y={RY}
+				text="Your line"
+				weight={650}
+				size={16}
+				color="var(--gd-line)"
+				anchor="start"
+			/>
+			<Label x={250} y={RY + 24} text={settings} size={14} anchor="start" />
+		</Readout>
+	{:else if balls.length}
 		<LossPlot
 			series={balls.map((b) => ({
 				key: b.key,
@@ -133,13 +153,15 @@
 			id="point"
 			order={1}
 			label="Settings"
-			value="{xn} = {fmt(here.x)}, {yn} = {fmt(here.y)}"
+			value={firstPass ? settings : `${xn} = ${fmt(here.x)}, ${yn} = ${fmt(here.y)}`}
 		>
 			<Label
 				anchor="start"
 				x={RX}
 				y={RY}
-				text="{s.land.xName} = {fmt(here.x)}, {s.land.yName} = {fmt(here.y)}"
+				text={firstPass
+					? settings
+					: `${s.land.xName} = ${fmt(here.x)}, ${s.land.yName} = ${fmt(here.y)}`}
 				size={13}
 			/>
 		</Readout>
@@ -148,7 +170,9 @@
 				anchor="start"
 				x={RX}
 				y={RY + 22}
-				text="loss (mean squared error) = {fmt(lossHere)}"
+				text={firstPass
+					? `Loss · ${fmt(lossHere)}`
+					: `loss (mean squared error) = ${fmt(lossHere)}`}
 				size={15}
 				weight={600}
 				color="var(--gd-ball)"
@@ -166,6 +190,35 @@
 				/>
 			</Readout>
 		{:else}
+			{#if firstPass}
+				<Readout id="measured" order={0} label="21 dots" value="Measurements">
+					<Label
+						anchor="start"
+						x={68}
+						y={RY}
+						text="21 dots · measurements"
+						size={15}
+						weight={600}
+					/>
+					<Label
+						anchor="start"
+						x={68}
+						y={RY + 24}
+						text="Line · predictions"
+						color="var(--gd-line)"
+						weight={600}
+						size={15}
+					/>
+					<Label
+						anchor="start"
+						x={68}
+						y={RY + 48}
+						text="Gaps · how far each prediction misses"
+						size={14}
+						muted
+					/>
+				</Readout>
+			{/if}
 			<Readout id="drag" order={3} label="Try" value="drag the point on the map">
 				<Label
 					anchor="start"
@@ -178,6 +231,17 @@
 			</Readout>
 		{/if}
 	{:else if s.phase === 'gradient' && firstPass}
+		<Readout id="line-loss" order={0} label="Loss" value={fmt(lossHere)} color="var(--gd-ball)">
+			<Label
+				x={250}
+				y={RY + 49}
+				text="Loss · {fmt(lossHere)}"
+				size={15}
+				weight={600}
+				color="var(--gd-ball)"
+				anchor="start"
+			/>
+		</Readout>
 		{#each [['Slope to the right', fmt(grad[0])], ['Slope upwards', fmt(grad[1])], ['Arrows', 'dashed uphill · solid downhill']] as [label, value], i (label)}
 			<Readout id="slope-{i}" order={i + 1} {label} {value}>
 				<Label

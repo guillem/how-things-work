@@ -23,7 +23,9 @@ offers a way forward, with the time or steps left from there.
 | [Build an assistant](https://guillem.github.io/how-things-work/?path=language-models&route=assistant) | 1 h 17 min                       | Look up evidence, check a quotation, call a calculator and test the edited file.                                                                 |
 | [All lessons](https://guillem.github.io/how-things-work/?path=language-models)                        | 31 lessons, 247 steps, 8 h 5 min | Explore the full sequence, including positional encoding, scaling, preference learning and speculative decoding.                                 |
 
-In Essentials, open **Go deeper** to see a derivation. When a diagram has
+In Essentials, try answering **What changed, and what stayed fixed?** before
+opening the comparison in each lesson. Open **Go deeper** to see a derivation.
+When a diagram has
 introductory labels, its formulas reappear without moving the controls.
 Close the explanation to return to the shorter version.
 
@@ -31,8 +33,16 @@ Use the five buttons under **How a reply forms** to revisit the same SmolLM2
 recording. The ID for “ Japan” tells the program which row to fetch. The
 576 numbers in that row help the model process the question. A percentage
 on the final list tells us how likely a possible next token is. When you
-reach GPT-2, ask what the 92% for “animal” measures. It is the share of
-one attention head’s mix when processing “it”.
+reach GPT-2, follow “␣animal” through three views.
+
+| What does the number describe? | What to try                                                                                                            |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| An address                     | Choose **The animal** in the tokenizer. GPT-2 uses ID 5044 to look up “␣animal”. The row contains 768 learned numbers. |
+| One head’s mix                 | Change the token asking from “it” to “was”. The share from “animal” drops from 92.2% to 71.2%.                         |
+| The next piece of text         | Finish the sentence about the animal. GPT-2 gives a line break about a 31% chance after the period.                    |
+
+Try **Eiffel Tower** on the next-token chart. London leads Paris, 8.1% to
+6.9%. Would choosing the most likely token answer the geography question correctly?
 
 ## What changes when the words stay the same?
 
@@ -62,7 +72,19 @@ weights stayed fixed. The app changed the text it supplied.
 
 </details>
 
+In **Gradient descent**, return to the 21 dots from the imaginary trail.
+Move the point on the right and remember the line and its loss. On the next
+step, lower **Raise the map** to **Flat**, then lift it slowly. Each point
+stands for one possible line. Its height represents how much that line
+misses the dots. Can you change the view while keeping the loss fixed?
+
 ## 1. Quantization · What fits in a byte?
+
+Start with the 91.9 MB SmolLM2 Q4_0 file. Compare it with the original
+269.1 MB weights. Both have 272 tables. Pick the first query table and
+follow row 0, column 4 into **Weight quantization**. Compare the four-bit
+practice ruler with the code the file actually uses. Why can a weight land
+exactly on the practice ruler and still lose precision in the file?
 
 Open [two weights in one byte](https://guillem.github.io/how-things-work/weight-quantization/#nibbles).
 Move **Column in the actual file** from 4 to 20. Both positions point to `0x80`.
@@ -92,8 +114,9 @@ with the [key-value cache](https://guillem.github.io/how-things-work/kv-cache-in
 One lets you open a model offline. The other saves work inside attention.
 
 Open [the memory budget](https://guillem.github.io/how-things-work/local-model-memory/#context).
-Keep SmolLM2, FP16 and 512 processed tokens. Move **Context slots** from 1,024 to
-8,192. Predict which numbers will change before you move the slider.
+Keep SmolLM2, FP16 and 512 processed tokens. Look for an outline with half
+its slots filled. Move **Context slots** from 1,024 to 2,048, then 8,192.
+Predict which numbers will change before you move the slider.
 
 <details>
 <summary>Check the filled and reserved memory</summary>
@@ -101,7 +124,7 @@ Keep SmolLM2, FP16 and 512 processed tokens. Move **Context slots** from 1,024 t
 Every attention layer saves keys to help later tokens decide where to look and
 values to supply information from those positions. The keys and values for the
 first 512 tokens still use 11.25 MiB. This runtime reserves room for the rest
-in advance, so the reservation rises from 22.5 to 180 MiB. The file stays at
+in advance, so the reservation grows from 22.5 to 45 to 180 MiB. The file stays at
 91.9 MB. Four-bit weights and a 16-bit KV cache can coexist.
 
 [Compare a tiny model with and without caching](https://guillem.github.io/how-things-work/kv-cache-inference/#same).
@@ -140,8 +163,17 @@ to see where a different token changes the story.
 
 </details>
 
-To try the model in a terminal, start with the
-[download preview](https://guillem.github.io/how-things-work/model-downloads/#preview).
+**Optional terminal run.** In a Mac or Linux terminal, or in WSL on Windows,
+open a writable folder on your chosen drive. Check `hf version` and
+`llama-cli --help`. Expect a version and a help page. The
+[hf guide](https://huggingface.co/docs/huggingface_hub/guides/cli) and
+[llama.cpp project](https://github.com/ggml-org/llama.cpp) cover installation.
+Use that same folder for the [preview](https://guillem.github.io/how-things-work/model-downloads/#preview),
+the [online save](https://guillem.github.io/how-things-work/model-downloads/#transfer)
+and the [offline run](https://guillem.github.io/how-things-work/local-inference/#stop).
+The preview leaves the weights on the Hub. Saving downloads Q4_0 under
+`hf-cache` if it’s missing. If the run can’t find it, check the folder
+and repeat the save online.
 The [source notes](DATA-SOURCES.md#local-language-models--2026-12-26) document the
 files and recorded replies.
 
@@ -155,6 +187,11 @@ or did the app supply a missing clue?
 Jump to **Teaching a task**. Try to route “I downloaded the model, so why
 does it still run out of memory?” to one of four help pages. There is also
 an **Other** option. Write down your choice before you look at the replies.
+
+The help desk runs start with the original SmolLM2 weights. In Essentials,
+reveal the tuned reply and compare it with test 15, about opening a saved
+file on a plane. The wording is identical. Which reader gets a useful
+answer? The demo is separate from the 15 scored questions.
 
 1. In [Prompting and evaluation](https://guillem.github.io/how-things-work/prompting-and-evaluation/#examples),
    compare the short instruction with five examples. On the last step
@@ -257,6 +294,12 @@ without downloading Qwen.
 </details>
 
 ## What would you change at the help desk?
+
+In **Retrieval-augmented generation**, shrink the **Before typing** shortlist
+to two. Keep C2 and C1 in view as you advance. Can you get M1 by reordering
+those two? Choose **Try a new question**. The app searches all eight passages
+for **Cache size**. Only now do M1 and M2 come first. Choose **Build the
+prompt**, then remove M2. What happens to the number of input tokens?
 
 Try the [four help desk cases](https://guillem.github.io/how-things-work/agent-harnesses/?route=assistant#trace).
 Decide whether each problem calls for a better prompt, fine-tuning, a current

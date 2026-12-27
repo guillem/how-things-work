@@ -90,6 +90,10 @@ export interface Step {
 	freeScroll?: boolean;
 	/** Optional shorter first reading. The full body remains available with the notes. */
 	essential?: string;
+	/** Controls for the shorter experiment, including its starting values. */
+	essentialControls?: Control[];
+	/** A comparison to reveal after trying the example in Essentials. */
+	comparison?: { changed: string; fixed: string };
 	/** A small, optional prediction before trying a related example. */
 	prediction?: {
 		question: string;

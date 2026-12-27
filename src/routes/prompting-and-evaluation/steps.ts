@@ -25,6 +25,9 @@ export const spec: ExplainerSpec = {
 				answer: 1,
 				why: 'Example 33 is labelled Chat. A chat template marks who is speaking. The topic here is how the app formats the message.'
 			},
+			essential: `<p>The help desk starts a new experiment with the <strong>original SmolLM2</strong>. We’ll use that same starting model for prompting and fine-tuning. The rounded Q4_0 file stays on your laptop.</p>
+<p>Route a reader to one lesson. <strong>Files</strong> covers downloading and loading, <strong>Memory</strong> covers what fits, <strong>Chat</strong> covers message formatting, <strong>Bits</strong> covers rounding and <strong>Other</strong> covers everything else.</p>
+<p>Try the question alone, then add the instruction, then five examples. Can you get a label, a vertical bar and a useful tip?</p>`,
 			body: `<p>You run a help desk for people trying a model on a laptop. A reader has the file but keeps running out of memory. Which lesson would help?</p>
 <p><strong>Files</strong> covers downloading and loading. <strong>Memory</strong> covers what fits. <strong>Chat</strong> covers message formatting. <strong>Bits</strong> covers rounding the weights. <strong>Other</strong> means none fits.</p>
 <p>For this reader we want <strong>Memory</strong>, a vertical bar and a useful tip.</p>
@@ -37,6 +40,12 @@ export const spec: ExplainerSpec = {
 			id: 'examples',
 			chapter: 'prompt',
 			title: 'What does a worked example teach?',
+			comparison: {
+				changed:
+					'Adding five worked examples made the prompt longer and gave the model a pattern for its reply.',
+				fixed:
+					'The question and the model weights stayed the same. Those examples must be sent again to use them on the next request.'
+			},
 			scene: 'pair',
 			body: `<p>We gave the model five little conversations before the new question, one for each possible label. This is called <strong>few-shot prompting</strong>. Browse them. What should happen when a reader asks about the sky?</p>
 <p>“Other” lets the model decline a bad match. The examples take up room every time we send them. They leave the numbers inside the model, its weights, unchanged.</p>`,
@@ -72,8 +81,8 @@ export const spec: ExplainerSpec = {
 			chapter: 'compare',
 			title: 'Score the same 15 questions',
 			scene: 'tally',
-			essential: `<p>With five examples in the prompt the model followed the format 12 times out of 15, but chose the right lesson only three times. Toggle the check. Would you want this help desk to send you a link?</p>
-<p>The examples change the text the model sees every time. What if we practised with those examples ahead of time and kept the prompt short?</p>`,
+			essential: `<p>Each column is one of 15 questions kept out of practice. Choose <strong>Format</strong>. With five examples, 12 replies had the right shape. Choose <strong>Lesson</strong>. Only three sent the reader to the right place.</p>
+<p>Keep those questions for the next comparison. Can training help even when we take the five examples out of the prompt?</p>`,
 			body: `<p>Switch between the three checks. With five examples, the model followed the format 12 times but chose the right lesson only three times. Repeating “Bits” for every reader would also get three right.</p>
 <p>The question alone never asked for a label, so it sits out this comparison. The demo also stays out. We decided how to score before opening the test.</p>`,
 			notes: `<p>Each label occurs three times. An exact match is especially strict because we supplied one fixed tip per label. A different tip could be just as good. The tests tell us different things about the same replies.</p>`,

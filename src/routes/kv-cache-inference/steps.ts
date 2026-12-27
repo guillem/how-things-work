@@ -103,8 +103,8 @@ export const spec: ExplainerSpec = {
 			hints: { mode: 'cache' },
 			duration: 30,
 			controls: [rewrite],
-			essential: `<p>Each layer saves two lists per position. A <strong>key</strong> lets later tokens find that position. A <strong>value</strong> supplies its information. This working memory is called the <strong>KV cache</strong>.</p>
-<p>The app only needs to process the new character and look back at the saved lists. The cache grows as the model writes. Its trained weights stay fixed.</p>`,
+			essential: `<p>When GPT-2 processed “it”, it couldn’t see “tired” yet. The same rule applies here. Adding one letter at the end can’t change earlier calculations.</p>
+<p>Each layer keeps a <strong>key</strong> to find each earlier position and a <strong>value</strong> to take information from it. This working memory is the <strong>KV cache</strong>. At position 64 we can reuse the first 63 positions and process just one new character.</p>`,
 			body: `
 <p>Attention is ${CAUSAL}: a position only looks back. So when a new character arrives, nothing about the earlier positions changes: their ${KV}, in every layer, are exactly what they were one step ago. Only the new position needs computing: its query is compared with all the stored keys, and it mixes the stored values.</p>
 <p>A <strong>KV cache</strong> keeps them. Each step runs one position through the model, adds its key and value in each layer to the cache (the grid filling up), and reads the rest. The arithmetic per character now hardly grows: 55 thousand FLOPs at the start, 70 thousand at the end, the growth being attention over a longer cache. Over the 58 characters, counting the prompt's own steps, recomputing does 31 times the arithmetic.</p>`,
@@ -114,6 +114,12 @@ export const spec: ExplainerSpec = {
 			id: 'same',
 			chapter: 'write',
 			title: 'The cache changes nothing in the output',
+			comparison: {
+				changed:
+					'Keeping the earlier keys and values saved arithmetic. The program had to store those lists and read them back.',
+				fixed:
+					'We matched the model, starting text and random draws across both runs. The probabilities matched and all 58 new characters were identical.'
+			},
 			scene: 'generate',
 			hints: { mode: 'compare' },
 			duration: 26,

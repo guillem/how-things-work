@@ -130,6 +130,14 @@ export const spec: ExplainerSpec = {
 			chapter: 'agent',
 			scene: 'loop',
 			title: 'When does an agent stop?',
+			comparison: {
+				changed: 'Lowering the limit let the app stop a run after fewer tool calls.',
+				fixed:
+					'The simulation repeats the same recorded request. The model didn’t need to learn a new stopping rule.'
+			},
+			essential: `<p>There are two loops. Inside a reply, the model writes a request one token at a time. Between replies, the app can check the request, run a tool and send the result back so the model can decide what to do next.</p>
+<p>An app that lets a model use tools over several rounds is often called an <strong>agent</strong>. Our real run stopped after one calculation. Turn on simulated repeats and lower the call limit. Who stops this time?</p>
+<p>The software managing these decisions is the <strong>agent harness</strong>. Next we’ll let it edit a file.</p>`,
 			body: `<p>Sometimes a model uses one result to decide what to do next. An app that lets it choose and use tools over several rounds is often called an <strong>agent</strong>. Each round can contain a whole <a href="../local-inference/#decode">loop of token predictions</a>.</p>
 <p>Our recorded run finished after one calculation. Simulate a model that keeps asking for it. Lower the call limit. The app can stop the loop even if the model never gives a final answer.</p>
 <p>The software managing these decisions is the <a href="../agent-harnesses/">agent harness</a>. See what changes when the same model can also edit a file.</p>`,

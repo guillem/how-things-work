@@ -154,8 +154,8 @@ export const spec: ExplainerSpec = {
 			scene: 'tokens',
 			hints: { phase: 'tokens' },
 			duration: 24,
-			essential: `<p>Try a word, then add a space in front of it. GPT-2 divides text into tokens, which can be words, pieces of words or punctuation. A space can travel with the next word.</p>
-<p>Each token has an ID. Think of it as a row number in GPT-2’s own table. The row contains 768 learned numbers. The ID itself tells us nothing about meaning.</p>`,
+			essential: `<p>Choose <strong>The animal</strong>. GPT-2 splits it into two pieces called tokens. The space before “animal” travels with the word. Try removing “The” and the space. Does the ID stay the same?</p>
+<p>For “␣animal”, ID <strong>5044</strong> tells GPT-2 to read row 5044. The row contains 768 learned numbers. A bigger ID tells us nothing about meaning or likelihood.</p>`,
 			body: `
 <p>A <dfn data-def="A program that gives a probability to every possible next piece of text, given the text so far. Large language models are neural networks with billions of learned numbers.">language model</dfn> does not read letters or words. It reads <dfn data-def="A piece of text from a fixed list, the vocabulary: a common word with its leading space, part of a rarer word, a number or part of one, a punctuation mark or a single byte.">tokens</dfn>, pieces of text from a fixed list of 50,257, and each token is just a number, its position in that list.</p>
 <p>Type in the box. The stage shows how ${MODEL} cuts your text, with the number of each token. Common words, with the space before them, are one token: <em>␣Tower</em> is token 8765. Rarer words are cut into pieces: <em>␣Eiffel</em> becomes <em>␣E</em>, <em>iff</em> and <em>el</em>. Try a long word, a number, accents or an emoji.</p>
@@ -181,12 +181,18 @@ export const spec: ExplainerSpec = {
 			id: 'next',
 			chapter: 'predict',
 			title: 'A probability for every token',
+			comparison: {
+				changed:
+					'A different prompt changed the leading guess. For the Eiffel Tower, London led at 8.1% and Paris followed at 6.9%.',
+				fixed:
+					'We used the same GPT-2. It ranks possible continuations even when its leading guess is factually wrong.'
+			},
 			scene: 'predict',
 			hints: { phase: 'next' },
 			duration: 26,
 			controls: [prompt],
-			essential: `<p>We recorded GPT-2’s predictions for several prompts. Pick the one about Rome. After “Rome is the capital of”, the model gives “ Italy” about 35%. Other possible pieces share the rest.</p>
-<p>The longer the bar, the more likely that piece is. The model still needs a rule to pick one.</p>`,
+			essential: `<p>We recorded GPT-2’s next guesses. Choose <strong>capital of</strong>. After “… Rome is the capital of”, “␣Italy” leads with about 35%. Other possible pieces share the rest.</p>
+<p>Now try <strong>Eiffel Tower</strong>. Which city has the longest bar? Which city is correct? Each bar measures the chance of a piece of text coming next. Checking a fact takes separate evidence.</p>`,
 			body: `
 <p>Give the model some tokens and it does exactly one thing: for <em>each</em> of the 50,257 tokens it says how likely that token is to come next. The stage shows GPT-2 small's real answer for the ten most likely, and one bar for all the others together.</p>
 <p>After “… Rome is the capital of” it gives <em>␣Italy</em> 35%, <em>␣Rome</em> 27% and <em>␣the</em> 21%. After “Once upon a time, there was a” no token stands out: <em>␣time</em> gets 8% and three quarters of the probability is spread over tokens outside the top ten.</p>
@@ -209,8 +215,8 @@ export const spec: ExplainerSpec = {
 				answer: 1,
 				why: 'The other tokens together get about 65%. Picking just the single highest score would always give Italy here.'
 			},
-			essential: `<p>The model combines the information so far into a list of 768 numbers at the last position. It compares this list with the row for each possible ending. Each comparison gives a score, called a <strong>logit</strong>.</p>
-<p>A calculation called <strong>softmax</strong> turns all the scores into chances that add up to 100%. The highest score gets the longest bar.</p>`,
+			essential: `<p>The model combines the text so far into 768 numbers at the last position. It compares that list with each possible next token’s row. Each comparison gives a score, called a <strong>logit</strong>.</p>
+<p>We show the leader at zero. A score of −0.28 means 0.28 behind it. <strong>Softmax</strong> turns the scores into chances that add up to 100%. Return to “capital of” for the question below.</p>`,
 			body: `
 <p>Inside, the probabilities start as <dfn data-def="The raw scores a network gives each possible answer before a softmax turns them into probabilities. Only differences between logits matter.">logits</dfn>, one score per token. The network turns the whole prompt into one list of 768 numbers at the last position (the <a href="../transformers/#stack">transformers</a> page shows how), and compares it with the <a href="../embeddings/">embedding</a> of every token by a dot product: tokens whose embeddings point the way the network “wants” score high.</p>
 <p>A softmax turns the scores into probabilities: raise e to the power of each score and divide by the total over all 50,257 tokens. The stage writes each score relative to the best one. <em>␣Rome</em> scores 0.28 below <em>␣Italy</em>, so it gets e<sup>−0.28</sup> ≈ 0.75 times its probability. A token 5 below gets e<sup>−5</sup> ≈ 1/150 of it.</p>

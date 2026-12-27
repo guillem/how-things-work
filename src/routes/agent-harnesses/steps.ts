@@ -63,6 +63,15 @@ export const spec: ExplainerSpec = {
 			chapter: 'compare',
 			scene: 'same',
 			title: 'What is an agent harness?',
+			comparison: {
+				changed:
+					'The harness changed which messages and tools Qwen received and whether it could edit the file.',
+				fixed:
+					'For a given slot count we used the same Qwen model, the same request and a fresh copy of the same broken calculator.'
+			},
+			essential: `<p><code>cache.js</code> is a small calculator saved in a file. At 4,096 slots it should give <strong>90 MiB</strong>. Ask Qwen to fix it. Compare the number in each reply with what the file actually gives.</p>
+<p>We ran the same model three ways. An <strong>agent harness</strong> is the software around the model. It decides what the model can see, which tools it can ask for and what actually happens after a request.</p>
+<p>Try 8,192 slots. Can you tell from the reply alone whether the calculator works?</p>`,
 			body: `<p>You ask Qwen to fix <code>cache.js</code> and tell you how much memory another model needs. Can you tell from the reply whether the file works?</p>
 <p>We ran Qwen three ways. An <strong>agent harness</strong> is the software around the model. It decides what the model gets to see, which tools it can ask for and what actually happens after a request.</p>
 <p>Start at 4,096 <dfn data-def="Each slot holds the keys and values for one token position in the KV cache.">slots</dfn>. Two replies give the right amount. Check the file beside each one. Turn on <strong>Show full replies</strong> and try 8,192.</p>`,
@@ -113,6 +122,8 @@ export const spec: ExplainerSpec = {
 			chapter: 'repair',
 			scene: 'tests',
 			title: 'Does the edited file work?',
+			essential: `<p>Choose 4,096 slots and Qwen’s edit. The reply reported <strong>90 MiB</strong>. The edited calculator actually gives <strong>92.16 MiB</strong>. It uses 22.5 KiB per slot but divides by 1,000.</p>
+<p>Choose <strong>Your edit</strong>. Set 22.5 KiB per slot and change the divisor to 1,024 KiB per MiB. Check all three test results. Then go back to Qwen’s edit and try the 8,192-slot question.</p>`,
 			body: `<p>Compare the original with Qwen’s approved edit. We ran the actual JavaScript file with three slot counts. Each result must match the independent calculator.</p>
 <p>At 4,096, Qwen fixed the cost per slot but left 1,000 in the conversion. Select <strong>Your edit</strong>. Try 22.5 KiB per slot and 1,024 KiB per MiB. What happens to all three tests?</p>
 <p>Return to <strong>Qwen’s edit</strong> and choose the 8,192-slot question. The model proposed a different patch.</p>`,

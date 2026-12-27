@@ -86,8 +86,8 @@ export const spec: ExplainerSpec = {
 			chapter: 'bytes',
 			scene: 'weights',
 			title: 'The file is only the starting point',
-			essential: `<p>Disk space lets you save the file. The processor also needs the weights in working memory. Try the larger model to see the difference.</p>
-<p>A file size in <strong>MB</strong> counts millions of bytes. A memory size in <strong>MiB</strong> counts groups of 1,048,576 bytes. The numbers can look different even for the same bytes.</p>`,
+			essential: `<p>The <strong>91.9 MB SmolLM2 Q4_0</strong> file sits on disk. To generate text, the processor needs quick access to the weight tables in working memory. Here we count one copy of those tables, without the file header.</p>
+<p><strong>MB</strong> counts groups of a million bytes. <strong>MiB</strong> counts groups of 1,048,576 bytes. The entire file is 87.6 MiB. How much of that is weights? Try the larger model, then come back to SmolLM2.</p>`,
 			body: `<p>You have plenty of disk space. Will the model run? The processor still needs quick access to the weights. Switch from the tiny SmolLM2 file to a <strong>4.68 GB</strong> Qwen download. Its arrays alone account for about <strong>4.36 GiB</strong>.</p>
 <p>The file includes a header. The memory estimate starts with the stored arrays and assumes they stay compressed. We’ll add the space that changes as you use the model.</p>`,
 			notes: `<p>File sizes here use decimal MB and GB. Memory uses binary MiB and GiB. One GiB equals 1,024 MiB or 1,073,741,824 bytes. A loader can <dfn data-def="Map regions of a file into a program’s address space so the operating system can bring pages into memory as needed.">memory-map</dfn> the weights. Some pages may be absent, shared or reclaimed. Some backends copy or repack arrays. This exercise budgets for one resident copy of the arrays, without predicting measured process memory.</p><p>We read the directories of <a href="https://huggingface.co/bartowski/SmolLM2-135M-Instruct-GGUF/tree/09816acd5d99df7be770d85ea30822623dab342c">SmolLM2-135M-Instruct Q4_0</a> and <a href="https://huggingface.co/bartowski/Qwen2.5-7B-Instruct-GGUF/tree/8911e8a47f92bac19d6f5c64a2e2095bd2f7d031">Qwen2.5-7B-Instruct Q4_K_M</a>.</p>`,
@@ -105,8 +105,9 @@ export const spec: ExplainerSpec = {
 				answer: 0,
 				why: 'The reserved cache grows from 22.5 to 180 MiB. The 512 filled slots still use 11.25 MiB. Try the two sliders separately.'
 			},
-			essential: `<p>One <strong>slot</strong> holds the keys and values for one token position across all the layers. A key helps a later token find a match. A value contributes information to its new list.</p>
-<p>For SmolLM2 with two-byte numbers (FP16), each slot takes 22.5 KiB. There are 1,024 KiB in one MiB. The four-bit setting for the weights leaves the cache at its own precision.</p>`,
+			essential: `<p>One KV cache <strong>slot</strong> holds the keys and values for one token position across all layers. With SmolLM2 and FP16 (two bytes per number) a slot takes 22.5 KiB. There are 1,024 KiB in one MiB. The cache can use a different number format from the weights.</p>
+<p>The program <strong>reserves</strong> space for 1,024 positions up front. That’s the whole outline. It has read 512 tokens, so only half the slots are <strong>filled</strong>. The other half are ready for later.</p>
+<p>Keep SmolLM2 and FP16 selected for the question below.</p>`,
 			body: `<p>For each token, each attention layer makes a <strong>key</strong> that helps later tokens decide where to look and a <strong>value</strong> that carries information forward. Earlier tokens can’t see later ones, so their keys and values stay valid as the reply grows. The <strong>KV cache</strong> keeps these numbers in memory. <a href="../kv-cache-inference/#same">Compare the same reply with and without it.</a></p>
 <p>SmolLM2 saves three groups of 64 key numbers and 64 value numbers in each of 30 layers. At two bytes per number the cache grows by 22.5 KiB per token. Switch to four bytes. What stays the same about the downloaded file?</p>`,
 			notes: `<p>Both models use grouped-query attention. Several query heads share one key and value head. Count those shared KV heads once. Qwen has four KV heads of width 128 across 28 layers. This gives 56 KiB per token at two bytes. A four-bit weight file says nothing about the format used for these intermediate numbers.</p>`,
@@ -117,8 +118,14 @@ export const spec: ExplainerSpec = {
 			chapter: 'bytes',
 			scene: 'cache',
 			title: 'Save room for tokens you haven’t written',
-			essential: `<p>Select SmolLM2 and FP16. Leave 512 tokens in use while you move the limit. The outline shows all the space this program reserves. The filled part shows what it needs for the conversation so far.</p>
-<p>At 8,192 slots, the reservation alone is 180 MiB. That is more than the entire 91.9 MB download. Which messages take up those slots?</p>`,
+			comparison: {
+				changed:
+					'Raising the limit reserved more space for future tokens. Processing more tokens filled slots inside that space.',
+				fixed:
+					'For a fixed model and cache format, each slot costs the same. Neither slider changed the file on disk.'
+			},
+			essential: `<p>With SmolLM2 and FP16, leave <strong>512 tokens</strong> in use. Move Context slots from 1,024 to 2,048. The outline doubles from 22.5 to 45 MiB. The filled part still takes 11.25 MiB.</p>
+<p>Now try 8,192 slots. The 180 MiB reservation is bigger than the whole 87.6 MiB file. Move only the second slider. Which part grows as you type?</p>`,
 			body: `<p>One slot holds the keys and values for one token position. With SmolLM2 and two-byte numbers (FP16), each slot takes 22.5 KiB. There are 1,024 KiB in one MiB.</p>
 <p>Choose the length of the <dfn data-def="How many tokens this run can keep in view, including instructions, chat history and the reply.">context window</dfn>. Then move the second slider to fill it. The model weights stay the same.</p>
 <p>A runner can reserve a cache for the entire window before your first message. With SmolLM2 at FP16, 1,024 slots cost 22.5 MiB. At 8,192 they cost 180 MiB, more than the weights themselves.</p>`,

@@ -17,6 +17,7 @@
 
 	const phase = $derived(String(step.hints?.phase ?? 'tokens'));
 	const PRESETS = [
+		{ label: 'The animal', value: 'The animal' },
 		{ label: 'Paris paris', value: 'Paris, in Paris, paris and PARIS' },
 		{ label: 'long words', value: 'Tokenization of antidisestablishmentarianism' },
 		{ label: 'numbers', value: 'In 2026, π ≈ 3.14159 and 1,000,000 ÷ 7' },

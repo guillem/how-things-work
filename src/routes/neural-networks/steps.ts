@@ -247,12 +247,18 @@ export const spec: ExplainerSpec = {
 			id: 'update',
 			chapter: 'backprop',
 			title: 'Every weight takes a step downhill',
+			comparison: {
+				changed:
+					'Training nudged the weights. On the first dot the penalty fell from 0.675 to 0.533.',
+				fixed:
+					'Compare the two guesses before pressing Next example. Both concern the same point with the same true colour.'
+			},
 			scene: 'backprop',
 			hints: { phase: 'update' },
 			duration: 24,
 			controls: [nextExample],
-			essential: `<p>Now apply a small downhill change to each weight. Step through the update and watch the prediction for the same point change.</p>
-<p>A text model learns by making and scoring predictions too. Before it can do arithmetic on a word or part of a word, it needs a list of numbers to work with.</p>`,
+			essential: `<p>On the first blue dot, one small adjustment raises the chance of blue from 51% to 59%. The model already favoured blue. It can still earn a smaller penalty.</p>
+<p>For Shakespeare, replace “blue” with “the next character really was o”. The same idea works. But how do we turn the letters we already have into numbers a network can use?</p>`,
 			body: `
 <p>A weight multiplies the input <i>a</i> that flows into it, and it feeds a neuron with error signal δ. So the slope of the loss for that weight is just</p>
 <p class="formula"><strong>∂L/∂<i>w</i> = <i>a</i><sub>in</sub> × δ<sub>out</sub></strong></p>

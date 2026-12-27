@@ -99,8 +99,8 @@ export const spec: ExplainerSpec = {
 			hints: { phase: 'numbers' },
 			duration: 22,
 			controls: [wordA, wordB],
-			essential: `<p>Here one word is represented by 100 numbers. This learned list is called an <strong>embedding</strong>. Compare the bars for “king” and “queen”, then swap “queen” for “banana”. Look for patterns across the whole strip.</p>
-<p>In a chatbot a token ID tells us <em>which row</em> to read. The embedding is <em>what is in that row</em>.</p>`,
+			essential: `<p>The previous network took two numbers describing a dot. Here each word has 100 numbers, learned from how often words appeared near one another. We call the list an <strong>embedding</strong>.</p>
+<p>Compare “king” with “queen”, then with “banana”. Look for patterns across the whole strip. A chatbot stores lists like these in a table. A token’s ID tells it <em>which row</em> to read.</p>`,
 			body: `
 <p>A computer cannot do arithmetic with the word “king”. It can do arithmetic with numbers, so language programs turn every word into a list of numbers: a <dfn data-def="A list of numbers that stands for something (here a word), chosen so that similar things get similar lists. Also called a word vector.">word embedding</dfn>. On the stage are the real embeddings of two words, 100 numbers each, drawn as a strip of 100 bars: up for a positive number, down for a negative one.</p>
 <p>A list of 100 numbers is a <a href="../linear-transformations/">vector</a>, just like the arrows (2, 1) on a flat grid, only with 100 numbers instead of 2: an arrow in a space with 100 <dfn data-def="One of the independent directions of a space. A flat grid has two (across and up); a vector of 100 numbers lives in a space with 100.">dimensions</dfn>. Nobody can picture 100 dimensions, but the arithmetic is the same as in two.</p>
@@ -233,12 +233,17 @@ export const spec: ExplainerSpec = {
 			id: 'order',
 			chapter: 'sentences',
 			title: 'What an average forgets',
+			comparison: {
+				changed: 'Swapping “dog” and “man” changed who did the biting.',
+				fixed:
+					'The same word lists went into the average. Changing the order of addition leaves that average identical.'
+			},
 			scene: 'sentences',
 			hints: { phase: 'order' },
 			duration: 22,
 			controls: [orderCase],
-			essential: `<p>Compare who bites whom. The two averages are identical. We need a way to include the position of each piece and the other pieces around it.</p>
-<p>Next we’ll switch from this map of whole words to a model called GPT-2. It has its own table for pieces of words, with a different number of values in each row.</p>`,
+			essential: `<p>Who bit whom? The two averages are identical. We need a way to include the position of each piece and the other pieces around it.</p>
+<p>Next we’ll switch from these whole words to GPT-2. It has its own table for pieces of words, with 768 numbers per row. Look for the piece “␣animal”. The ␣ stands for a space.</p>`,
 			body: `
 <p>An average does not care about order. “The dog bit the man” and “the man bit the dog” contain the same words, so their averages are identical: cosine 1.00, an angle of 0°, although the news is very different. “The film was not good, it was bad” and “the film was not bad, it was good” say opposite things, and also score 1.00 (and <em>not</em> itself is not even in our list).</p>
 <p>To understand a sentence, a program has to know which word does what to which. That is the job of the <dfn data-def="A neural network that updates each word's vector using the other words of the sentence, so that the vector of “bit” can depend on who bit whom.">transformer</dfn> networks behind modern language models: they start from word embeddings like these, and then let every word's vector take in information from the words around it.</p>`

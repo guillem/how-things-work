@@ -25,6 +25,16 @@ Ask what the 92% for “animal” measures, and what changes when they double th
 context limit without sending a message. Check whether they can find the
 derivation and resume the shorter reading.
 
+On the next build, ask **What changed, and what stayed fixed?** at three
+points. Let the reader answer before opening the comparison.
+
+- Have them move their line, then lift the loss map without moving the
+  point. Can they identify which action made a prediction better?
+- Show the two identical tuned replies. Which reader got the wrong
+  lesson? Can they explain why the format check passed both times?
+- Ask them to recover M1 after keeping just C2 and C1. Watch whether they
+  search the original passages again or try to reorder the shortlist.
+
 ### From a download to a local reply
 
 The original four chapters keep their order and progress. Readers can use the chapter

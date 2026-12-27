@@ -21,7 +21,7 @@
 		accent?: string;
 		/** Renders the animated illustration for the current frame. */
 		stage: Snippet<[StageProps]>;
-		/** A guided reading reuses complete steps, including their original controls. */
+		/** A guided reading can focus the controls on one example across several steps. */
 		selection?: Step[];
 		bookmark?: string;
 		initial?: Params;
@@ -73,8 +73,14 @@
 		untrack(() => {
 			const defaults: Params = {};
 			// A selected scene can share parameters with a step outside the selection.
-			for (const step of spec.steps) {
-				for (const control of step.controls ?? []) {
+			// Apply the short reading's choices last, including defaults for
+			// shared controls. Opening the notes must never restart an experiment.
+			const groups = [
+				...spec.steps.map((s) => s.controls),
+				...(selection ?? []).map((s) => s.essentialControls)
+			];
+			for (const group of groups) {
+				for (const control of group ?? []) {
 					defaults[control.id] = control.type === 'action' ? 0 : control.default;
 				}
 			}
@@ -84,6 +90,7 @@
 
 	const step = $derived(steps[index]);
 	const brief = $derived(selection && step.essential);
+	const controls = $derived((selection && step.essentialControls) ?? step.controls);
 	// The HTML panel sits outside the fading SVG. Retire its fields as soon
 	// as the diagram changes, without disturbing shared controls on steps
 	// that animate the same scene.
@@ -419,8 +426,8 @@
 				<!-- Narrative is authored in this repository, not user input. -->
 				<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 				<div class="body">{@html brief ?? step.body}</div>
-				{#if step.controls?.length}
-					<ParamControls {ready} controls={step.controls} {params} />
+				{#if controls?.length}
+					<ParamControls {ready} {controls} {params} />
 				{/if}
 				{#if step.command}
 					{@const text =

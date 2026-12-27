@@ -41,8 +41,8 @@ export const spec: ExplainerSpec = {
 			chapter: 'choose',
 			title: 'Match the files to the program',
 			scene: 'hub',
-			essential: `<p>A <strong>runtime</strong> is the program that runs the model. It needs the weights, instructions on how to connect them and a tokenizer to turn text into IDs.</p>
-<p>Try both programs. Transformers usually expects several files. For llama.cpp one compatible GGUF file can hold all three. Choose Q4_0, a smaller version.</p>`,
+			essential: `<p>The program that runs a model is its <strong>runtime</strong>. It needs the learned numbers (weights), instructions for connecting them and a tokenizer to turn text into IDs.</p>
+<p>Try both programs. Transformers, a software library, usually reads several files. For llama.cpp one <strong>GGUF</strong> file can hold all three parts. We’ll follow the smaller version marked <strong>Q4_0</strong>.</p>`,
 			body: `<p>A <dfn data-def="The program that reads the model and performs its calculations.">runtime</dfn> turns the downloaded numbers into a working model. Try both programs with just the weights. What else do they need?</p>
 <p>For the usual Transformers folder, take the weights, settings and tokenizer files together. For llama.cpp, one compatible <strong>GGUF</strong> here already contains all three. Pick <strong>Q4_0</strong>, a compact version. The other GGUF sizes are alternatives.</p>`,
 			notes: `<p>The six-file example includes model.safetensors, config.json, generation_config.json, tokenizer.json, tokenizer_config.json and special_tokens_map.json. Other models can split weights into numbered shards. Use the index and all required shards together.</p><p>These are the standard loading routes for this example. <a href="https://huggingface.co/docs/transformers/gguf">Transformers can also import some GGUFs</a> through a separate conversion path. An adapter labelled LoRA generally needs its matching base model too.</p>`,
@@ -75,6 +75,10 @@ export const spec: ExplainerSpec = {
 			chapter: 'save',
 			title: 'Check before you download',
 			scene: 'transfer',
+			essential: `<p>Compare the <strong>91.9 MB Q4_0 file</strong> with the whole collection. A preview checks how much is missing without saving the weights. You can finish every exercise here in your browser.</p>
+<p><strong>Optional terminal setup.</strong> In a Mac or Linux terminal (or WSL on Windows), open a writable folder on your chosen drive. Use that same folder through the last command.</p>
+<p>Check <code>hf version</code> for the downloader and <code>llama-cli --help</code> for the program that will run the model. Expect a version and a help page. If a command is missing, see the installation instructions for <a href="https://huggingface.co/docs/huggingface_hub/guides/cli">hf</a> or <a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a> first.</p>
+<p>The preview below contacts Hugging Face. The commands keep their download cache under <code>hf-cache</code> in this folder.</p>`,
 			body: `<p>Our target is <strong>one Q4_0 file</strong>. Compare it with the whole conversion repository. The long revision ID pins a particular snapshot, even if the publisher changes the default branch.</p>
 <p>Trying it yourself is optional. In a Mac or Linux terminal with the <a href="https://huggingface.co/docs/huggingface_hub/guides/cli">hf tool</a> installed, start in a writable folder on your chosen drive. Stay there for the next commands. This preview contacts the Hub and reports how much is missing. It leaves the weights on the Hub.</p>`,
 			command: { label: 'Preview · POSIX shell', text: preview },
@@ -93,6 +97,8 @@ export const spec: ExplainerSpec = {
 				answer: 1,
 				why: 'These are two different files. The cache can reuse the saved Q4_0 file offline. Try both requests on the next screen.'
 			},
+			essential: `<p>Slide the link speed. A <strong>bit</strong> is a 0 or a 1. Eight bits make a <strong>byte</strong>. At 100 million bits per second, the 91.9 million bytes in Q4_0 take about 7.4 seconds to transfer.</p>
+<p>The animation speeds this up. Only run the command below if you want to <strong>save the file</strong>. Run it online in the folder you used for the preview. It prints a path ending in <code>Q4_0.gguf</code>.</p>`,
 			body: `<p>Slide the link speed. An internet plan quotes <strong>bits</strong> per second, but the file is measured in <strong>bytes</strong>. Each byte takes eight bits. At 100 megabits per second the file alone takes about 7.4 seconds.</p>
 <p>The animation compresses time. The command below really downloads about <strong>92 MB</strong> if missing and prints the file’s path. The page itself downloads no model.</p>`,
 			command: { label: 'Save Q4_0 · same folder', text: download },
@@ -114,6 +120,11 @@ export const spec: ExplainerSpec = {
 			id: 'cache',
 			chapter: 'use',
 			title: 'Where did the file go?',
+			comparison: {
+				changed: 'You requested Q8_0 instead of Q4_0. The offline lookup failed.',
+				fixed:
+					'The disk still holds the same Q4_0 file. Switch back to it without downloading a second copy.'
+			},
 			scene: 'cache',
 			essential: `<p>The <strong>download cache</strong> keeps a file on disk. Try opening the saved Q4_0 file with the network off. Now ask for Q8_0. A link can point to an existing copy but cannot supply a missing file.</p>
 <p>The KV cache has a different job. It saves calculation results while a conversation runs. Opening a downloaded file does not restore an old conversation.</p>`,

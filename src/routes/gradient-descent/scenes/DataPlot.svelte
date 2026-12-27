@@ -13,17 +13,20 @@
 		a: number;
 		b: number;
 		showBest: boolean;
+		plain?: boolean;
+		compact?: boolean;
 	}
-	let { a, b, showBest }: Props = $props();
+	let { a, b, showBest, plain, compact }: Props = $props();
 
 	const X0 = LEFT.x + 44;
 	const X1 = LEFT.x + LEFT.w - 12;
 	const Y0 = LEFT.y + 26;
 	const Y1 = LEFT.y + LEFT.h - 28;
 	const XR = [-1, 1];
-	const YR = [-1.2, 1.2];
+	// The first reading keeps the centre of the line visible even at the edges of the map.
+	const extent = $derived(plain ? 2.4 : 1.2);
 	const px = (x: number) => X0 + ((x - XR[0]) / (XR[1] - XR[0])) * (X1 - X0);
-	const py = (y: number) => Y1 - ((y - YR[0]) / (YR[1] - YR[0])) * (Y1 - Y0);
+	const py = (y: number) => Y1 - ((y + extent) / (2 * extent)) * (Y1 - Y0);
 	const lineD = (k: number, c: number) =>
 		`M${px(XR[0])} ${py(k * XR[0] + c).toFixed(1)}L${px(XR[1])} ${py(k * XR[1] + c).toFixed(1)}`;
 	const best = leastSquares(examples);
@@ -57,31 +60,47 @@
 		<line x1={px(v)} x2={px(v)} y1={Y0} y2={Y1} stroke="var(--stage-grid)" />
 		<line x1={X0} x2={X1} y1={py(v)} y2={py(v)} stroke="var(--stage-grid)" />
 	{/each}
-	<Readout id="data-axes">
-		{#each ticks as v (v)}
+	{#if !compact}
+		<Readout id="data-axes">
+			{#each ticks as v (v)}
+				<Label
+					x={px(v)}
+					y={Y1 + 15}
+					text={String(v).replace('-', '−')}
+					anchor="middle"
+					size={11}
+					muted
+				/>
+				<Label
+					x={X0 - 6}
+					y={py(v) + 4}
+					text={String(v).replace('-', '−')}
+					anchor="end"
+					size={11}
+					muted
+				/>
+			{/each}
 			<Label
-				x={px(v)}
-				y={Y1 + 15}
-				text={String(v).replace('-', '−')}
-				anchor="middle"
-				size={11}
-				muted
-			/>
-			<Label
-				x={X0 - 6}
-				y={py(v) + 4}
-				text={String(v).replace('-', '−')}
+				x={X1}
+				y={Y1 + 30}
+				text={plain ? 'Place on the trail →' : 'input x →'}
 				anchor="end"
-				size={11}
+				size={12}
 				muted
 			/>
-		{/each}
-		<Label x={X1} y={Y1 + 30} text="input x →" anchor="end" size={12} muted />
-		<Label anchor="start" x={X0 + 4} y={Y0 - 8} text="↑ output y" size={12} muted />
-	</Readout>
+			<Label
+				anchor="start"
+				x={X0 + 4}
+				y={Y0 - 8}
+				text={plain ? '↑ Height' : '↑ output y'}
+				size={12}
+				muted
+			/>
+		</Readout>
+	{/if}
 
 	<g clip-path="url(#gd-data-clip)">
-		<path d={gaps} stroke="var(--gd-line)" stroke-width="1.4" opacity="0.55" />
+		<path d={gaps} stroke="var(--gd-line)" stroke-width={compact ? 3 : 1.4} opacity="0.55" />
 		{#if showBest}
 			<path
 				d={lineD(best.a, best.b)}
@@ -90,36 +109,48 @@
 				stroke-dasharray="6 5"
 			/>
 		{/if}
-		<path d={lineD(a, b)} stroke="var(--gd-line)" stroke-width="3" stroke-linecap="round" />
+		<path
+			d={lineD(a, b)}
+			stroke="var(--gd-line)"
+			stroke-width={compact ? 7 : 3}
+			stroke-linecap="round"
+		/>
 		{#each examples as p, i (i)}
 			<circle
 				cx={px(p.x)}
 				cy={py(p.y)}
-				r="5"
+				r={compact ? 8 : 5}
 				fill="var(--stage-ink)"
 				stroke="var(--stage-bg)"
 				stroke-width="1.5"
 			/>
 		{/each}
 	</g>
-	<Readout id="data-line" order={1} label="Line" value={eq} color="var(--gd-line)">
-		<Label
-			anchor="start"
-			x={X0 + 10}
-			y={Y0 + 20}
-			text={eq}
-			size={14}
-			weight={600}
-			color="var(--gd-line)"
-		/>
-	</Readout>
+	{#if !plain}
+		<Readout id="data-line" order={1} label="Line" value={eq} color="var(--gd-line)">
+			<Label
+				anchor="start"
+				x={X0 + 10}
+				y={Y0 + 20}
+				text={eq}
+				size={14}
+				weight={600}
+				color="var(--gd-line)"
+			/>
+		</Readout>
+	{/if}
 	{#if showBest}
-		<Readout id="data-best" order={2} label="Dashed" value="the least-squares line">
+		<Readout
+			id="data-best"
+			order={2}
+			label="Dashed"
+			value={plain ? 'the line with the lowest loss' : 'the least-squares line'}
+		>
 			<Label
 				anchor="start"
 				x={X0 + 10}
 				y={Y0 + 40}
-				text="dashed: the least-squares line"
+				text={plain ? 'Dashed · line with the lowest loss' : 'dashed: the least-squares line'}
 				size={12}
 				muted
 			/>

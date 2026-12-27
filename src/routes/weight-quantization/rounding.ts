@@ -4,8 +4,8 @@ import { parameters, prefix, weights, type Storage } from '#lib/local-model/tens
 
 // A deliberately simple teaching encoder with an exact zero, equal spacing and an unused code.
 // No rounding of the scale itself here. Below, we decode the actual GGUF instead.
-export function grid(bits: number, gain = 1, group = 32) {
-	const values = query.slice(0, 32);
+export function grid(bits: number, gain = 1, group = 32, block = 0) {
+	const values = query.slice(block * 32, (block + 1) * 32);
 	values[4] *= gain;
 	const steps = 2 ** (bits - 1) - 1;
 	const scales = Array.from(

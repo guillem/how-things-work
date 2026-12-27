@@ -89,7 +89,10 @@
 				: `T = ${T.toFixed(1)}: the ten shown hold ${percent(1 - d.rest)}, all others ${percent(d.rest)}`;
 		if (phase === 'cutoffs')
 			return `${keptN} token${keptN === 1 ? '' : 's'} kept, holding ${percent(keptMass)} before rescaling`;
-		if (phase === 'scores' && firstPass) return 'Higher scores get a bigger share of the 100%.';
+		if (phase === 'scores' && firstPass)
+			return 'Higher scores get a bigger share. The leader sets zero.';
+		if (phase === 'next' && firstPass)
+			return 'Chance of each next token · all choices together add up to 100%';
 		if (phase === 'scores') return 'score − best score  →  e^(difference)  →  probability';
 		return `the ten most likely hold ${percent(1 - d.rest)}`;
 	});
@@ -139,7 +142,14 @@
 	<!-- column heads -->
 	{#if scores}
 		<Readout id="score-head">
-			<Label x={SX} y={ROW.y - 6} anchor="end" size={11} muted text="score" />
+			<Label
+				x={SX}
+				y={ROW.y - 6}
+				anchor="end"
+				size={11}
+				muted
+				text={firstPass ? 'score vs leader' : 'score'}
+			/>
 		</Readout>
 	{/if}
 

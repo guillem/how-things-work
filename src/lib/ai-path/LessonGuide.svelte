@@ -43,6 +43,17 @@
 {#if step.prediction}
 	<Prediction {...step.prediction} />
 {/if}
+{#if entry && slug === 'fine-tuning' && step.id === 'before' && params.reveal}
+	{#await import('./TuningCheck.svelte')}
+		<p class="aside">Loading both recordings…</p>
+	{:then module}
+		<module.default />
+	{:catch}
+		<p class="aside">
+			Compare the <a href={lessonUrl(slug, undefined, 'test')}>recorded test questions</a>.
+		</p>
+	{/await}
+{/if}
 
 {#if slug === 'ngram-text-models' && step.id === 'limits'}
 	{#await import('./Shakespeare.svelte')}
@@ -56,6 +67,17 @@
 			>.
 		</p>
 	{/await}
+{/if}
+{#if route?.id === 'essentials' && step.comparison}
+	<details class="compare">
+		<summary>What changed, and what stayed fixed?</summary>
+		<dl>
+			<dt>Changed</dt>
+			<dd>{step.comparison.changed}</dd>
+			<dt>Stayed fixed</dt>
+			<dd>{step.comparison.fixed}</dd>
+		</dl>
+	</details>
 {/if}
 {#if slug === opening && last}
 	<p class="aside">
@@ -76,6 +98,9 @@
 			<a class="alternative" href={lessonUrl(alternative.slugs[1], alternative)}>
 				Or try {alternative.label} · {lengthOf(alternative.slugs.slice(1), alternative)} left
 			</a>
+		{/if}
+		{#if route?.id === 'essentials' && params.goal !== 'learn'}
+			<a class="alternative" href={lessonUrl(route.slugs[1], route)}>Continue Essentials →</a>
 		{/if}
 	</p>
 {/if}
@@ -118,6 +143,33 @@
 {/if}
 
 <style>
+	.compare {
+		margin-top: 16px;
+		padding: 0 12px;
+		border-left: 3px solid var(--topic-ink);
+		background: var(--surface-2);
+		border-radius: 0 var(--radius-md) var(--radius-md) 0;
+		font-size: 0.94rem;
+		line-height: 1.5;
+	}
+	.compare summary {
+		padding: 11px 0;
+		text-wrap: balance;
+	}
+	dl {
+		margin: 0;
+		padding-bottom: 12px;
+	}
+	dt {
+		font-weight: 650;
+	}
+	dd {
+		margin: 0;
+		text-wrap: pretty;
+	}
+	dd + dt {
+		margin-top: 8px;
+	}
 	.detours {
 		font-size: 0.92rem;
 		line-height: 1.45;

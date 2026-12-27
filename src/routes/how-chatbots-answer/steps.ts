@@ -87,6 +87,12 @@ export const spec: ExplainerSpec = {
 			chapter: 'conversation',
 			scene: 'chat',
 			title: 'Does it remember what we asked?',
+			comparison: {
+				changed:
+					'The app included the Japan exchange. The reply went from repeating the question to naming Paris.',
+				fixed:
+					'You still asked “And France?” The same model used the same learned numbers both times.'
+			},
 			body: `<p>Try asking just “And France?” Then let the app include the earlier exchange about Japan. The last question is the same. What changes in the reply?</p>
 <p>The text available to the model is its <strong>context</strong>. Sending earlier messages can make a conversation feel continuous. Here the app supplied the missing clue. The model’s weights stayed the same.</p>`,
 			notes: `<p>Some products also store preferences or look up old messages. For this test we changed only the messages sent to the same model, with the same rule for choosing each piece. A different model might make sense of the short question on its own.</p>`,
@@ -99,7 +105,8 @@ export const spec: ExplainerSpec = {
 			chapter: 'conversation',
 			scene: 'guide',
 			title: 'What would you like to try?',
-			body: `<p>Choose a goal below, then follow the arrow. You can also open a single lesson here.</p>
+			body: `<p>Choose a row in the picture or use “My goal”. Follow the arrow below to start that route.</p>
+<p>These links open individual lessons.</p>
 <p>To understand training, <a href="../learning-from-data/">fit a pattern to examples</a>. To run a model, start with <a href="../model-downloads/">the files on Hugging Face</a>.</p>
 <p><a href="../prompting-and-evaluation/">Compare prompts</a> or see <a href="../fine-tuning/#before">the same model before and after practice</a>.</p>`,
 			controls: [

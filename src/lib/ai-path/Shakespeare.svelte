@@ -25,6 +25,10 @@
 	<p class="kicker">Try it · Counting and learning</p>
 	<h3>What comes next?</h3>
 	<p>We kept this line out of training. Pick a gap, then guess what Shakespeare wrote.</p>
+	<p>
+		The window slider above controls the graphs. Here the counter always uses its longest match, up
+		to ten characters.
+	</p>
 	<div class="buttons" role="group" aria-label="Gap in the line">
 		{#each gaps as g, i (g.label)}
 			<button type="button" aria-pressed={i === index} onclick={() => choose(i)}>{g.label}</button>
@@ -102,8 +106,7 @@
 				</p>
 				<p>
 					Both learned from the first 90% of Tiny Shakespeare. This line is in the last 10%. The
-					counter looks back up to ten characters and shortens the window if nothing matches. The
-					tiny model can use up to 32. Each sees the real text so far.
+					tiny model can use up to 32 characters. Each sees the real text so far.
 				</p>
 				<p>
 					Each penalty is −ln(chance), with chance between 0 and 1. These examples show individual
