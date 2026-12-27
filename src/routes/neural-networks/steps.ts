@@ -1,5 +1,5 @@
 import type { Control, ExplainerSpec } from '#lib/explainer/index.ts';
-import { DATASET_IDS, DATASET_NAMES } from './network';
+import { DATASET_IDS, DATASET_NAMES, oneUpdate } from './network';
 
 // ---- the single neuron, set by hand ------------------------------------------------------
 const weight = (id: string, label: string, def: number, help?: string): Control => ({
@@ -218,8 +218,10 @@ export const spec: ExplainerSpec = {
 			hints: { phase: 'forward' },
 			duration: 22,
 			controls: [nextExample],
-			essential: `<p>Slow the network down. Follow the two coordinates on the left through two middle neurons to the chance of blue on the right. This calculation from input to prediction is a <strong>forward pass</strong>.</p>
-<p>Compare the prediction with the real colour. We now have a penalty. Which weights should change?</p>`,
+			essentialControls: [],
+			essential: `<p>On the ring we counted how many of 200 dots the network got right. Now we start over with fresh weights, two middle neurons and four clusters of dots.</p>
+<p>Find the circled dot. The percentage on the right is the network’s chance of blue for <strong>this one dot</strong>. Follow its coordinates through the two neurons to that prediction. This is a <strong>forward pass</strong>.</p>
+<p>Check the true colour and the penalty. Keep this dot for the next two steps.</p>`,
 			body: `
 <p>How does training find so many weights at once? Slow everything down to one example and a small network: 2 inputs, 2 hidden tanh neurons, 1 output.</p>
 <p>First the <dfn data-def="Computing a network's output for one input, layer by layer from the inputs to the output, keeping every neuron's sum and output.">forward pass</dfn>: the example's coordinates enter on the left. Each hidden neuron computes its sum <i>z</i> and its output <i>a</i> = tanh(<i>z</i>); the output neuron does the same with the hidden outputs, and gives the probability <i>p</i> that the point is blue.</p>
@@ -233,6 +235,7 @@ export const spec: ExplainerSpec = {
 			hints: { phase: 'backward' },
 			duration: 24,
 			controls: [nextExample],
+			essentialControls: [],
 			essential: `<p>Trace the connections backwards. For each one, the computer asks how a small change would affect that penalty. A middle neuron matters because it changes what the next neuron receives.</p>
 <p>This way of finding all the slopes is called <strong>backpropagation</strong>. The weights have yet to move.</p>`,
 			body: `
@@ -247,17 +250,38 @@ export const spec: ExplainerSpec = {
 			id: 'update',
 			chapter: 'backprop',
 			title: 'Every weight takes a step downhill',
+			exercise: {
+				goal: 'Use Next example to find a dot where the chance of blue falls and the penalty also falls.',
+				hint: 'For an orange dot, moving probability away from blue can be an improvement.',
+				check: ({ example }) => {
+					const { y, p, loss, after } = oneUpdate(Number(example));
+					const before = Math.round(p * 100),
+						next = Math.round(after.chance * 100);
+					if (next < before && after.loss < loss)
+						return {
+							ok: true,
+							message: `Blue fell from ${before}% to ${next}%. The dot is orange, so giving orange more of the vote reduced its penalty.`
+						};
+					return {
+						ok: false,
+						message: y
+							? 'This dot is blue. A better guess gives blue more of the vote. Try another dot.'
+							: 'Find a dot with a visible drop in both readings.'
+					};
+				}
+			},
 			comparison: {
 				changed:
-					'Training nudged the weights. On the first dot the penalty fell from 0.675 to 0.533.',
+					'Training nudged the weights. Compare the chance of blue and the penalty before and after that one update.',
 				fixed:
-					'Compare the two guesses before pressing Next example. Both concern the same point with the same true colour.'
+					'Both guesses concern the same dot with the same true colour. Only Next example moves on to a different dot.'
 			},
 			scene: 'backprop',
 			hints: { phase: 'update' },
 			duration: 24,
 			controls: [nextExample],
-			essential: `<p>On the first blue dot, one small adjustment raises the chance of blue from 51% to 59%. The model already favoured blue. It can still earn a smaller penalty.</p>
+			essential: `<p>Read the two numbers on either side of the arrow. How did the chance of blue change? Check the penalty for this dot. Even a guess that favoured the right colour can improve.</p>
+<p>Try <strong>Next example</strong>. When the new dot is orange, which way should the chance of blue move?</p>
 <p>For Shakespeare, replace “blue” with “the next character really was o”. The same idea works. But how do we turn the letters we already have into numbers a network can use?</p>`,
 			body: `
 <p>A weight multiplies the input <i>a</i> that flows into it, and it feeds a neuron with error signal δ. So the slope of the loss for that weight is just</p>

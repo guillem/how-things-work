@@ -101,6 +101,12 @@ export interface Step {
 		answer: number;
 		why: string;
 	};
+	/** An optional goal checked against the reader's current experiment. */
+	exercise?: {
+		goal: string;
+		hint: string;
+		check: (params: Params, step: Step) => { ok: boolean; message: string };
+	};
 	/** Optional "Go deeper" HTML shown in a collapsible block. */
 	notes?: string;
 	/** Optional plain-text example. Only a reader can copy it into their own terminal. */

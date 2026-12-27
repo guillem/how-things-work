@@ -1,5 +1,5 @@
 import type { Control, ExplainerSpec } from '#lib/explainer/index.ts';
-import { rows, scenarios, system, tool } from './model.ts';
+import { rows, scenarios, simulate, system, tool } from './model.ts';
 import { limit } from './tool.ts';
 
 const question: Control = {
@@ -40,9 +40,9 @@ export const spec: ExplainerSpec = {
 			title: 'What did Qwen ask for?',
 			prediction: {
 				question:
-					'The app receives a valid request for 135 slots. The user never specified a count. Should the app run it?',
-				choices: ['Run it', 'Ask for the count'],
-				answer: 1,
+					'The app receives a valid request for 135 slots. The user never specified a count. What should the app do?',
+				choices: ['Ask for the count', 'Use the proposed count'],
+				answer: 0,
 				why: '135M in the model name refers to learned numbers. A plausible argument can have no basis in the user’s message. Try “No count” next.'
 			},
 			body: `<p>The tags mark a <strong>tool call</strong>. Between them is a JSON object. The <strong>name</strong> picks a function the app knows. The <strong>arguments</strong> carry the values to use.</p>
@@ -130,13 +130,35 @@ export const spec: ExplainerSpec = {
 			chapter: 'agent',
 			scene: 'loop',
 			title: 'When does an agent stop?',
+			exercise: {
+				goal: 'Make the app stop after exactly two calculator calls, with no final reply from the model.',
+				hint: 'The recording finishes after one call. Simulate a model that keeps asking and change the limit on the app.',
+				check: ({ budget, repeat, example }) => {
+					const run = simulate(Number(budget), Boolean(repeat), rows[Number(example) - 1]);
+					if (run.stopped === 'Answered')
+						return {
+							ok: false,
+							message:
+								'The model gave a final answer before the limit mattered. Try repeated requests.'
+						};
+					if (run.results.length !== 2)
+						return {
+							ok: false,
+							message: `The app stopped at ${run.results.length}. Change the call limit while keeping the same question.`
+						};
+					return {
+						ok: true,
+						message: `Both calculations returned ${run.results[0]} MiB. The app stopped the loop before a third call, even without a final reply.`
+					};
+				}
+			},
 			comparison: {
 				changed: 'Lowering the limit let the app stop a run after fewer tool calls.',
 				fixed:
 					'The simulation repeats the same recorded request. The model didn’t need to learn a new stopping rule.'
 			},
 			essential: `<p>There are two loops. Inside a reply, the model writes a request one token at a time. Between replies, the app can check the request, run a tool and send the result back so the model can decide what to do next.</p>
-<p>An app that lets a model use tools over several rounds is often called an <strong>agent</strong>. Our real run stopped after one calculation. Turn on simulated repeats and lower the call limit. Who stops this time?</p>
+<p>An app that lets a model use tools over several rounds is often called an <strong>agent</strong>. Keep the same slot count. The real run stopped after one calculation. Turn on simulated repeats and lower the call limit. Who stops this time?</p>
 <p>The software managing these decisions is the <strong>agent harness</strong>. Next we’ll let it edit a file.</p>`,
 			body: `<p>Sometimes a model uses one result to decide what to do next. An app that lets it choose and use tools over several rounds is often called an <strong>agent</strong>. Each round can contain a whole <a href="../local-inference/#decode">loop of token predictions</a>.</p>
 <p>Our recorded run finished after one calculation. Simulate a model that keeps asking for it. Lower the call limit. The app can stop the loop even if the model never gives a final answer.</p>
@@ -144,6 +166,7 @@ export const spec: ExplainerSpec = {
 			notes: `<p>We replay the first real request on every simulated repeat. The limit counts tool executions. An app can also reject identical requests, track time and cost, or ask for approval before taking an action with consequences. Here the only available action is a local calculation.</p>
 <p>Back at your own project, ask what needs to change. Try <a href="../prompting-and-evaluation/">instructions</a> for a clearer task, <a href="../fine-tuning/#test">training examples</a> for a repeated behaviour, <a href="../retrieval-augmented-generation/">retrieval</a> for evidence, or a tool for an exact calculation.</p>`,
 			controls: [
+				question,
 				{ type: 'toggle', id: 'repeat', label: 'Simulate repeated requests', default: false },
 				{ type: 'range', id: 'budget', label: 'Call limit', min: 1, max: 4, default: 3 }
 			]

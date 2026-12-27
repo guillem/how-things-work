@@ -1,6 +1,6 @@
 import type { ExplainerSpec } from '#lib/explainer/index.ts';
 import { passage, sourceLink } from '#lib/local-assistant/library.ts';
-import { lessons, quotes, system, trace, names } from './model.ts';
+import { completion, lessons, quotes, system, trace, names } from './model.ts';
 export const spec: ExplainerSpec = {
 	slug: 'structured-output',
 	title: 'Structured output and JSON',
@@ -17,6 +17,35 @@ export const spec: ExplainerSpec = {
 			chapter: 'expect',
 			scene: 'reply',
 			title: 'What can the app read?',
+			exercise: {
+				goal: 'Find a reply that quotes its lesson accurately but has nothing to do with the reader’s question.',
+				hint: 'Try a question outside this library of AI lessons. Can the constraint force the model to pick a quotation anyway?',
+				check: (params) => {
+					const { passes } = completion(Number(params.case) - 1, Boolean(params.constrain));
+					if (!passes[0])
+						return {
+							ok: false,
+							message: 'The app can’t read these fields yet. Try constraining the reply.'
+						};
+					if (!passes[3])
+						return {
+							ok: false,
+							message:
+								'The quote and its source don’t match. Look for an accurate quotation on the wrong subject.'
+						};
+					if (passes[4])
+						return {
+							ok: false,
+							message:
+								'This reply answers the question. Try a reader who needs help outside these lessons.'
+						};
+					return {
+						ok: true,
+						message:
+							'Memory really does give that cache size. It can’t tell anyone which train to take. The app needs a way to say that no lesson fits.'
+					};
+				}
+			},
 			comparison: {
 				changed:
 					'Constraining the reply made question 5 readable as JSON. It also let Qwen choose an unrelated quote.',
@@ -48,13 +77,13 @@ export const spec: ExplainerSpec = {
 			title: 'Three different ways to fail',
 			prediction: {
 				question:
-					'The app can read both fields and recognises the lesson ID. Can it show the citation as verified?',
-				choices: ['Yes', 'Check the evidence first'],
-				answer: 1,
+					'The app can read both fields and recognises the lesson ID. What should it do next?',
+				choices: ['Check the quote against the lesson', 'Show the citation as verified'],
+				answer: 0,
 				why: 'One reply quoted a correct sentence but pointed to the wrong lesson. The app must check where the sentence came from and whether it answers this question.'
 			},
-			essential: `<p>Switch to <strong>question 1 about cache size</strong>. Both Intact and Free reply come from this question. This is a different free reply from the one about model versions.</p>
-<p>The braces group two named fields. Each value should be text in quotation marks. These rules are the <strong>schema</strong>. Try two deliberate edits. Remove a brace, then replace the quote with a number. Where does each check stop?</p>
+			essential: `<p>We’ve switched to the <strong>cache question</strong>. Start with <strong>Intact</strong>. Both recordings here answer this question.</p>
+<p>The braces group two named fields. Each value should be a <strong>string</strong>, which means text in quotes. These rules are the <strong>schema</strong>. Remove a brace, then replace the quote with a number. Where does each check stop?</p>
 <p>Try Free reply. This time the app can read the fields, but Qwen put a whole sentence where the lesson ID belongs.</p>`,
 			body: `<p>The braces enclose an object. Each field has a name and a value. Both values should be strings, pieces of text between quotation marks. That requirement is part of the <strong>schema</strong>, the rules for the data we expect.</p>
 <p>Try removing the closing brace. Then try putting a number in the quote field. Now look at the unmodified free reply. The value in its lesson field includes a whole sentence. Would that ID work?</p>`,

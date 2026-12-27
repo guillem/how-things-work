@@ -9,14 +9,12 @@
 	import { Readout, type StageProps } from '#lib/explainer/index.ts';
 	import {
 		STEP_LR,
-		applyStep,
 		backward,
 		cloneNet,
 		crossEntropy,
 		dataset,
 		forward,
-		gradient,
-		stepThrough
+		oneUpdate
 	} from '../network';
 	import { bands, dots, fix, outputGrid, zeroLine } from './shared';
 	import { Label } from '#lib/draw/index.ts';
@@ -25,21 +23,8 @@
 
 	const phase = $derived(String(step.hints?.phase ?? 'forward'));
 	const n = $derived(Math.max(0, Math.floor(Number(params.example) || 0)));
-	const state = $derived(stepThrough(n));
-	const net = $derived(state.net);
-	const ex = $derived(state.example);
-	const x = $derived([ex.x, ex.y]);
-	const y = $derived(ex.label);
-	const fw = $derived(forward(net, x));
+	const { net, example: ex, x, y, fw, p, loss, after } = $derived(oneUpdate(n));
 	const bw = $derived(backward(net, fw, y));
-	const p = $derived(fw.a[2][0]);
-	const loss = $derived(crossEntropy(fw.z[1][0], y));
-	const after = $derived.by(() => {
-		const next = cloneNet(net);
-		applyStep(next, gradient(next, [ex]), STEP_LR);
-		const f2 = forward(next, x);
-		return { net: next, chance: f2.a[2][0], loss: crossEntropy(f2.z[1][0], y) };
-	});
 	// The weight with the steepest slope for this example, and a finite-difference check of it.
 	const check = $derived.by(() => {
 		let best = { l: 1, idx: 0, g: 0 };
@@ -394,7 +379,7 @@
 		id="inset"
 		order={5}
 		label={phase === 'update' ? undefined : 'So far'}
-		value="{n} examples trained on"
+		value="{n} example{n === 1 ? '' : 's'} trained on"
 	>
 		<Label
 			anchor="start"
@@ -572,7 +557,11 @@
 			anchor="start"
 			x={40}
 			y={LABEL_Y + 92}
-			text="Next example: make this update and go on to the next point"
+			text={phase === 'forward'
+				? 'Next, trace the penalty back through the same connections.'
+				: phase === 'backward'
+					? 'Next, use the slopes to adjust the weights for this dot.'
+					: 'Next example applies this update and moves to another dot.'}
 			size={12}
 			muted
 		/>

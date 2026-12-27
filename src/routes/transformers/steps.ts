@@ -180,9 +180,10 @@ export const spec: ExplainerSpec = {
 			duration: 26,
 			controls: [query],
 			prediction: {
-				question: 'Can “it” use the key for “tired” when GPT-2 is reading from left to right?',
-				choices: ['Yes', 'No'],
-				answer: 1,
+				question:
+					'GPT-2 reads from left to right. When it reaches “it”, which word’s key can it already use?',
+				choices: ['“animal”', '“tired”'],
+				answer: 0,
 				why: '“Tired” comes later. Hiding later tokens lets us practise predicting them without giving away the answer.'
 			},
 			essential: `<p>Take the sentence about the animal. Each position makes three lists. A <strong>query</strong> is a request for clues. A <strong>key</strong> helps the model match a position to the request. A <strong>value</strong> carries the information it can take.</p>
@@ -228,7 +229,7 @@ export const spec: ExplainerSpec = {
 				why: 'It measures how much of the value for “animal” this head takes. The model will calculate next-token chances after the remaining layers.'
 			},
 			essential: `<p>Earlier we split 100% among possible <em>next tokens</em>. Here softmax splits 100% among the positions this head can read. The shares are called <strong>attention weights</strong>.</p>
-<p>Select “it”. “Animal” gets about 92% of this head’s mix. Move one step to “was”. What share comes from “animal” now?</p>`,
+<p>Select “it”. “Animal” gets about 92% of this head’s mix. Move to another token. Does “animal” still contribute the same share?</p>`,
 			body: `
 <p>A <dfn data-def="The function that turns a list of scores s into weights e^s / Σ e^s: all positive, adding up to 1, with the largest score getting the largest share.">softmax</dfn> turns the scores into weights: raise e to the power of each score and divide by the total. All weights are positive and they add up to 1.</p>
 <p>The exponential exaggerates differences. <strong>animal</strong> leads the next score by 3.2, and e<sup>3.2</sup> ≈ 24, so it takes 0.92 of the attention. ⟨start⟩ gets 0.04 and the rest share the remaining 0.04. These shares of a mix are called attention weights. They change with the input while the trained matrices stay fixed. A share of 0.92 here says how much of one value to use. The chance of writing “animal” next is a separate calculation. These are GPT-2’s actual shares: recomputed here from its q and k, they agree with the stored ones to within 0.003.</p>
@@ -238,6 +239,26 @@ export const spec: ExplainerSpec = {
 			id: 'mix',
 			chapter: 'operation',
 			title: 'Mix the values',
+			exercise: {
+				goal: 'Find the asking token where “animal” supplies between 70% and 75% of this head’s mix.',
+				hint: 'Start at “it” and move Token asking one place at a time towards the end of the sentence.',
+				check: ({ fq }) => {
+					const token = FEATURED_TOKENS[Number(fq)];
+					return token === 'was'
+						? {
+								ok: true,
+								message:
+									'At “was”, 71.2% comes from “animal”. The question changed while the sentence and learned weights stayed fixed.'
+							}
+						: {
+								ok: false,
+								message:
+									token === 'it'
+										? 'At “it”, the share is still above 90%. Try the next position.'
+										: 'Look for “animal” as the largest contributor, then check its share.'
+							};
+				}
+			},
 			comparison: {
 				changed:
 					'Moving from “it” to “was” changed the question this head asked. The share it took from “animal” fell from 92.2% to 71.2%.',

@@ -5,6 +5,7 @@
 	 * replayed in the order GPT-2 learned them (lowest rank first), every piece starting from
 	 * single bytes; below, the whole ladder of merges for the longest piece.
 	 */
+	import { onMount } from 'svelte';
 	import { Readout, type StageProps } from '#lib/explainer/index.ts';
 	import type { Bpe, Piece } from '../bpe';
 	import TextExamples from '#lib/draw/TextExamples.svelte';
@@ -13,7 +14,7 @@
 	import { monoWidth } from '#lib/draw/mono.ts';
 	import { useReadouts } from '#lib/explainer/readouts.svelte.ts';
 
-	let { step, t, params, reduced, setParam }: StageProps = $props();
+	let { step, t, params, reduced, setParam, firstPass }: StageProps = $props();
 
 	const phase = $derived(String(step.hints?.phase ?? 'tokens'));
 	const PRESETS = [
@@ -26,6 +27,9 @@
 		{ label: 'code', value: 'def add(a, b):\n    return a + b' }
 	];
 
+	onMount(() => {
+		if (firstPass && params.msg === undefined) setParam('msg', PRESETS[0].value);
+	});
 	const msg = $derived(message(params));
 
 	let bpe = $state<Bpe | null>(null);

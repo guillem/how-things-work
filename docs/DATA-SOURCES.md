@@ -1257,6 +1257,32 @@ prefix. All continue with “Gentlemen”. The line in the test text starts
 with “Good”. These three gaps illustrate differences in individual
 predictions. They do not measure which method performs better overall.
 
+### Two speakers, one training run
+
+The [training step](../src/routes/training-a-tiny-language-model/scenes/LoopScene.svelte)
+shows one of the first batch’s 1,024 predictions. In the default seeded run,
+window 31 of 32 starts at character offset 469,751 (counting from zero).
+The 28 characters `nt:\nI know not, sir.\n\nROMEO:` are the prefix.
+The next character is a line break. The diagram shows the last six
+characters for space. The full view also shows the four highest scores
+from the untrained model at that position.
+
+The replay evaluates the same prefixes before practice and after 100
+updates. No weights change during either reading.
+
+| Prefix ends with | Where the passage came from | Chance of a line break before | After |
+| ---------------- | --------------------------- | ----------------------------: | ----: |
+| `ROMEO:`         | First practice batch        |                          1.3% | 78.4% |
+| `BAPTISTA:`      | Held-out passage above      |                          1.3% | 85.8% |
+
+The [seeded run test](../e2e/training-a-tiny-language-model-model.e2e.ts)
+reconstructs the first batch and scores both prefixes at both checkpoints.
+It also checks that the full test passage is absent from the practice
+text. The model practised on many lines. This comparison cannot say how
+much the single example contributed to either change.
+
+### Questions and exercises
+
 The path diagram reuses the [SmolLM2 conversation](#from-the-first-conversation-to-a-fair-test)
 and [file metadata](#model-files-and-quantization). The icons describe the
 operations. Only the inputs, file dimensions and model predictions come from

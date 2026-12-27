@@ -3,6 +3,7 @@
 	import { lengthOf, lessonUrl, pathUrl } from './links';
 	import { opening, pathId, routeFor, selection, type Route } from './routes';
 	import Prediction from './Prediction.svelte';
+	import Exercise from './Exercise.svelte';
 	import Decisions from './Decisions.svelte';
 	import { byId, stops } from '#lib/paths.ts';
 	import { topicBySlug } from '#lib/topics.ts';
@@ -40,8 +41,27 @@
 {#if slug === 'agent-harnesses' && step.id === 'trace'}
 	<Decisions {route} />
 {/if}
+{#if slug === 'prompting-and-evaluation' && step.id === 'job'}
+	<div aria-live="polite">
+		{#if params.prompt === 'instruction'}
+			<p class="aside">
+				Now it blames an incomplete load. The reader gave us no evidence for that either. Generating
+				a reply also takes memory.
+			</p>
+		{:else if params.prompt === 'examples'}
+			<p class="aside">
+				<strong>Right label, weak tip.</strong> “Memory” sends the reader to the right lesson. The tip
+				just repeats the problem. A useful next step would be to check whether the weights and the KV
+				cache fit together.
+			</p>
+		{/if}
+	</div>
+{/if}
 {#if step.prediction}
 	<Prediction {...step.prediction} />
+{/if}
+{#if route?.id === 'essentials' && step.exercise}
+	<Exercise {...step.exercise} {params} {step} />
 {/if}
 {#if entry && slug === 'fine-tuning' && step.id === 'before' && params.reveal}
 	{#await import('./TuningCheck.svelte')}

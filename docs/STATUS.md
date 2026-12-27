@@ -12,6 +12,37 @@ has **215 explainers, 2,047 steps and 38 AI topics**. The
 has 31 stops and 247 steps in eight chapters, an estimated 8 h 5 min.
 All 22 earlier lessons keep their relative order and progress keys.
 
+### Practising in Essentials · on main, awaiting release
+
+The route still has 22 lessons and 100 steps. The other readings, optional
+lessons, URL fragments and separate bookmarks remain available.
+
+- A fresh two-neuron example keeps one dot through the forward pass,
+  backward pass and update. The [training replay](DATA-SOURCES.md#two-speakers-one-training-run)
+  separates the first practice batch from the held-out passage. The help
+  desk asks whether the reader supplied any evidence for “training” mode.
+- The shorter readings introduce the prompt, keep a chosen line across
+  reading changes, start with “The animal”, explain the revision and the
+  cost of rounding, identify the cache question and follow the selected
+  number of slots through the agent loop.
+- The 24 predictions have stable answer orders. The 18 two-choice questions
+  split 9 and 9. Each position is correct twice in the six three-choice
+  questions. The four closing cases remain separate.
+- [Fifteen optional exercises](AI-WALKTHROUGH.md#choose-a-route) check
+  the current experiment, including overfitting, cache space, a saved
+  fine-tuning checkpoint and a calculator repair. Editing a control clears
+  the verdict. Nothing new is stored between visits.
+
+On the local production build, Chrome Stable 159.0.8154.113 visited all
+100 steps by mouse at 1,366 px, keyboard at 390 px and touch emulation
+at 320 px. At each width we tried all 54 prediction choices, all 16
+help desk choices, all hints and all 22 comparisons. Reloading restored
+22 completed lessons. We solved all 15 exercises at 1,366 and 320 px
+and checked feedback on short screens in both orientations.
+
+The [next reader check](BACKLOG.md#beginner-readings) still needs a first-time
+learner. Browser tests can check the interactions and the evidence shown.
+
 ### Following one example through Essentials · v1.3.14
 
 [Essentials](https://guillem.github.io/how-things-work/?path=language-models&route=essentials)

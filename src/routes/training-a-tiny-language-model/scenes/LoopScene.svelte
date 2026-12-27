@@ -10,10 +10,10 @@
 	import { Readout, type StageProps } from '#lib/explainer/index.ts';
 	import { layout } from '../tiny-gpt';
 	import { configOf, DEFAULT, STEPS, TOKENS, batchOf, HEADS } from '../train';
-	import { guesses, passage } from '../runs';
+	import { practice, speakerBreaks } from '../runs';
 	import { int, pct, visible } from './shared';
 
-	let { t, reduced, firstPass }: StageProps = $props();
+	let { t, reduced, firstPass, params }: StageProps = $props();
 
 	const config = configOf(65, DEFAULT.width, DEFAULT.context);
 	const L = layout(config);
@@ -30,7 +30,7 @@
 	// ---- the cycle: forward 0–0.4, loss 0.4–0.5, backward 0.5–0.9, update 0.9–1
 	const u = $derived(reduced ? -1 : cycle(t, 8));
 	const stage = $derived(u < 0 ? -1 : u < 0.4 ? 0 : u < 0.5 ? 1 : u < 0.9 ? 2 : 3);
-	const lit = (i: number) => (stage < 0 || stage === i ? 1 : 0.4);
+	const lit = (i: number) => (stage < 0 || stage === i ? 1 : 0.78);
 
 	// the stack, bottom to top
 	const SX = 40;
@@ -68,49 +68,63 @@
 	const pulseColor = $derived(u < 0.45 ? 'var(--ttlm-forward)' : 'var(--ttlm-backward)');
 	const updateFlash = $derived(u >= 0.9 ? 1 - Math.abs((u - 0.95) / 0.05) : 0);
 
-	const window = Array.from(passage).slice(-13, -1);
-	// the trained model's four likeliest characters after this window (the last position)
-	const last = guesses[guesses.length - 1];
-	const probs = last.top[last.top.length - 1];
+	// The training diagram always shows the first update. The separate replay
+	// scores two fixed passages without sending any gradient back to the stack.
+	const window = Array.from(practice.prefix.slice(-6));
+	const after = $derived(params.replay === 'after');
+	const readings = $derived(speakerBreaks(after ? 100 : 0));
+	const takeaway = $derived(
+		after
+			? 'The pattern carries over to the unseen passage.'
+			: 'Both passages are scored with fixed weights.'
+	);
 
 	const stages = $derived([
 		{
 			title: '1  Forward',
 			lines: [
-				`${batchOf(DEFAULT.context)} windows of ${DEFAULT.context} characters go up the stack;`,
-				`every position predicts its next character`
+				`${batchOf(DEFAULT.context)} stretches of ${DEFAULT.context} characters go in.`,
+				'Guess the next character at every position.'
 			]
 		},
 		{
 			title: '2  Loss',
 			lines: [
-				firstPass ? 'Penalties for the real characters,' : '−ln p of each real next character,',
-				`averaged over all ${int(TOKENS)}`
+				firstPass
+					? 'Find the penalty for each guess.'
+					: 'Compute −ln p of each real next character.',
+				`Average all ${int(TOKENS)} penalties.`
 			]
 		},
 		{
 			title: '3  Backward',
-			lines: [`the gradient: how the loss changes`, `with each of the ${int(L.total)} weights`]
+			lines: [
+				firstPass ? 'Work backwards to find how each weight' : 'Find the gradient of the loss',
+				firstPass ? 'affects the average penalty.' : `with respect to all ${int(L.total)} weights.`
+			]
 		},
 		{
 			title: '4  Update',
 			lines: [
-				firstPass ? 'Take a small step' : 'AdamW moves every weight a little',
-				`downhill; repeat ${int(STEPS)} times`
+				firstPass
+					? 'Adjust the weights a little to reduce loss.'
+					: 'AdamW moves every weight a little downhill.',
+				`Repeat with fresh examples for ${int(STEPS)} steps.`
 			]
 		}
 	]);
-	const PX = 560;
-	const PW = 384;
+	const PX = 512;
+	const PW = 416;
 </script>
 
 <g>
 	<!-- the input characters -->
+	<Label x={SX + 12} y={IN_Y + 20} anchor="start" size={15} weight={650} text="Practice" />
 	{#each window as c, i (i)}
 		<rect
-			x={SX + 40 + i * 30}
+			x={SX + 116 + i * 36}
 			y={IN_Y}
-			width="26"
+			width="32"
 			height="28"
 			rx="4"
 			fill="var(--surface)"
@@ -118,24 +132,15 @@
 			opacity={lit(0)}
 		/>
 		<text
-			x={SX + 53 + i * 30}
-			y={IN_Y + 19}
+			x={SX + 132 + i * 36}
+			y={IN_Y + 20}
 			text-anchor="middle"
-			font-size="13"
+			font-size="17"
 			style:font-family="var(--font-mono)"
 			opacity={lit(0)}>{visible(c)}</text
 		>
 	{/each}
-	<Readout id="in">
-		<Label
-			x={SX + 40 + window.length * 30 + 8}
-			y={IN_Y + 19}
-			anchor="start"
-			size={11}
-			muted
-			text="… the last {DEFAULT.context} characters"
-		/>
-	</Readout>
+	<Label x={SX + SW - 12} y={IN_Y + 20} anchor="end" size={15} text="Next?" />
 
 	<!-- the stack -->
 	<line
@@ -215,29 +220,35 @@
 			/>
 		{/if}
 	{/each}
-	<!-- the probabilities of the 65 characters: the trained model's top four after this window -->
-	{#each probs as [c, p], i (i)}
-		<g opacity={lit(1)}>
-			<Label x={SX + 30 + i * 66} y={TOP + 44} anchor="start" size={13} mono text={visible(c)} />
-			<rect
-				x={SX + 46 + i * 66}
-				y={TOP + 44 - Math.max(1, p * 44)}
-				width="14"
-				height={Math.max(1, p * 44)}
-				fill="var(--ttlm-bar)"
-			/>
-			<Label
-				x={SX + 64 + i * 66}
-				y={TOP + 44}
-				anchor="start"
-				size={11}
-				muted
-				tabular
-				text={pct(p, true)}
-			/>
-		</g>
-	{/each}
-	<Label x={SX + SW - 14} y={TOP + 44} anchor="end" size={12} muted text="… of 65" />
+	<Label x={SX + SW / 2} y={26} size={16} weight={650} text="First practice batch" />
+	<rect
+		x={SX}
+		y={TOP - 16}
+		width={SW}
+		height={68}
+		rx={8}
+		fill="var(--surface)"
+		stroke="var(--border)"
+	/>
+	<Label
+		x={SX + SW / 2}
+		y={TOP + 8}
+		size={15}
+		weight={650}
+		text="The play starts a new line ↵   ·   chance {pct(practice.lineBreak[0])}"
+	/>
+	{#if firstPass}
+		<Label
+			x={SX + SW / 2}
+			y={TOP + 34}
+			size={14}
+			text="A low chance for the right answer means a big penalty."
+		/>
+	{:else}
+		{#each practice.topBefore as [c, p], i (i)}
+			<Label x={SX + 61 + i * 106} y={TOP + 35} size={13} mono text="{visible(c)} {pct(p)}" />
+		{/each}
+	{/if}
 	<rect
 		x={SX + 60}
 		y={LOSS_Y - 14}
@@ -253,7 +264,6 @@
 		y={LOSS_Y + 5}
 		size={13}
 		weight={650}
-		color="var(--ttlm-train)"
 		text={firstPass ? 'loss = average penalty' : 'loss: average −ln p(next character)'}
 	/>
 
@@ -262,24 +272,29 @@
 	{/if}
 
 	<!-- the training step -->
-	<Readout id="total" order={0} label="Weights" value={int(L.total)}>
+	<Readout
+		id="total"
+		order={0}
+		label="One training step"
+		value="{int(TOKENS)} guesses · {int(L.total)} weights"
+	>
 		<Label
 			x={PX}
-			y={64}
+			y={30}
 			anchor="start"
 			size={15}
 			weight={650}
-			text="One training step, {int(L.total)} weights"
+			text="One training step · {int(L.total)} weights"
 		/>
 	</Readout>
 	{#each stages as s, i (i)}
-		{@const y = 96 + i * 108}
+		{@const y = 48 + i * 86}
 		<g opacity={lit(i)}>
 			<rect
 				x={PX}
 				{y}
 				width={PW}
-				height="88"
+				height="76"
 				rx="10"
 				fill="var(--surface)"
 				stroke={stage === i
@@ -292,17 +307,79 @@
 			<Readout
 				id="stage{i}"
 				order={i + 1}
-				label={s.title.replace(/^\d\s+/, '')}
-				value={s.lines.join(' ')}
+				label={i === 3 ? 'Update' : undefined}
+				value={s.lines[0]}
 			>
 				{#snippet narrow()}
-					<Label x={PX + 24} y={y + 56} anchor="start" size={36} weight={650} text={s.title} />
+					<Label x={PX + 24} y={y + 50} anchor="start" size={36} weight={650} text={s.title} />
 				{/snippet}
-				<Label x={PX + 16} y={y + 26} anchor="start" size={14} weight={650} text={s.title} />
+				<Label x={PX + 16} y={y + 22} anchor="start" size={15} weight={650} text={s.title} />
 				{#each s.lines as line, j (j)}
-					<Label x={PX + 16} y={y + 50 + j * 18} anchor="start" size={12} text={line} />
+					<Label x={PX + 16} y={y + 44 + j * 18} anchor="start" size={14} text={line} />
 				{/each}
 			</Readout>
 		</g>
 	{/each}
+
+	<rect
+		x={PX}
+		y="406"
+		width={PW}
+		height="174"
+		rx="10"
+		fill="var(--surface)"
+		stroke="var(--border)"
+	/>
+	<Readout id="replay">
+		{#snippet narrow()}
+			<Label
+				x={PX + 16}
+				y={438}
+				anchor="start"
+				size={27}
+				weight={650}
+				text={after ? 'After 100 updates' : 'Before practice'}
+			/>
+		{/snippet}
+		<Label
+			x={PX + 16}
+			y={433}
+			anchor="start"
+			size={16}
+			weight={650}
+			text="Chance of ↵ · {after ? 'after 100 updates' : 'before practice'}"
+		/>
+	</Readout>
+	{#each readings as row, i (row.role)}
+		{@const y = 467 + i * 60}
+		{@const color = i ? 'var(--ttlm-val)' : 'var(--ttlm-train)'}
+		<Readout
+			id="chance{i}"
+			order={i - 2}
+			label="{row.role} · {row.speaker}"
+			value="{pct(row.chance)} line break"
+			note={i === 1 ? takeaway : undefined}
+			{color}
+		>
+			{#snippet narrow()}
+				<Label x={PX + 16} {y} anchor="start" size={24} text={row.speaker} />
+				<Label x={PX + PW - 16} {y} anchor="end" size={24} tabular text={pct(row.chance)} />
+			{/snippet}
+			<Label x={PX + 16} {y} anchor="start" size={15} text="{row.role} · {row.speaker}" />
+			<Label
+				x={PX + PW - 16}
+				{y}
+				anchor="end"
+				size={16}
+				weight={650}
+				tabular
+				text={pct(row.chance)}
+			/>
+		</Readout>
+		<rect x={PX + 16} y={y + 10} width={PW - 32} height="14" rx="3" fill="var(--border)" />
+		<rect x={PX + 16} y={y + 10} width={(PW - 32) * row.chance} height="14" rx="3" fill={color} />
+	{/each}
+	<Readout id="takeaway">
+		<Label x={PX + 16} y={571} anchor="start" size={13} text={takeaway} />
+	</Readout>
 </g>

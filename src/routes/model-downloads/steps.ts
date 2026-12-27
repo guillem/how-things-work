@@ -1,6 +1,7 @@
 import type { ExplainerSpec } from '#lib/explainer/index.ts';
 import { conversion, original } from '#lib/local-model/smol.ts';
 import { preview, download, run } from '#lib/local-model/commands.ts';
+import { match } from './hub';
 
 export const spec: ExplainerSpec = {
 	slug: 'model-downloads',
@@ -40,6 +41,30 @@ export const spec: ExplainerSpec = {
 			id: 'match',
 			chapter: 'choose',
 			title: 'Match the files to the program',
+			exercise: {
+				goal: 'Get Transformers to show Ready with the publisher’s files, without importing a GGUF.',
+				hint: 'The weights need a description of the model and a way to turn your text into tokens.',
+				check: ({ runtime, pack }) => {
+					const saved = match(String(runtime), String(pack));
+					if (runtime !== 'hf')
+						return {
+							ok: false,
+							message:
+								'First choose Transformers as the program. Each program expects its own set of files.'
+						};
+					if (saved.result === 'Ready')
+						return {
+							ok: true,
+							message: `These ${saved.files} files include the weights, settings and tokenizer. For the next step we’ll switch back to the single GGUF for llama.cpp.`
+						};
+					return {
+						ok: false,
+						message: saved.gguf
+							? 'That file needs a separate import. Find the original set.'
+							: 'The weights are here, but the settings and tokenizer are missing.'
+					};
+				}
+			},
 			scene: 'hub',
 			essential: `<p>The program that runs a model is its <strong>runtime</strong>. It needs the learned numbers (weights), instructions for connecting them and a tokenizer to turn text into IDs.</p>
 <p>Try both programs. Transformers, a software library, usually reads several files. For llama.cpp one <strong>GGUF</strong> file can hold all three parts. We’ll follow the smaller version marked <strong>Q4_0</strong>.</p>`,
@@ -78,7 +103,7 @@ export const spec: ExplainerSpec = {
 			essential: `<p>Compare the <strong>91.9 MB Q4_0 file</strong> with the whole collection. A preview checks how much is missing without saving the weights. You can finish every exercise here in your browser.</p>
 <p><strong>Optional terminal setup.</strong> In a Mac or Linux terminal (or WSL on Windows), open a writable folder on your chosen drive. Use that same folder through the last command.</p>
 <p>Check <code>hf version</code> for the downloader and <code>llama-cli --help</code> for the program that will run the model. Expect a version and a help page. If a command is missing, see the installation instructions for <a href="https://huggingface.co/docs/huggingface_hub/guides/cli">hf</a> or <a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a> first.</p>
-<p>The preview below contacts Hugging Face. The commands keep their download cache under <code>hf-cache</code> in this folder.</p>`,
+<p>The preview below contacts Hugging Face. The long number after <code>--revision</code> asks for this exact version, even if the publisher releases a newer one. The commands keep their download cache under <code>hf-cache</code> in this folder.</p>`,
 			body: `<p>Our target is <strong>one Q4_0 file</strong>. Compare it with the whole conversion repository. The long revision ID pins a particular snapshot, even if the publisher changes the default branch.</p>
 <p>Trying it yourself is optional. In a Mac or Linux terminal with the <a href="https://huggingface.co/docs/huggingface_hub/guides/cli">hf tool</a> installed, start in a writable folder on your chosen drive. Stay there for the next commands. This preview contacts the Hub and reports how much is missing. It leaves the weights on the Hub.</p>`,
 			command: { label: 'Preview · POSIX shell', text: preview },
@@ -92,9 +117,9 @@ export const spec: ExplainerSpec = {
 			scene: 'transfer',
 			prediction: {
 				question:
-					'You saved only Q4_0. You go offline and request Q8_0 from the same repository. Can the download cache supply it?',
-				choices: ['Yes', 'No'],
-				answer: 1,
+					'You saved only Q4_0. You go offline and request Q8_0 from the same repository. What will the download cache do?',
+				choices: ['Report the file missing', 'Use Q4_0 in its place', 'Convert it to Q8_0'],
+				answer: 0,
 				why: 'These are two different files. The cache can reuse the saved Q4_0 file offline. Try both requests on the next screen.'
 			},
 			essential: `<p>Slide the link speed. A <strong>bit</strong> is a 0 or a 1. Eight bits make a <strong>byte</strong>. At 100 million bits per second, the 91.9 million bytes in Q4_0 take about 7.4 seconds to transfer.</p>

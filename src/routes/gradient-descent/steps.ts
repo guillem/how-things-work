@@ -1,4 +1,5 @@
 import type { Control, ExplainerSpec } from '#lib/explainer/index.ts';
+import { fmt, setup } from './scenes/shared';
 
 /** Learning rates offered by the sliders (log-like spacing, round values at the limits). */
 const LR_VALUES = [
@@ -136,10 +137,27 @@ export const spec: ExplainerSpec = {
 			id: 'gradient',
 			chapter: 'landscape',
 			title: 'Which way is downhill? The gradient',
+			exercise: {
+				goal: 'Find a line with a loss below 0.5. Move the point on the map with a finger, mouse or arrow keys.',
+				hint: 'Move towards the centre of the rings. Raising the map only changes the view.',
+				check: (params, step) => {
+					const { land, start } = setup(step, params);
+					const loss = fmt(land.f(...start));
+					return Number(loss) < 0.5
+						? {
+								ok: true,
+								message: `Loss is ${loss}. You changed the line while keeping the same 21 measurements.`
+							}
+						: {
+								ok: false,
+								message: `Loss is ${loss}. Try a short move along the downhill arrow. Check which way the number moves.`
+							};
+				}
+			},
 			scene: 'descent',
 			hints: { phase: 'gradient', land: 'line', left: 'surface' },
 			duration: 20,
-			essentialControls: [
+			controls: [
 				{
 					type: 'range',
 					id: 'lift',
@@ -154,7 +172,7 @@ export const spec: ExplainerSpec = {
 			],
 			essential: `<p>Imagine standing on the map. Slide back to <strong>Flat</strong>, then raise it slowly. Lift each point according to its loss. Lines with bigger errors rise higher. The best line sits at the bottom of the bowl.</p>
 <p>The line’s tilt is one setting. The bowl’s slope tells us how quickly the loss changes as we adjust the settings. The steepest uphill direction and its steepness form the <strong>gradient</strong>.</p>
-<p>Move the point on the right a little way along the solid downhill arrow. What happens to your line and its loss?</p>`,
+<p>Move the point a little way along the solid downhill arrow. What happens to your line and its loss? Open “Go deeper” below to see the maths for the same point.</p>`,
 			comparison: {
 				changed:
 					'Raising the map made the errors visible as heights. Moving the point on the map picked a different line and changed its error.',

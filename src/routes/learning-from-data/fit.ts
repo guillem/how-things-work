@@ -122,6 +122,16 @@ export function fitPolynomial(points: readonly Point[], degree: number, ridge = 
 	return { degree, coefficients: c, predict };
 }
 
+/** Include the reader's dragged dots when comparing two fits of the same trail. */
+export function trail(seed: number, raw: unknown) {
+	const moved = parseMoved(raw, seed);
+	const points = makeData(21, 0.15, seed).map((p) => ({ ...p, ...moved[p.id] }));
+	return { moved, points };
+}
+
+export const showError = (v: number) =>
+	v >= 10 ? v.toFixed(1) : v >= 0.01 ? v.toFixed(3) : v >= 0.0001 ? v.toFixed(4) : '< 0.0001';
+
 /** Mean squared error of a model on points (0 for no points). */
 export function mse(model: Model, points: readonly Point[]) {
 	if (!points.length) return 0;

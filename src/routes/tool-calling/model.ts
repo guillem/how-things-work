@@ -21,11 +21,11 @@ export function trial(n: number) {
 	};
 }
 
-export function simulate(budget: number, repeat: boolean) {
+export function simulate(budget: number, repeat: boolean, row = example) {
 	// Replay one real request. Only the repeated requests are simulated.
 	const results: number[] = [];
 	while (results.length < Math.min(4, Math.floor(budget))) {
-		const value = calculate(example.call.text, example.slots);
+		const value = calculate(row.call.text, row.slots);
 		if ('error' in value) return { results, stopped: 'Invalid call' };
 		results.push(value.MiB);
 		if (!repeat) return { results, stopped: 'Answered' };

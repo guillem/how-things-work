@@ -28,7 +28,7 @@
 	import { Handle, clamp, smoothstep, type Point } from '#lib/draw/index.ts';
 	import { useReadouts } from '#lib/explainer/readouts.svelte.ts';
 	import { Readout, type StageProps } from '#lib/explainer/index.ts';
-	import { fitPolynomial, makeData, mse, parseMoved, truth, type Model } from '../fit';
+	import { fitPolynomial, trail, mse, showError as fmt, truth, type Model } from '../fit';
 
 	let { step, t, params, setParam, reduced }: StageProps = $props();
 
@@ -104,9 +104,7 @@
 
 	// ---- data -----------------------------------------------------------------------
 	const seed = $derived(1 + Number(params.fresh ?? 0));
-	const base = $derived(makeData(21, 0.15, seed));
-	const moved = $derived(parseMoved(params.pts, seed));
-	const points = $derived(base.map((p) => ({ ...p, ...(moved[p.id] ?? {}) })));
+	const { moved, points } = $derived(trail(seed, params.pts));
 	const train = $derived(points.filter((p) => !p.test));
 	const held = $derived(points.filter((p) => p.test));
 
@@ -318,8 +316,6 @@
 	);
 
 	// ---- text ---------------------------------------------------------------------------------
-	const fmt = (v: number) =>
-		v >= 10 ? v.toFixed(1) : v >= 0.01 ? v.toFixed(3) : v >= 0.0001 ? v.toFixed(4) : '< 0.0001';
 	const two = (v: number) => minus((Math.abs(v) < 0.005 ? 0 : v).toFixed(2));
 	const equation = $derived.by(() => {
 		const [b, a] = lineFit.coefficients;

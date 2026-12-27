@@ -1,6 +1,7 @@
 import type { Control, ExplainerSpec } from '#lib/explainer/index.ts';
 import { countryControl, example } from '#lib/local-model/replay.ts';
 import { runTurn } from '#lib/local-model/commands.ts';
+import { reply } from './inference';
 
 const decision: Control = {
 	type: 'range',
@@ -100,8 +101,8 @@ export const spec: ExplainerSpec = {
 			},
 			prediction: {
 				question:
-					'Both replies have reached a period at token seven. If we allow one more token, must both runs stop with an end marker?',
-				choices: ['Yes', 'No'],
+					'Both replies reach a period at token seven. What do you expect at token eight in these recordings?',
+				choices: ['Both choose an end marker', 'Only one chooses an end marker'],
 				answer: 1,
 				why: 'The period is ordinary text. At token eight Japan gets an end marker. France starts another sentence. Compare the two limits on the next screen.'
 			},
@@ -156,7 +157,37 @@ export const spec: ExplainerSpec = {
 			chapter: 'end',
 			scene: 'decode',
 			title: 'Did it finish or run out of tokens?',
-			essential: `<p>Give each question seven tokens. Both answers end in a period, but both hit the limit. Raise it to eight. Japan stops with an invisible end marker. France starts another sentence.</p>
+			exercise: {
+				goal: 'Find the smallest token limit that lets the Japan reply reach its end marker.',
+				hint: 'Start at the period. Watch the reason for stopping as you increase the limit one piece at a time.',
+				check: ({ country, limit }) => {
+					if (country !== 'japan')
+						return {
+							ok: false,
+							message:
+								'You’re looking at France. Switch the question to Japan and keep the same limit for comparison.'
+						};
+					const run = reply(country, Number(limit));
+					if (!run.ended)
+						return {
+							ok: false,
+							message:
+								'The app ran out of tokens. A period can end a sentence while the model still has more to write.'
+						};
+					if (run.ids.length < Number(limit))
+						return {
+							ok: false,
+							message:
+								'The model stopped before using its allowance. Lower the limit until there are no spare tokens.'
+						};
+					return {
+						ok: true,
+						message:
+							'Seven visible pieces and one end marker used all eight choices. Try France at eight to see a different outcome.'
+					};
+				}
+			},
+			essential: `<p>Give each question seven tokens. Both answers end in a period, but both hit the limit. Watch the stopping reason as you give the model room for another choice.</p>
 <p><strong>Optional offline run.</strong> Use the same terminal folder where you <a href="../model-downloads/?route=essentials#transfer">saved Q4_0</a>. Check <code>hf version</code> and <code>llama-cli --help</code> first. If either fails, revisit <a href="../model-downloads/?route=essentials#preview">tool setup</a>.</p>
 <p>The command follows your settings. It finds the file offline, then runs one turn on your CPU. If the file is missing, check the folder and repeat the save online. With France and eight tokens, our reply begins “The capital of France is Paris.” Other builds may give different answers.</p>`,
 			body: `<p>Give each question seven tokens. Both answers end in a period, but both runs hit the limit. Raise it to eight. Japan stops with an invisible end marker. France starts another sentence. A period alone can’t tell you why a run ended.</p>

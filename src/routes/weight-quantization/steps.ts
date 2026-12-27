@@ -1,6 +1,6 @@
 import type { Control, ExplainerSpec } from '#lib/explainer/index.ts';
 import { conversion } from '#lib/local-model/smol.ts';
-import { choices } from './rounding';
+import { choices, decoded, precision } from './rounding';
 
 const bits: Control = {
 	type: 'select',
@@ -35,8 +35,8 @@ export const spec: ExplainerSpec = {
 			title: 'Fewer places to land',
 			prediction: {
 				question:
-					'Round two different weights to the same ruler mark. Can you tell which original you had from that code and scale alone?',
-				choices: ['Always', 'No'],
+					'Two different weights round to the same mark on the same ruler. What can we recover from the code and scale?',
+				choices: ['Two original values', 'One shared value'],
 				answer: 1,
 				why: 'Both now have the same code. The scale puts the mark back on the ruler, but the original differences are gone.'
 			},
@@ -93,6 +93,29 @@ export const spec: ExplainerSpec = {
 			chapter: 'read',
 			scene: 'block',
 			title: 'Recover a number and measure the miss',
+			exercise: {
+				goal: 'Find a negative weight that became zero in the Q4_0 file.',
+				hint: 'Check the original sign and the file reading. Try columns near 20. The practice ruler has its own rounding rules.',
+				check: ({ column }) => {
+					const { source, value } = decoded[Number(column)];
+					if (value !== 0)
+						return {
+							ok: false,
+							message:
+								'The file still gives a nonzero value here. Move the column slider to find a zero.'
+						};
+					if (source >= 0)
+						return {
+							ok: false,
+							message:
+								'You found a zero, but the original was positive. Look for an original with a minus sign.'
+						};
+					return {
+						ok: true,
+						message: `Column ${column} went from ${precision(source)} to zero. Several different weights can end up at that same mark.`
+					};
+				}
+			},
 			essentialControls: [{ ...bits, label: 'Practice ruler only' }, column],
 			comparison: {
 				changed:
@@ -100,9 +123,9 @@ export const spec: ExplainerSpec = {
 				fixed:
 					'We read the same position in the same query table. Moving the practice ruler leaves those saved bytes alone.'
 			},
-			essential: `<p>Compare the <strong>same weight</strong> on the practice ruler and in the Q4_0 file. The file uses all 16 codes. Code 8 means zero. Subtract eight from the code and multiply by the group’s scale to read a weight.</p>
-<p>At column 4, code 0 means −8 steps. This group’s scale is negative, so the result is positive. About <strong>1.17 becomes 1.09</strong>. At column 20 a small negative weight becomes zero.</p>
-<p>Change the practice ruler’s bits. Can that change the file you already downloaded?</p>`,
+			essential: `<p>Rounding can change the scores for the next token. To see whether it matters, compare replies to the same questions.</p>
+<p>Look at the <strong>same weight</strong> on the practice ruler and in the Q4_0 file. At column 4, about <strong>1.17 becomes 1.09</strong> in the file. Change the ruler’s bits. Which reading stays fixed?</p>
+<p>Open “Go deeper” below for the arithmetic or <a href="./#dot">compare two sums</a> using the same inputs and different versions of the weights.</p>`,
 			body: `<p>The decoder subtracts eight from the code and multiplies by the block’s scale. This particular scale is negative. At column 4, zero becomes −8 and two negatives multiply to give <strong>1.091796875</strong>. The original was 1.171875.</p>
 <p>Compare column 20. Code 8 gives zero for any scale. Move past 31 to see a new block. Several original numbers can map to the same code, so unpacking can’t restore the lost detail.</p>`,
 			notes: `<p>These are the first two blocks of <strong>blk.0.attn_q.weight</strong> in the <a href="https://huggingface.co/${conversion.repo}/tree/${conversion.revision}">bartowski conversion</a> of SmolLM2-135M-Instruct. The scales are half-precision floats. We follow the <a href="https://github.com/ggml-org/llama.cpp/blob/7b923e60a/ggml/src/ggml-quants.c">GGML Q4_0 decoder</a>. Other formats use different layouts and may store offsets as well.</p>`,

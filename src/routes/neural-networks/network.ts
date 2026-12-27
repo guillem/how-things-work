@@ -515,3 +515,23 @@ export function stepThrough(n: number): { net: Net; example: Example } {
 	}
 	return { net: stepNets[n], example: ex(n) };
 }
+
+/** Recheck the same dot after the update, before moving on to the next one. */
+export function oneUpdate(n: number) {
+	const { net, example } = stepThrough(n);
+	const x = [example.x, example.y];
+	const y = example.label;
+	const fw = forward(net, x);
+	const next = stepThrough(n + 1).net;
+	const updated = forward(next, x);
+	return {
+		net,
+		example,
+		x,
+		y,
+		fw,
+		p: fw.a[2][0],
+		loss: crossEntropy(fw.z[1][0], y),
+		after: { net: next, chance: updated.a[2][0], loss: crossEntropy(updated.z[1][0], y) }
+	};
+}

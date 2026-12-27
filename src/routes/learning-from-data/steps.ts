@@ -1,4 +1,5 @@
 import type { Control, ExplainerSpec } from '#lib/explainer/index.ts';
+import { errorCurve, showError, trail } from './fit';
 
 const degree: Control = {
 	type: 'range',
@@ -113,9 +114,9 @@ export const spec: ExplainerSpec = {
 			controls: [fresh],
 			prediction: {
 				question:
-					'A bendier curve fits the practice dots more closely. Will it always predict new dots better?',
-				choices: ['Always', 'It can get worse'],
-				answer: 1,
+					'A bendier curve fits the practice dots more closely. Which dots should we use to check how well it predicts new measurements?',
+				choices: ['Dots we kept aside', 'Dots it practised on'],
+				answer: 0,
 				why: 'A curve can follow random bumps in the examples. On the next screen, compare the hollow dots with the solid ones.'
 			},
 			essential: `<p>Look at the gap between each dot and the line. A big gap makes a big square. The average area of the squares gives us one number to improve, called the <strong>loss</strong>. Here, a smaller number means closer predictions.</p>`,
@@ -155,6 +156,40 @@ export const spec: ExplainerSpec = {
 			id: 'test',
 			chapter: 'test',
 			title: 'Keep some examples back',
+			exercise: {
+				goal: 'Find a curve that beats degree 3 on the solid dots but does worse on the hollow dots.',
+				hint: 'Start at 3 and try a much more flexible curve. Compare both errors with the ones at 3.',
+				check: ({ fresh, pts, degree: d }) => {
+					const { points } = trail(1 + Number(fresh), pts);
+					const scores = errorCurve(
+						points.filter((p) => !p.test),
+						points.filter((p) => p.test),
+						degree.max
+					);
+					const base = scores[3];
+					const matches = (v: typeof base) =>
+						v.train < base.train &&
+						v.test > base.test &&
+						showError(v.train) !== showError(base.train) &&
+						showError(v.test) !== showError(base.test);
+					const now = scores[Number(d)];
+					if (matches(now))
+						return {
+							ok: true,
+							message: `Training error fell from ${showError(base.train)} to ${showError(now.train)}, but test error rose from ${showError(base.test)} to ${showError(now.test)}. That’s overfitting.`
+						};
+					if (!scores.some(matches))
+						return {
+							ok: false,
+							message:
+								'None of these curves shows both changes on this trail. Choose New examples and try the new dots.'
+						};
+					return {
+						ok: false,
+						message: `At degree 3 the training error is ${showError(base.train)} and the test error is ${showError(base.test)}. Look for a lower first number and a higher second one.`
+					};
+				}
+			},
 			scene: 'fit',
 			hints: { phase: 'test' },
 			duration: 20,

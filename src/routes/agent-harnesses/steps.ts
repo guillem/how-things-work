@@ -1,4 +1,5 @@
 import type { Control, ExplainerSpec } from '#lib/explainer/index.ts';
+import { runTests, validUnits } from './workshop.ts';
 import {
 	factors,
 	version,
@@ -107,8 +108,8 @@ export const spec: ExplainerSpec = {
 			title: 'Can Qwen change a file?',
 			prediction: {
 				question:
-					'Qwen reports 90 MiB for 4,096 slots after the write. Is that enough to keep the edited file?',
-				choices: ['Keep it', 'Run the file first'],
+					'Qwen reports 90 MiB for 4,096 slots after the write. How should the harness decide whether to keep the edited file?',
+				choices: ['Check the reported number', 'Run the edited file'],
 				answer: 1,
 				why: 'The message and the edited program can disagree. Test the file on the same input and compare its output with the known result.'
 			},
@@ -122,8 +123,38 @@ export const spec: ExplainerSpec = {
 			chapter: 'repair',
 			scene: 'tests',
 			title: 'Does the edited file work?',
+			exercise: {
+				goal: 'Repair the calculator with Your edit. Pass all three tests and make both unit labels accurate.',
+				hint: 'A slot costs 22.5 KiB. One MiB contains 1,024 KiB. Check the divisor even if all three totals are right.',
+				check: ({ file, slots, rate, unit }) => {
+					if (file !== 'mine')
+						return {
+							ok: false,
+							message:
+								'Choose Your edit to try your own numbers in the browser. The recorded files stay unchanged.'
+						};
+					const constants = version(example(Number(slots)), file, Number(rate), Number(unit));
+					const failure = runTests(constants).find((test) => !test.pass);
+					if (failure)
+						return {
+							ok: false,
+							message: `For ${number(failure.slots)} slots, your calculator gives ${number(failure.got)} MiB. The target is ${number(failure.want)} MiB. Check the cost per slot and the conversion.`
+						};
+					if (!validUnits(constants))
+						return {
+							ok: false,
+							message:
+								'The totals pass because the ratio is right. Both labels still give the wrong quantities. Check each unit separately.'
+						};
+					return {
+						ok: true,
+						message:
+							'All three totals and both units check out. Your calculation gives 90 MiB at 4,096 slots. The test verifies what the file computes.'
+					};
+				}
+			},
 			essential: `<p>Choose 4,096 slots and Qwen’s edit. The reply reported <strong>90 MiB</strong>. The edited calculator actually gives <strong>92.16 MiB</strong>. It uses 22.5 KiB per slot but divides by 1,000.</p>
-<p>Choose <strong>Your edit</strong>. Set 22.5 KiB per slot and change the divisor to 1,024 KiB per MiB. Check all three test results. Then go back to Qwen’s edit and try the 8,192-slot question.</p>`,
+<p>Choose <strong>Your edit</strong> to change the calculation in the browser. Compare the three results with the expected amounts. Then go back to Qwen’s edit and try the 8,192-slot question.</p>`,
 			body: `<p>Compare the original with Qwen’s approved edit. We ran the actual JavaScript file with three slot counts. Each result must match the independent calculator.</p>
 <p>At 4,096, Qwen fixed the cost per slot but left 1,000 in the conversion. Select <strong>Your edit</strong>. Try 22.5 KiB per slot and 1,024 KiB per MiB. What happens to all three tests?</p>
 <p>Return to <strong>Qwen’s edit</strong> and choose the 8,192-slot question. The model proposed a different patch.</p>`,

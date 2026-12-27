@@ -151,10 +151,29 @@ export const spec: ExplainerSpec = {
 			id: 'tokens',
 			chapter: 'tokens',
 			title: 'Text is cut into tokens',
+			exercise: {
+				goal: 'Edit the text so “animal” is the only token and its ID is different from 5044.',
+				hint: 'A space at the very start still counts. Check for the ␣ mark.',
+				check: ({ msg }) => {
+					if (msg === 'animal')
+						return {
+							ok: true,
+							message:
+								'GPT-2 uses 41607 for “animal” on its own. Removing the space changed which row it reads.'
+						};
+					return {
+						ok: false,
+						message:
+							String(msg).trim() === 'animal'
+								? 'The letters are right. There’s still a space or line break next to them.'
+								: 'Keep just the six lowercase letters. Look at the pieces above as you edit.'
+					};
+				}
+			},
 			scene: 'tokens',
 			hints: { phase: 'tokens' },
 			duration: 24,
-			essential: `<p>Choose <strong>The animal</strong>. GPT-2 splits it into two pieces called tokens. The space before “animal” travels with the word. Try removing “The” and the space. Does the ID stay the same?</p>
+			essential: `<p>GPT-2 splits <strong>The animal</strong> into two pieces called tokens. The space before “animal” travels with the word. The ␣ mark shows where the space is.</p>
 <p>For “␣animal”, ID <strong>5044</strong> tells GPT-2 to read row 5044. The row contains 768 learned numbers. A bigger ID tells us nothing about meaning or likelihood.</p>`,
 			body: `
 <p>A <dfn data-def="A program that gives a probability to every possible next piece of text, given the text so far. Large language models are neural networks with billions of learned numbers.">language model</dfn> does not read letters or words. It reads <dfn data-def="A piece of text from a fixed list, the vocabulary: a common word with its leading space, part of a rarer word, a number or part of one, a punctuation mark or a single byte.">tokens</dfn>, pieces of text from a fixed list of 50,257, and each token is just a number, its position in that list.</p>

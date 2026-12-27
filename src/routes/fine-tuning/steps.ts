@@ -1,6 +1,12 @@
 import type { Control, ExplainerSpec } from '#lib/explainer/index.ts';
-import { testControl, measureControl, system } from '#lib/local-assistant/routing.ts';
-import { pairControl, epochControl, lookControl, tokenControl } from './model.ts';
+import {
+	checks,
+	items,
+	testControl,
+	measureControl,
+	system
+} from '#lib/local-assistant/routing.ts';
+import { pairControl, epochControl, lookControl, tokenControl, snapshot } from './model.ts';
 const reveal: Control = {
 	type: 'toggle',
 	id: 'reveal',
@@ -61,9 +67,9 @@ export const spec: ExplainerSpec = {
 			title: 'Which predictions earn a correction?',
 			prediction: {
 				question:
-					'The first practice token “Memory” becomes much more likely. Does that tell us how many new questions will be routed correctly?',
-				choices: ['Yes', 'We still need the test'],
-				answer: 1,
+					'The first practice token “Memory” becomes much more likely. Which improvement does that show?',
+				choices: ['A better guess on this example', 'A better score on unseen questions'],
+				answer: 0,
 				why: 'For this example the chance rose from 0.18% to 94.57%. That measures a token the model practised. We kept 15 other questions away from training.'
 			},
 			body: `<p>The instruction and question give context. We score each token of the answer, including its end marker. Slide to a token. The model gets the correct earlier pieces as clues, even if it would have guessed something else.</p>
@@ -76,6 +82,32 @@ export const spec: ExplainerSpec = {
 			chapter: 'learn',
 			scene: 'training',
 			title: 'What changed after one pass?',
+			exercise: {
+				goal: 'Find a saved reply with the right format but the wrong lesson for this reader.',
+				hint: 'Look for a label, a vertical bar and a tip. The question is about what fits in memory.',
+				check: ({ epoch }) => {
+					const score = checks(snapshot(Number(epoch)).demo, items[0].label);
+					if (!score.format)
+						return {
+							ok: false,
+							message:
+								'The starting model gives an explanation. Look for an update that uses the requested format.'
+						};
+					if (score.route)
+						return {
+							ok: false,
+							message:
+								'Memory is the right lesson. Try an earlier saved version and check the first word again.'
+						};
+					return {
+						ok: true,
+						message:
+							'After one pass, the model chose Files in the right format. After two, it chose Memory. We still need to test on other questions.'
+					};
+				}
+			},
+			essential: `<p>We took four examples at a time, measured the loss and nudged the adjustable weights. Twenty updates covered all 80 examples once. One pass is an <strong>epoch</strong>.</p>
+<p>Compare the real replies from zero, one and two passes. The question and instruction stay fixed. Did the model learn the format and the right label at the same time?</p>`,
 			body: `<p>We took four examples at a time. For each group the training program measured the loss and nudged the adjustable weights in a direction that should reduce it. Twenty updates covered all 80 examples once. One pass is an <strong>epoch</strong>.</p>
 <p>Move from zero to one pass. The model learned the format and chose Files. After two it chose Memory. Try the later recordings. Can this one question tell you when to stop?</p>`,
 			notes: `<p>We saved a <strong>checkpoint</strong>, a copy of the adjustable weights, at each marked pass. The original weights stayed fixed. We trained a LoRA adapter using the AdamW optimizer. The next lesson opens the adapter.</p>`,
@@ -88,8 +120,8 @@ export const spec: ExplainerSpec = {
 			title: 'When is more practice too much?',
 			prediction: {
 				question:
-					'Suppose we try every saved version on the last 15 questions and report only the best result. Can we trust that score on new questions?',
-				choices: ['Yes, no weights changed', 'No, we used the test to choose'],
+					'We try every saved version on the last 15 questions and report the best score. What did those questions become?',
+				choices: ['An independent final test', 'Another way to choose the model'],
 				answer: 1,
 				why: 'A lucky result could win. We used the ten validation questions to choose two passes and kept the final 15 for an independent check.'
 			},

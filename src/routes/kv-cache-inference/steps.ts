@@ -83,8 +83,8 @@ export const spec: ExplainerSpec = {
 			controls: [rewrite],
 			prediction: {
 				question:
-					'A new character arrives at the end. Could the earlier positions have used that new character?',
-				choices: ['Yes', 'No'],
+					'A new character appears at the end. What happens when the model reads the earlier positions again?',
+				choices: ['They can use the new character', 'They still see only their past and present'],
 				answer: 1,
 				why: 'Each position can see only itself and what came before. Its keys and values can be reused as long as that beginning stays the same.'
 			},

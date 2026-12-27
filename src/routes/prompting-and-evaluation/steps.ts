@@ -20,14 +20,14 @@ export const spec: ExplainerSpec = {
 			scene: 'trial',
 			prediction: {
 				question:
-					'Try one of the real practice questions. “How does the app mark a system message?” Which label fits?',
-				choices: ['Memory', 'Chat', 'Files'],
-				answer: 1,
-				why: 'Example 33 is labelled Chat. A chat template marks who is speaking. The topic here is how the app formats the message.'
+					'With “No task”, the reply blames “training” mode. What can we conclude from the reader’s question alone?',
+				choices: ['Training caused it', 'The download failed', 'The cause is still unclear'],
+				answer: 2,
+				why: 'The model guessed a cause without evidence. Even when it only writes a reply, the weights and the KV cache need memory. Check how much room each needs on this laptop.'
 			},
 			essential: `<p>The help desk starts a new experiment with the <strong>original SmolLM2</strong>. We’ll use that same starting model for prompting and fine-tuning. The rounded Q4_0 file stays on your laptop.</p>
 <p>Route a reader to one lesson. <strong>Files</strong> covers downloading and loading, <strong>Memory</strong> covers what fits, <strong>Chat</strong> covers message formatting, <strong>Bits</strong> covers rounding and <strong>Other</strong> covers everything else.</p>
-<p>Try the question alone, then add the instruction, then five examples. Can you get a label, a vertical bar and a useful tip?</p>`,
+<p>Start with <strong>No task</strong>. Check the claim in the reply below. Then add the instruction and five examples. Can you get a label, a vertical bar and a useful tip?</p>`,
 			body: `<p>You run a help desk for people trying a model on a laptop. A reader has the file but keeps running out of memory. Which lesson would help?</p>
 <p><strong>Files</strong> covers downloading and loading. <strong>Memory</strong> covers what fits. <strong>Chat</strong> covers message formatting. <strong>Bits</strong> covers rounding the weights. <strong>Other</strong> means none fits.</p>
 <p>For this reader we want <strong>Memory</strong>, a vertical bar and a useful tip.</p>

@@ -1,6 +1,6 @@
 import type { Control, ExplainerSpec } from '#lib/explainer/index.ts';
 import { number } from '#lib/local-model/smol.ts';
-import { profile } from './memory';
+import { cache, memory, MiB, profile } from './memory';
 
 function model(id: string, value: string): Control {
 	return {
@@ -118,14 +118,47 @@ export const spec: ExplainerSpec = {
 			chapter: 'bytes',
 			scene: 'cache',
 			title: 'Save room for tokens you haven’t written',
+			exercise: {
+				goal: 'With SmolLM2 and FP16, reserve 45 MiB while keeping only 11.25 MiB filled.',
+				hint: 'Leave 512 tokens in use. Double the space reserved for 1,024 slots by moving Context slots.',
+				check: ({ example, context, used, precision }) => {
+					if (example !== 'smol' || Number(precision) !== 2)
+						return {
+							ok: false,
+							message:
+								'Use SmolLM2 and FP16 for this comparison. A different model or format changes how much one slot costs.'
+						};
+					const { capacity, live } = cache(
+						profile(example),
+						Number(context),
+						Number(used),
+						Number(precision)
+					);
+					if (capacity !== 45 * MiB)
+						return {
+							ok: false,
+							message: `You’ve reserved ${memory(capacity)}. Move Context slots to ${capacity < 45 * MiB ? 'increase' : 'reduce'} the outline.`
+						};
+					if (live !== 11.25 * MiB)
+						return {
+							ok: false,
+							message: `The reservation is right. ${memory(live)} is filled. Adjust Tokens already processed to change only the filled part.`
+						};
+					return {
+						ok: true,
+						message:
+							'You reserved 2,048 slots while keeping 512 in use. Three quarters of the reserved space is still empty.'
+					};
+				}
+			},
 			comparison: {
 				changed:
 					'Raising the limit reserved more space for future tokens. Processing more tokens filled slots inside that space.',
 				fixed:
 					'For a fixed model and cache format, each slot costs the same. Neither slider changed the file on disk.'
 			},
-			essential: `<p>With SmolLM2 and FP16, leave <strong>512 tokens</strong> in use. Move Context slots from 1,024 to 2,048. The outline doubles from 22.5 to 45 MiB. The filled part still takes 11.25 MiB.</p>
-<p>Now try 8,192 slots. The 180 MiB reservation is bigger than the whole 87.6 MiB file. Move only the second slider. Which part grows as you type?</p>`,
+			essential: `<p>The outline shows room reserved for the whole conversation. The filled part shows what the model has already processed. Try one slider at a time. Which part grows as you type?</p>
+<p>At 8,192 slots, SmolLM2 with FP16 reserves 180 MiB. That’s bigger than the whole 87.6 MiB file.</p>`,
 			body: `<p>One slot holds the keys and values for one token position. With SmolLM2 and two-byte numbers (FP16), each slot takes 22.5 KiB. There are 1,024 KiB in one MiB.</p>
 <p>Choose the length of the <dfn data-def="How many tokens this run can keep in view, including instructions, chat history and the reply.">context window</dfn>. Then move the second slider to fill it. The model weights stay the same.</p>
 <p>A runner can reserve a cache for the entire window before your first message. With SmolLM2 at FP16, 1,024 slots cost 22.5 MiB. At 8,192 they cost 180 MiB, more than the weights themselves.</p>`,

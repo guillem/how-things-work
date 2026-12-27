@@ -217,9 +217,10 @@ export const spec: ExplainerSpec = {
 			hints: { phase: 'compare' },
 			duration: 26,
 			prediction: {
-				question: 'Which has a different average, “the dog bit the man” or “the man bit the dog”?',
-				choices: ['The averages match', 'The averages differ'],
-				answer: 0,
+				question:
+					'Compare “the dog bit the man” with “the man bit the dog”. What happens when we average the word lists in each sentence?',
+				choices: ['The averages differ', 'The averages match'],
+				answer: 1,
 				why: 'We add the very same lists and divide by the same count. The order changes the meaning, but averaging loses that clue.'
 			},
 			essential: `<p>We can turn several words into one list by averaging their numbers. Compare “Shares fell sharply on Wall Street” with “the stock market dropped”. Even with no words in common, their lists point in similar directions.</p>

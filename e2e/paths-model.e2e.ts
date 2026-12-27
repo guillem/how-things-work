@@ -176,6 +176,7 @@ test('the short readings include the background for each goal and Essentials kee
 		// Read the actual scenes. A deleted or renamed step must not silently
 		// break a reading or leave a prediction without a way to check it.
 		let count = 0;
+		const winsByPosition = new Map<number, number[]>();
 		for (const slug of order) {
 			const { spec } = (await import(`../src/routes/${slug}/steps.ts`)) as { spec: ExplainerSpec };
 			const scenes = selectedSteps(spec, route);
@@ -183,7 +184,24 @@ test('the short readings include the background for each goal and Essentials kee
 				scenes.some((s) => s.prediction),
 				slug
 			).toBe(true);
+			for (const { prediction } of scenes) {
+				if (!prediction) continue;
+				const { choices, answer } = prediction;
+				expect(new Set(choices).size, slug).toBe(choices.length);
+				expect(choices[answer], slug).toBeTruthy();
+				const wins = winsByPosition.get(choices.length) ?? choices.map(() => 0);
+				wins[answer]++;
+				winsByPosition.set(choices.length, wins);
+			}
 			count += scenes.length;
+		}
+		// Compare always picking the same button for questions of equal size.
+		// A fixed position must have no advantage beyond rounding.
+		for (const [size, wins] of winsByPosition) {
+			expect(
+				Math.max(...wins) - Math.min(...wins),
+				`${size} choices: ${wins.join(', ')}`
+			).toBeLessThanOrEqual(1);
 		}
 		expect(count).toBe(100);
 		expect(neighbours(path, 'transformers').next).toBe('training-a-tiny-language-model');

@@ -18,9 +18,11 @@ import {
 	type Config
 } from '../src/routes/training-a-tiny-language-model/tiny-gpt';
 import {
+	BATCH_SEED,
 	DEFAULT,
 	Run,
 	SETTINGS,
+	TOKENS,
 	segments,
 	targets
 } from '../src/routes/training-a-tiny-language-model/train';
@@ -30,6 +32,9 @@ import {
 	runOf,
 	finalOf,
 	minVal,
+	passage,
+	practice,
+	speakerBreaks,
 	perplexity
 } from '../src/routes/training-a-tiny-language-model/runs';
 
@@ -149,7 +154,36 @@ test('a longer smoothed n-gram scores lower on the held-out text, given enough d
 
 test('the stored default run is what the page’s code computes from its seeds', () => {
 	const run = new Run(chars, train, val, DEFAULT.width, DEFAULT.context, DEFAULT.data);
-	for (let i = 0; i < 20; i++) run.advance();
+	// Check the source of each example before re-scoring either one.
+	const x = new Int32Array(TOKENS);
+	const y = new Int32Array(TOKENS);
+	fillBatch(train, run.batch, DEFAULT.context, rng(BATCH_SEED), x, y);
+	const start = 30 * DEFAULT.context;
+	const end = start + practice.prefix.length;
+	expect(Array.from(x.slice(start, end), (id) => chars[id]).join('')).toBe(practice.prefix);
+	expect(chars[y[end - 1]]).toBe('\n');
+	expect(parts.heldOut).toContain(passage);
+	expect(parts.train.includes(passage)).toBe(false);
+
+	for (const step of [0, 100] as const) {
+		while (run.step < step) run.advance();
+		const prefixes = [practice.prefix, passage.slice(0, passage.indexOf('\n'))];
+		for (const [i, row] of speakerBreaks(step).entries()) {
+			const prefix = prefixes[i];
+			expect(prefix.endsWith(row.speaker)).toBe(true);
+			run.model.forward(enc(prefix), 1, prefix.length);
+			const offset = (prefix.length - 1) * chars.length;
+			const p = run.model.logits.subarray(offset, offset + chars.length);
+			expect(p[index.get('\n')!]).toBeCloseTo(row.chance, 4);
+			if (step === 0 && i === 0) {
+				const best = chars.map((c, j) => ({ c, prob: p[j] })).sort((a, b) => b.prob - a.prob);
+				for (const [j, [c, chance]] of practice.topBefore.entries()) {
+					expect(best[j].c).toBe(c);
+					expect(best[j].prob).toBeCloseTo(chance, 4);
+				}
+			}
+		}
+	}
 	const stored = runOf(DEFAULT.width, DEFAULT.context, DEFAULT.data);
 	for (const p of run.progress.points) {
 		const s = stored.points.find((q) => q.step === p.step);

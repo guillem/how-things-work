@@ -24,7 +24,8 @@ export const spec: ExplainerSpec = {
 			scene: 'opening',
 			title: 'The same question, two very different results',
 			body: `<p>You type a question. Does the model receive exactly those words? Switch between plain text and a chat. In this recorded run of SmolLM2, sending the words alone made the model choose an end marker immediately. As a chat it answered the question.</p>
-<p>The weights, question and decoding settings stayed the same. The change came <strong>before the first prediction</strong>. A chat program turned your message into a longer sequence.</p>`,
+<p>Remember the <strong>prompt</strong>, everything the app sends to start a reply? The question about France or Japan takes seven tokens on its own. The default chat adds instructions and markers, bringing the prompt to 37 tokens.</p>
+<p>The weights, question and decoding settings stayed the same. The change came <strong>before the first prediction</strong>.</p>`,
 			notes: `<p>These are replays from the Q4_0 GGUF with llama.cpp. We show the first sentence when there is one. We picked the highest-scoring token at each step. This small model’s behaviour is an example. Other prompts, models and versions can respond differently to plain text.</p>`,
 			controls: [
 				countryControl,

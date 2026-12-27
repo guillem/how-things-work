@@ -1,5 +1,6 @@
 import type { ExplainerSpec } from '#lib/explainer/index.ts';
 import { countryControl } from '#lib/local-model/replay.ts';
+import { slowReply } from './story';
 
 export const spec: ExplainerSpec = {
 	slug: 'how-chatbots-answer',
@@ -77,8 +78,28 @@ export const spec: ExplainerSpec = {
 			chapter: 'model',
 			scene: 'loop',
 			title: 'How does one guess become a reply?',
+			exercise: {
+				goal: 'Find the choice that ends the Japan reply without adding any visible text.',
+				hint: 'Watch the last two choices closely. A full stop still adds something you can see.',
+				check: ({ turn }) => {
+					const run = slowReply(Number(turn));
+					if (run.finished)
+						return {
+							ok: true,
+							message:
+								'Choice 8 is the end marker. The app stops and the sentence looks just as it did at 7.'
+						};
+					return {
+						ok: false,
+						message:
+							run.now === '.'
+								? 'That dot is punctuation. Can the model choose one more piece?'
+								: `“${run.now}” still adds text. Keep moving Pieces chosen.`
+					};
+				}
+			},
 			body: `<p>Let’s slow down the Japan recording. Start at one piece. The model chose “The”. Move one step. The app feeds “The” back in. Now the model picks “ capital”. Keep going past the full stop.</p>
-<p>At eight, the model chooses a special piece that means <strong>end of reply</strong>. It adds no visible word. Using the learned numbers to make predictions is called <strong>inference</strong>. The numbers stay fixed throughout this reply.</p>`,
+<p>One special piece means <strong>end of reply</strong>. It adds no visible word. Using the learned numbers to make predictions is called <strong>inference</strong>. The numbers stay fixed throughout this reply.</p>`,
 			notes: `<p>Another way to stop is to set a limit on how many new pieces the app may ask for. See the <a href="../local-inference/#stop">two stopping rules</a> in the recorded runs.</p>`,
 			controls: [{ type: 'range', id: 'turn', label: 'Pieces chosen', default: 2, min: 1, max: 8 }]
 		},
@@ -94,6 +115,7 @@ export const spec: ExplainerSpec = {
 					'You still asked “And France?” The same model used the same learned numbers both times.'
 			},
 			body: `<p>Try asking just “And France?” Then let the app include the earlier exchange about Japan. The last question is the same. What changes in the reply?</p>
+<p>The <strong>prompt</strong> is everything the app sends the model to start this reply. Your message is one part of it.</p>
 <p>The text available to the model is its <strong>context</strong>. Sending earlier messages can make a conversation feel continuous. Here the app supplied the missing clue. The model’s weights stayed the same.</p>`,
 			notes: `<p>Some products also store preferences or look up old messages. For this test we changed only the messages sent to the same model, with the same rule for choosing each piece. A different model might make sense of the short question on its own.</p>`,
 			controls: [

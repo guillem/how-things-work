@@ -73,9 +73,10 @@ export const spec: ExplainerSpec = {
 			scene: 'overview',
 			title: 'One table does two jobs',
 			prediction: {
-				question: 'A word has a higher token ID. Is it more likely to come next?',
-				choices: ['Yes', 'The ID cannot tell us'],
-				answer: 1,
+				question:
+					'One token has a higher ID than another. Based on those IDs alone, how likely is it to come next?',
+				choices: ['More likely', 'Less likely', 'We can’t tell'],
+				answer: 2,
 				why: 'An ID tells the program where to look. The model scores tokens using their learned lists and the text it has seen.'
 			},
 			essential: `<p>For SmolLM2, “␣Japan” has ID 3085. Row 3085 holds <strong>576 learned numbers</strong>. GPT‑2 used 768 per row. Each model has its own vocabulary and row width.</p>

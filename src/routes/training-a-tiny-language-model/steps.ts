@@ -158,8 +158,9 @@ export const spec: ExplainerSpec = {
 			duration: 30,
 			controls: [ckpt, pos],
 			prediction: {
-				question: 'After “BAPTI”, does the trained model give “S” a better chance than before?',
-				choices: ['Yes', 'No'],
+				question:
+					'After “BAPTI”, how does the chance of “S” change from the start to training step 3,000?',
+				choices: ['It rises', 'It falls', 'It stays the same'],
 				answer: 1,
 				why: 'Try Character 5. The chance drops from about 1.7% to 0.5%, even while the average improves. In the counting lesson all six matches gave “S”.'
 			},
@@ -177,11 +178,25 @@ export const spec: ExplainerSpec = {
 			title: 'One step of gradient descent',
 			scene: 'loop',
 			duration: 30,
-			essential: `<p>During training we take 32 stretches of 32 characters. At each position, the model uses only what it has seen so far and predicts the next character.</p>
-<p>That gives 1,024 guesses. Average their penalties, work backwards to find the slopes and adjust the weights. This is one training step. The test line stays out of it.</p>`,
+			controls: [
+				{
+					type: 'select',
+					id: 'replay',
+					label: 'Compare the same two lines',
+					default: 'before',
+					options: [
+						{ label: 'Before practice', value: 'before' },
+						{ label: 'After 100 updates', value: 'after' }
+					]
+				}
+			],
+			essential: `<p>In the first group of practice examples the model reads “ROMEO:” and guesses what follows. The play starts a new line. That guess earns a penalty just like the others.</p>
+<p>We use 32 stretches of 32 characters. Each position predicts the next character from the text so far. Average the 1,024 penalties, work backwards to find the slopes and adjust the weights. That’s one training step.</p>
+<p>Compare the chance of a line break before practice and after 100 updates. The model practised on many lines. How did its guess after “BAPTISTA:” improve even though we kept that passage out of training?</p>`,
 			body: `
 <p>A training step takes 32 windows of 32 characters at random from the training part of the text (the first 90%). The windows go up the stack: each character becomes a vector of 32 numbers (its embedding plus one for its position), the two blocks mix in what came before it (attention looks only backwards), and the read-out turns each vector into 65 probabilities. Every position predicts the character after it, so one step makes 1,024 guesses, and the loss is their average surprise.</p>
-<p>Then the step goes back down. ${BACKPROP} gives the gradient: for each of the 30,721 weights, how much the loss would change if that weight changed a little. ${ADAMW}, a refinement of <a href="../gradient-descent/">gradient descent</a>, moves every weight a little downhill. The page does this 3,000 times: 3.1 million guesses, about three passes over the training text.</p>`,
+<p>Then the step goes back down. ${BACKPROP} gives the gradient: for each of the 30,721 weights, how much the loss would change if that weight changed a little. ${ADAMW}, a refinement of <a href="../gradient-descent/">gradient descent</a>, moves every weight a little downhill. The page does this 3,000 times: 3.1 million guesses, about three passes over the training text.</p>
+<p>The stack shows the first batch. In window 31, a line break follows “ROMEO:”. The four leading guesses are the untrained model’s. Use the separate comparison to replay two saved versions on the same prefixes. Each version scores both lines with its weights fixed. The “BAPTISTA:” passage is only ever a test.</p>`,
 			notes: `<p>The model is nanoGPT's (Karpathy, 2022) shrunk from 10.7 million weights to 30,721: pre-layer-norm blocks, 4 attention heads of 8 numbers, an MLP 128 wide with a GELU, a final layer norm and a read-out of its own (not tied to the embedding), no dropout. AdamW's learning rate warms up over 100 steps to 0.006, then falls along a cosine to 0.0006; the gradient is clipped to length 1. The forward and backward passes are written out in TypeScript on this page, in 64-bit floats, and the page's tests check the backward pass against finite differences.</p>`
 		},
 		{

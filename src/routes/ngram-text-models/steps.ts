@@ -106,9 +106,9 @@ export const spec: ExplainerSpec = {
 			controls: [window, again],
 			prediction: {
 				question:
-					'You let the counter look back ten characters instead of three. What happens to exact matches on new text?',
-				choices: ['More matches', 'Fewer matches'],
-				answer: 1,
+					'We look back ten characters instead of three. What usually happens to the number of exact matches on new text?',
+				choices: ['Fewer matches', 'More matches'],
+				answer: 0,
 				why: 'Every ten-character match also matches the last three. The reverse can fail. Try both settings on the next screen.'
 			},
 			essential: `<p>Now learn from the first 90% of a real collection of plays called Tiny Shakespeare. Save the rest for testing. Increase the window and look at the spelling.</p>

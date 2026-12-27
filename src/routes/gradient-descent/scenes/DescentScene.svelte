@@ -117,7 +117,7 @@
 		onmove={move}
 	/>
 
-	{#if firstPass && (s.phase === 'gradient' || step.id === 'descend')}
+	{#if s.phase === 'gradient' || (firstPass && step.id === 'descend')}
 		<!-- The small plot uses the same examples and settings as the previous step. -->
 		<g transform="translate(6 406) scale(.46)">
 			<DataPlot a={here.x} b={here.y} showBest={false} plain compact />
@@ -134,6 +134,19 @@
 			/>
 			<Label x={250} y={RY + 24} text={settings} size={14} anchor="start" />
 		</Readout>
+		{#if s.phase === 'gradient'}
+			<Readout id="line-loss" order={0} label="Loss" value={fmt(lossHere)} color="var(--gd-ball)">
+				<Label
+					x={250}
+					y={RY + 49}
+					text="Loss · {fmt(lossHere)}"
+					size={15}
+					weight={600}
+					color="var(--gd-ball)"
+					anchor="start"
+				/>
+			</Readout>
+		{/if}
 	{:else if balls.length}
 		<LossPlot
 			series={balls.map((b) => ({
@@ -231,17 +244,6 @@
 			</Readout>
 		{/if}
 	{:else if s.phase === 'gradient' && firstPass}
-		<Readout id="line-loss" order={0} label="Loss" value={fmt(lossHere)} color="var(--gd-ball)">
-			<Label
-				x={250}
-				y={RY + 49}
-				text="Loss · {fmt(lossHere)}"
-				size={15}
-				weight={600}
-				color="var(--gd-ball)"
-				anchor="start"
-			/>
-		</Readout>
 		{#each [['Slope to the right', fmt(grad[0])], ['Slope upwards', fmt(grad[1])], ['Arrows', 'dashed uphill · solid downhill']] as [label, value], i (label)}
 			<Readout id="slope-{i}" order={i + 1} {label} {value}>
 				<Label

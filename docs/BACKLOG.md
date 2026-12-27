@@ -25,8 +25,9 @@ Ask what the 92% for “animal” measures, and what changes when they double th
 context limit without sending a message. Check whether they can find the
 derivation and resume the shorter reading.
 
-On the next build, ask **What changed, and what stayed fixed?** at three
-points. Let the reader answer before opening the comparison.
+On the next build, watch a reader try **Your turn** before opening a hint.
+Record where they hesitate and whether the feedback helps them recover.
+Ask **What changed, and what stayed fixed?** before opening each comparison.
 
 - Have them move their line, then lift the loss map without moving the
   point. Can they identify which action made a prediction better?
@@ -34,6 +35,11 @@ points. Let the reader answer before opening the comparison.
   lesson? Can they explain why the format check passed both times?
 - Ask them to recover M1 after keeping just C2 and C1. Watch whether they
   search the original passages again or try to reorder the shortlist.
+- Can they tell which Shakespeare passage helped update the model? Ask
+  why the chance of a line break might also rise on a passage kept aside.
+- Give them the 45 MiB reservation goal with 11.25 MiB filled. Ask which
+  control they left alone. Then see if they can spot a calculator repair
+  that passes every output test but labels the units incorrectly.
 
 ### From a download to a local reply
 

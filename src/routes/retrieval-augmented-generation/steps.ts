@@ -48,8 +48,8 @@ export const spec: ExplainerSpec = {
 			essentialControls: [countControl],
 			prediction: {
 				question:
-					'The passage we need is third in the search results. We keep only two. Could reranking those two bring the third one back?',
-				choices: ['Yes', 'No'],
+					'The passage we need ranks third. We keep only two. Which change could bring that passage back into consideration?',
+				choices: ['Rerank those two', 'Keep one more result', 'Allow a longer reply'],
 				answer: 1,
 				why: 'Reranking can only reorder the shortlist. The passage must first make it through search.'
 			},
@@ -80,6 +80,28 @@ export const spec: ExplainerSpec = {
 			chapter: 'read',
 			scene: 'context',
 			title: 'What actually reaches the model?',
+			exercise: {
+				goal: 'Build a prompt with the cost of the whole window in MiB. Keep it under 120 input tokens.',
+				hint: 'M1 describes the whole window. Do you also need M2, the cost of one token?',
+				check: ({ phase, extra }) => {
+					if (phase !== 'prompt')
+						return {
+							ok: false,
+							message:
+								'These are still search results. Choose Build the prompt to see what the model receives.'
+						};
+					const run = extra ? value.replies.normal : value.replies.only;
+					if (run.input >= 120)
+						return {
+							ok: false,
+							message: `Both passages take ${run.input} tokens together with the question and instructions. Leave out the less relevant one.`
+						};
+					return {
+						ok: true,
+						message: `M1 keeps the needed figure in a ${run.input}-token prompt. You saved ${value.replies.normal.input - run.input} tokens by removing the per-token figure.`
+					};
+				}
+			},
 			essentialControls: [
 				{
 					type: 'select',

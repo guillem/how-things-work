@@ -29,17 +29,22 @@ When a diagram has
 introductory labels, its formulas reappear without moving the controls.
 Close the explanation to return to the shorter version.
 
+**On main, awaiting release.** Look for **Your turn** in Essentials. Try
+each goal with the controls above it and select **Check my work**. Changing
+the experiment clears the verdict. **Show hint** gives a starting point.
+All 15 exercises run in the browser. You can move on at any time.
+
 Use the five buttons under **How a reply forms** to revisit the same SmolLM2
 recording. The ID for “ Japan” tells the program which row to fetch. The
 576 numbers in that row help the model process the question. A percentage
 on the final list tells us how likely a possible next token is. When you
 reach GPT-2, follow “␣animal” through three views.
 
-| What does the number describe? | What to try                                                                                                            |
-| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
-| An address                     | Choose **The animal** in the tokenizer. GPT-2 uses ID 5044 to look up “␣animal”. The row contains 768 learned numbers. |
-| One head’s mix                 | Change the token asking from “it” to “was”. The share from “animal” drops from 92.2% to 71.2%.                         |
-| The next piece of text         | Finish the sentence about the animal. GPT-2 gives a line break about a 31% chance after the period.                    |
+| What does the number describe? | What to try                                                                                                                      |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
+| An address                     | Start with **The animal**. GPT-2 reads row 5044 for “␣animal”. Keep just “animal” without the space. Which row does it read now? |
+| One head’s mix                 | Change the token asking from “it” to “was”. The share from “animal” drops from 92.2% to 71.2%.                                   |
+| The next piece of text         | Finish the sentence about the animal. GPT-2 gives a line break about a 31% chance after the period.                              |
 
 Try **Eiffel Tower** on the next-token chart. London leads Paris, 8.1% to
 6.9%. Would choosing the most likely token answer the geography question correctly?
@@ -78,6 +83,12 @@ step, lower **Raise the map** to **Flat**, then lift it slowly. Each point
 stands for one possible line. Its height represents how much that line
 misses the dots. Can you change the view while keeping the loss fixed?
 
+When you reach **One step of gradient descent** in the tiny model lesson,
+pick out the speaker in the first practice batch. Which passage is only
+a test? Switch from **Before practice** to **After 100 updates**. How could
+the model get better at predicting a line break on a passage it never
+practised on? [Compare the two readings](DATA-SOURCES.md#two-speakers-one-training-run).
+
 ## 1. Quantization · What fits in a byte?
 
 Start with the 91.9 MB SmolLM2 Q4_0 file. Compare it with the original
@@ -113,18 +124,18 @@ Compare the [download cache](https://guillem.github.io/how-things-work/model-dow
 with the [key-value cache](https://guillem.github.io/how-things-work/kv-cache-inference/#keep).
 One lets you open a model offline. The other saves work inside attention.
 
-Open [the memory budget](https://guillem.github.io/how-things-work/local-model-memory/#context).
-Keep SmolLM2, FP16 and 512 processed tokens. Look for an outline with half
-its slots filled. Move **Context slots** from 1,024 to 2,048, then 8,192.
-Predict which numbers will change before you move the slider.
+Open [the memory budget](https://guillem.github.io/how-things-work/local-model-memory/?route=essentials#context).
+Keep SmolLM2 and FP16. Reserve 45 MiB with only 11.25 MiB filled.
+Which control did you leave alone? Now try 8,192 slots.
 
 <details>
 <summary>Check the filled and reserved memory</summary>
 
 Every attention layer saves keys to help later tokens decide where to look and
 values to supply information from those positions. The keys and values for the
-first 512 tokens still use 11.25 MiB. This runtime reserves room for the rest
-in advance, so the reservation grows from 22.5 to 45 to 180 MiB. The file stays at
+first 512 tokens still use 11.25 MiB. Move **Context slots** from 1,024 to
+2,048 to 8,192, keeping **Tokens already processed** at 512. The reservation
+grows from 22.5 to 45 to 180 MiB. The file stays at
 91.9 MB. Four-bit weights and a 16-bit KV cache can coexist.
 
 [Compare a tiny model with and without caching](https://guillem.github.io/how-things-work/kv-cache-inference/#same).
@@ -193,8 +204,10 @@ reveal the tuned reply and compare it with test 15, about opening a saved
 file on a plane. The wording is identical. Which reader gets a useful
 answer? The demo is separate from the 15 scored questions.
 
-1. In [Prompting and evaluation](https://guillem.github.io/how-things-work/prompting-and-evaluation/#examples),
-   compare the short instruction with five examples. On the last step
+1. In [Prompting and evaluation](https://guillem.github.io/how-things-work/prompting-and-evaluation/?route=essentials#job),
+   start with **No task**. What evidence did the reader give that the
+   model was training? Compare the short instruction with five examples.
+   Does the tip give the reader anything to try? On the last step
    save the baseline. Count correct choices separately
    from tidy answers.
 2. On [step 4 of Supervised fine-tuning](https://guillem.github.io/how-things-work/fine-tuning/#train),

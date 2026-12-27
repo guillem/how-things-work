@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { Step } from '#lib/explainer/index.ts';
+	import Feedback from './Feedback.svelte';
 	let { question, choices, answer, why }: NonNullable<Step['prediction']> = $props();
 	let guess = $state<number>();
 	let first: HTMLDivElement;
@@ -17,11 +18,10 @@
 			<button type="button" aria-pressed={guess === i} onclick={() => (guess = i)}>{choice}</button>
 		{/each}
 	</div>
-	<div class="feedback" aria-live="polite" aria-atomic="true">
-		{#if guess !== undefined}
-			<strong>{guess === answer ? 'Correct.' : 'Try a different choice.'}</strong> {why}
-		{/if}
-	</div>
+	<Feedback
+		lead={guess === answer ? 'Correct.' : 'Try a different choice.'}
+		message={guess === undefined ? undefined : why}
+	/>
 	{#if guess !== undefined}
 		<button class="reset" type="button" onclick={reset}>Try again</button>
 	{/if}
@@ -75,9 +75,6 @@
 	button[aria-pressed='true'] {
 		background: color-mix(in oklab, var(--topic-ink) 9%, var(--surface));
 		box-shadow: inset 0 0 0 1px var(--topic-ink);
-	}
-	.feedback:not(:empty) {
-		margin-top: 12px;
 	}
 	.reset {
 		border: none;

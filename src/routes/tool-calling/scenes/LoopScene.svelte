@@ -4,12 +4,13 @@
 	import { blue, violet, green, orange, line } from '#lib/local-model/colors.ts';
 	import Ledger from '#lib/local-model/Ledger.svelte';
 	import { cycle } from '#lib/draw/index.ts';
-	import { simulate } from '../model.ts';
+	import { rows, simulate } from '../model.ts';
 	import Signal from '#lib/local-model/Signal.svelte';
 	let { params, t, reduced }: StageProps = $props();
 	const repeat = $derived(Boolean(params.repeat));
 	const cap = $derived(Number(params.budget));
-	const state = $derived(simulate(cap, repeat));
+	const row = $derived(rows[Number(params.example) - 1]);
+	const state = $derived(simulate(cap, repeat, row));
 	const phase = $derived(
 		reduced ? -1 : Math.floor(cycle(t, 1.8 * state.results.length) * state.results.length)
 	);
@@ -25,7 +26,7 @@
 		weight={670}
 		color={repeat ? orange : blue}
 	/>
-	<Label x={923} y={57} text="1,024 slots" size={31} anchor="end" />
+	<Label x={923} y={57} text="{row.slots!.toLocaleString('en-US')} slots" size={31} anchor="end" />
 	{#each ['Request', 'Calculator', 'Next step'] as field, i (field)}
 		<Label x={173 + 307 * i} y={118} text={field} size={29} weight={640} />
 	{/each}

@@ -20,6 +20,11 @@
 	const index = $derived(demo ? 0 : Number(params.case));
 	const item = $derived(items[index]);
 	const reply = $derived(trial(index, demo ? params.prompt : params.style));
+	// Keep the disputed claim visible on a phone. The full recording also
+	// appears verbatim in the readouts.
+	const excerpt = $derived(
+		demo && params.prompt === 'bare' ? reply.text.split(',')[0] : reply.text.slice(0, 55)
+	);
 	const score = $derived(checks(reply, item.label));
 	const metrics: Measure[] = ['route', 'format', 'exact'];
 	const tints = [blue, violet, green];
@@ -42,12 +47,14 @@
 	<ReplyPaper
 		y={187}
 		height={211}
-		title="Recorded reply"
+		title={demo && params.prompt !== 'examples'
+			? 'Recorded reply · unverified claim'
+			: 'Recorded reply'}
 		{t}
 		{reduced}
 		verdict={reply.ended ? stopReason(reply) : ''}
 		{reply}
-		compact={reply.text.length > 71 ? reply.text.slice(0, 55) + '…' : ''}
+		compact={reply.text.length > 71 ? excerpt + '…' : ''}
 		color={violet}
 	/>
 	{#if demo}

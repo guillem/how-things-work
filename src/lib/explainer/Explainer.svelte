@@ -656,6 +656,7 @@
 
 	/* ---- panel ---- */
 	.panel {
+		--panel-inset: 76px;
 		display: flex;
 		flex-direction: column;
 		gap: 20px;
@@ -663,7 +664,7 @@
 		overflow-wrap: anywhere;
 	}
 	.panel :global(:focus-visible) {
-		scroll-margin-top: 76px;
+		scroll-margin-top: var(--panel-inset);
 	}
 	.eyebrow {
 		display: flex;
@@ -890,8 +891,8 @@
 
 	/* ---- responsive ---- */
 	@media (max-width: 960px) and (min-height: 561px) {
-		.stage-card:not(.tall) + .panel :global(:focus-visible) {
-			scroll-margin-top: calc(76px + var(--card-height));
+		.stage-card:not(.tall) + .panel {
+			--panel-inset: calc(76px + var(--card-height));
 		}
 	}
 	@media (max-width: 960px) {
