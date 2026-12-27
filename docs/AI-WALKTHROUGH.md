@@ -29,10 +29,14 @@ When a diagram has
 introductory labels, its formulas reappear without moving the controls.
 Close the explanation to return to the shorter version.
 
-**On main, awaiting release.** Look for **Your turn** in Essentials. Try
-each goal with the controls above it and select **Check my work**. Changing
-the experiment clears the verdict. **Show hint** gives a starting point.
-All 15 exercises run in the browser. You can move on at any time.
+Essentials has 24 predictions and 15 hands-on exercises. Look for
+**Your turn**. Try a goal with the controls above it and select
+**Check my work**. Changing the experiment clears the verdict.
+**Show hint** gives a starting point. You can move on at any time.
+
+Try [reserving more cache space](https://guillem.github.io/how-things-work/local-model-memory/?route=essentials#context)
+without using more of it. Then [repair the calculator](https://guillem.github.io/how-things-work/agent-harnesses/?route=essentials#tests)
+and check whether its unit labels agree with the numbers.
 
 Use the five buttons under **How a reply forms** to revisit the same SmolLM2
 recording. The ID for “ Japan” tells the program which row to fetch. The

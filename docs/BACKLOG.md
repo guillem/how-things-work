@@ -1,6 +1,6 @@
 # Backlog
 
-## Roadmap after v1.3.13
+## Roadmap after v1.3.15
 
 Reviewed 25–27 December 2026. The [live release](STATUS.md#published-site)
 has 215 [explainers](TOPICS.md) in 11 subjects and 2,047 steps. The
@@ -25,7 +25,7 @@ Ask what the 92% for “animal” measures, and what changes when they double th
 context limit without sending a message. Check whether they can find the
 derivation and resume the shorter reading.
 
-On the next build, watch a reader try **Your turn** before opening a hint.
+Watch a reader try **Your turn** before opening a hint.
 Record where they hesitate and whether the feedback helps them recover.
 Ask **What changed, and what stayed fixed?** before opening each comparison.
 

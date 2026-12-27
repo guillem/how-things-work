@@ -509,12 +509,12 @@
 				<a href="DATA-SOURCES.md">Data sources</a> · <a href="#releases">Releases</a>
 			</nav>
 			<div class="badges">
-				<span class="badge"><span class="dot green"></span>v1.3.14 live since 27 December</span>
+				<span class="badge"><span class="dot green"></span>v1.3.15 live since 27 December</span>
 				<span class="badge"
-					><span class="dot green"></span>Release tests · 2,351 model · 4,200 browser</span
+					><span class="dot green"></span>Release tests · 2,351 model · 4,209 browser</span
 				>
-				<span class="badge"><span class="dot green"></span>All 1,775 live files verified</span>
-				<span class="badge">Essentials · 22 lessons verified</span>
+				<span class="badge"><span class="dot green"></span>All 1,776 live files verified</span>
+				<span class="badge">Essentials · 22 lessons · 24 predictions · 15 exercises</span>
 			</div>
 			<div class="hero">
 				<div class="row">
@@ -568,10 +568,23 @@
 					<a
 						href="https://guillem.github.io/how-things-work/ngram-text-models/?route=essentials#limits"
 						>three gaps in a line of Shakespeare</a
-					>, try a prediction in each lesson and make
+					>, try 24 predictions and make
 					<a href="https://guillem.github.io/how-things-work/agent-harnesses/?route=assistant#trace"
 						>four decisions at the help desk</a
 					>.
+				</p>
+				<p>
+					The 15 <strong>Your turn</strong> exercises check the settings you choose. Try
+					<a
+						href="https://guillem.github.io/how-things-work/local-model-memory/?route=essentials#context"
+						>reserving cache space</a
+					>
+					without filling it. Then
+					<a
+						href="https://guillem.github.io/how-things-work/agent-harnesses/?route=essentials#tests"
+						>repair the calculator</a
+					>
+					and check its units.
 				</p>
 				<p>
 					Each Essentials lesson asks <strong>“What changed, and what stayed fixed?”</strong>
@@ -1140,16 +1153,16 @@
 					<div class="site-box">
 						<ul class="tight">
 							<li class="done">
-								Chrome Stable opened all 36 new step links on the live site. Every animation moved,
-								paused and resumed. All 29 path and lesson tests passed.
+								Chrome Stable visited all 100 Essentials steps by mouse, keyboard and touch
+								emulation. All 152 selected path and lesson tests passed on GitHub Pages.
 							</li>
 							<li class="done">
-								All 264 control changes passed on phone and desktop. The 32 commands on the final
-								page matched the tested offline examples.
+								We tried all 54 prediction choices and solved all 15 exercises at three widths. All
+								39 feedback messages stayed visible on short phone screens in both orientations.
 							</li>
 							<li class="done">
-								A returning reader kept 21 completions and dark mode, resumed the decode loop and
-								reached 22 of 22 after the release.
+								A returning test reader kept eight bookmarks, three completions and dark mode. Each
+								new walkthrough reached 22 of 22 and kept that progress after a reload.
 							</li>
 						</ul>
 					</div>
@@ -1175,6 +1188,16 @@
 				<h2>Releases</h2>
 				<div class="releases">
 					<div class="rel latest">
+						<span class="tag">v1.3.15</span><span class="date">2026-12-27</span>
+						<span>
+							Added 15 hands-on exercises and balanced 24 predictions in Essentials. Compare
+							practice and test passages in Shakespeare and challenge an unsupported diagnosis.
+							<a href="https://github.com/guillem/how-things-work/actions/runs/52156715505"
+								>Release checks and deployment</a
+							>
+						</span>
+					</div>
+					<div class="rel">
 						<span class="tag">v1.3.14</span><span class="date">2026-12-27</span>
 						<span>
 							Added a comparison to each of the 22 Essentials lessons. Follow one weight through

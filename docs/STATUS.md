@@ -1,6 +1,6 @@
 # Status
 
-Last updated 2026-12-27. **[v1.3.14](https://github.com/guillem/how-things-work/actions/runs/52120618634)
+Last updated 2026-12-27. **[v1.3.15](https://github.com/guillem/how-things-work/actions/runs/52156715505)
 is live.** The next suggested work is in the
 [backlog](BACKLOG.md#recommended-order). Open the [dashboard](full-picture.html) for an overview.
 
@@ -12,9 +12,10 @@ has **215 explainers, 2,047 steps and 38 AI topics**. The
 has 31 stops and 247 steps in eight chapters, an estimated 8 h 5 min.
 All 22 earlier lessons keep their relative order and progress keys.
 
-### Practising in Essentials · on main, awaiting release
+### Practising in Essentials · v1.3.15
 
-The route still has 22 lessons and 100 steps. The other readings, optional
+[Essentials](https://guillem.github.io/how-things-work/?path=language-models&route=essentials)
+still has 22 lessons and 100 steps. The other readings, optional
 lessons, URL fragments and separate bookmarks remain available.
 
 - A fresh two-neuron example keeps one dot through the forward pass,
@@ -33,12 +34,30 @@ lessons, URL fragments and separate bookmarks remain available.
   fine-tuning checkpoint and a calculator repair. Editing a control clears
   the verdict. Nothing new is stored between visits.
 
-On the local production build, Chrome Stable 159.0.8154.113 visited all
-100 steps by mouse at 1,366 px, keyboard at 390 px and touch emulation
-at 320 px. At each width we tried all 54 prediction choices, all 16
-help desk choices, all hints and all 22 comparisons. Reloading restored
-22 completed lessons. We solved all 15 exercises at 1,366 and 320 px
-and checked feedback on short screens in both orientations.
+#### Live practice checks
+
+- Chrome Stable 159.0.8154.113 followed all 100 steps by mouse at 1,366 px,
+  keyboard at 390 px and touch emulation at 320 px. Each walkthrough tried
+  all 54 prediction choices, checked the explanation and reset each incorrect
+  answer. We tried all 16 help desk choices, opened all 22 comparisons and
+  all 99 **Go deeper** panels, then reloaded with 22 of 22 lessons complete.
+- At each width we opened all 15 hints, tried an unsuccessful answer and
+  solved each exercise with the lesson controls. Changing the experiment
+  cleared the earlier verdict. All 15 also passed with normal motion.
+  At 375 × 667 and 568 × 320, each of the 39 feedback messages stayed
+  visible after a tap near the bottom of the screen.
+- A v1.3.14 test reader retained eight bookmarks, three completions and
+  dark mode on desktop and phone. We resumed all five unfinished readings,
+  including both versions of gradient descent. The nine optional lessons
+  and four help desk evidence links worked. With browser storage blocked,
+  all 22 comparisons opened at 768 px and all 21 shortened lessons switched
+  to the full explanation and back at the same step.
+- All 152 selected path and lesson tests passed against GitHub Pages,
+  including the [19 Essentials tests](../e2e/essentials.e2e.ts).
+- An automated accessibility scan of all 100 steps at 1,366 and 320 px
+  flagged four desktop sentence pairs in [Embeddings](https://guillem.github.io/how-things-work/embeddings/?route=essentials#sentences).
+  Their accessible names inserted a separator between the visible lines.
+  Each pair loaded both fields by mouse, Enter and Space.
 
 The [next reader check](BACKLOG.md#beginner-readings) still needs a first-time
 learner. Browser tests can check the interactions and the evidence shown.
@@ -500,6 +519,16 @@ beginner path.
 
 ## Published site
 
+- The [v1.3.15 release](https://github.com/guillem/how-things-work/actions/runs/52156715505)
+  deployed build `1798398223044` from `d487cbd0` on 2026-12-27. Fresh formatting,
+  lint, types, 15 workflow tests, 2,351 model tests and 4,209 browser tests
+  passed before deployment. The [live smoke test](https://github.com/guillem/how-things-work/actions/runs/52156715505/job/161282171976)
+  verified the home page, all 215 topics and 491 assets. The release archive
+  matched GitHub’s SHA-256 digest. Its 7,694 internal references resolved
+  and the sitemap listed all 216 pages. A 320 px walkthrough covered all
+  2,047 steps. One script for “Teach a machine” returned HTTP 503 once.
+  A new Chrome session loaded the lesson and a fresh request confirmed
+  the script’s contents. All 1,776 public files matched the tested build.
 - The [v1.3.14 release](https://github.com/guillem/how-things-work/actions/runs/52120618634)
   deployed build `1798380638989` from `5fb481a5` on 2026-12-27. Fresh formatting,
   lint, types, 15 workflow tests, 2,351 model tests and 4,200 browser tests
